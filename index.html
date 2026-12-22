@@ -1,0 +1,1458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#aad8ce"><title>Stillwater — a little fishing game</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap');
+:root{--ink:#173b35;--muted:#668079;--green:#2d6a52;--lime:#d1ed91;--cream:#fffdf2}*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font-family:'DM Sans',sans-serif;background:#b4dacf}button{font:inherit;color:inherit;cursor:pointer}#world{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block}.veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,#194b4040,transparent 45%)}.page{position:relative;z-index:2;display:none;min-height:100vh}.page.active{display:flex}.mono{font:10px 'DM Mono',monospace;letter-spacing:.11em;text-transform:uppercase}.brand{font-size:17px;font-weight:800;letter-spacing:-.04em;display:flex;align-items:center;gap:9px}.brand-mark{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:var(--green);color:white}.landing{align-items:center;padding:7vw}.hero{max-width:480px}.eyebrow{margin:50px 0 15px;color:var(--green)}h1{font:700 clamp(64px,10vw,122px)/.85 Fraunces,serif;letter-spacing:-.075em;margin:0 0 27px}h1 em{color:#578875;font-style:normal}.lead{max-width:390px;color:#456b61;font-size:16px;line-height:1.7}.start-button{margin-top:25px;padding:15px 22px;border:0;border-radius:9px;background:var(--ink);color:white;font-weight:700;box-shadow:0 5px 0 #a6cbbc;transition:.15s}.start-button:hover{transform:translateY(-2px)}.start-button span{margin-left:20px;color:var(--lime)}.hint{margin-top:27px;color:#53766b}.key{display:inline-block;padding:2px 6px;border:1px solid #9fbcb0;border-radius:3px;background:#f6faef;font:10px 'DM Mono',monospace}.floating-note{position:absolute;right:5vw;bottom:5vh;color:#f7ffeb;text-shadow:0 2px 8px #173b35;font:600 24px Fraunces,serif}.topbar{display:none;height:60px;align-items:center;justify-content:space-between;padding:0 23px;background:#fffdf2e8;border:1px solid #ffffff80;border-radius:11px 11px 0 0}.top-left{display:flex;align-items:center;gap:22px}.back-btn,.nav-link{background:none;border:0;color:var(--muted);font-size:12px}.location{color:var(--muted)}.game{align-items:stretch;justify-content:stretch;padding:0;width:100vw;min-height:100vh}.game-shell{position:relative;width:100%;height:100vh;min-height:100vh;border-radius:0;overflow:visible;box-shadow:none}.game-content{position:relative;display:block;min-height:100vh}.game-content.menu-open{display:block}.view{position:absolute;inset:0;width:100%;height:100vh;min-height:100vh;touch-action:none;cursor:grab;background:transparent;border:0}.view.dragging{cursor:grabbing}.status,.tip,.meter{position:absolute;z-index:2}.status{display:none;top:16px;left:16px;background:#fffdf2e8;border-radius:6px;padding:9px 11px;color:var(--green)}.status span{color:#df8659}.tip{display:none;left:50%;bottom:17px;transform:translateX(-50%);white-space:nowrap;background:#163e35e8;color:white;padding:11px 14px;border-radius:7px;font-size:12px}.tip.visible{display:block}.tip strong{color:#d4ee93}.meter{display:none;position:absolute;left:50%;transform:translateX(-50%);width:min(480px,92vw);padding:14px 18px;background:#103e40f5;color:#fff4d8;border:2px solid #ffebbe;border-radius:16px;box-shadow:0 8px 25px #16373466;touch-action:none;user-select:none;cursor:pointer}
+.reel-head{display:flex;justify-content:space-between;font:700 12px 'DM Sans',sans-serif;letter-spacing:.06em}
+.reel-track{height:42px;position:relative;margin:10px 0;background:repeating-linear-gradient(90deg,#ffffff16 0 1px,transparent 1px 5%),#082c35;box-shadow:inset 0 2px 6px #031f28;border-radius:9px}
+#catchZone{position:absolute;top:2px;bottom:2px;transform:translateX(-50%);border-radius:8px;border:2px solid #ffdc9e;background:#dc945958}
+.meter.tracking #catchZone{background:#80d9a8a1;border-color:#bef9ad}
+#reelFish{position:absolute;top:50%;transform:translate(-50%,-50%);width:min(8%,34px);filter:drop-shadow(0 2px 2px #002e38)}
+.reel-progress{height:7px;background:#082c35;border-radius:5px;overflow:hidden}
+#meterFill{height:100%;background:#ffaf6e}.tracking #meterFill{background:#b4ee95}
+.reel-help{margin-top:9px;font-size:12px;text-align:center}
+.game-content:has(.reeling) .journal,#view.reeling .walk-hint,#view.reeling .touch-controls,#view.reeling .tip{display:none}
+#view.reeling .meter{display:block;z-index:6;bottom:clamp(16px,8vh,80px)}
+.side{display:none;position:absolute;z-index:5;right:18px;top:18px;bottom:18px;width:260px;overflow:auto;padding:22px 18px;background:#fffdf2f2;border-radius:11px;box-shadow:0 12px 44px #234d3d40;flex-direction:column}.game-content.menu-open .side{display:flex}.side-head,.score-card,.section-head{display:flex;justify-content:space-between;align-items:center}.side h2{font:600 23px Fraunces,serif;margin:0}.weather{font-size:11px;color:var(--muted)}.score-card{margin-top:20px;padding:13px;background:#edf5e9;border-radius:8px}.score-card strong{font:600 25px Fraunces,serif}.score-card small{font:10px 'DM Mono';color:var(--muted)}.label,.section-head{color:#648078}.label{font-size:10px}.section-head{margin:20px 0 9px}.catch-list{display:flex;flex-direction:column;gap:7px}.catch-row{display:flex;align-items:center;gap:9px;padding:8px;background:#f3f6ed;border-radius:7px;min-height:42px}.fish-icon{font-size:19px;width:25px;text-align:center}.catch-info{flex:1}.catch-name{font-size:11px;font-weight:700}.catch-size{font:9px 'DM Mono';color:#7b938a;margin-top:2px}.empty-row{font-size:11px;color:#82978f;padding:5px 2px}.fish-count{font-size:10px}.legend{margin-top:auto;padding-top:14px;border-top:1px solid #e2eadd;color:#748b82;font-size:10px;line-height:1.9}.credits{align-items:center;justify-content:center;padding:25px}.credits-box{width:min(510px,100%);background:#fffdf2ed;padding:40px;border:1px solid white;border-radius:14px;box-shadow:0 20px 70px #264d3e33}.credits-box h2{font:600 45px/.98 Fraunces,serif;letter-spacing:-.04em;margin:24px 0 15px}.credits-box p{color:#668079;line-height:1.7}.credit-line{margin-top:28px;border-top:1px solid #e1e9df;padding-top:17px;color:#668079;font-size:12px}.shop-overlay{display:none;position:fixed;z-index:12;inset:0;place-items:center;padding:16px;background:#102b2799;backdrop-filter:blur(6px)}.shop-overlay.open{display:grid}.shop-card{width:min(560px,100%);max-height:min(680px,92vh);overflow:auto;padding:24px;background:#fffdf2;border:1px solid white;border-radius:14px;box-shadow:0 24px 90px #112c2c66}.shop-head{display:flex;align-items:center;justify-content:space-between}.shop-head h2{font:600 29px Fraunces,serif;margin:0}.shop-close{width:34px;height:34px;border:0;border-radius:50%;background:#edf3e8;font-size:20px}.shop-copy{margin:8px 0 16px;color:#668079;font-size:13px}.shop-wallet{padding:10px 13px;margin-bottom:13px;border-radius:8px;background:#eaf2df;color:#46634f;font:12px 'DM Mono',monospace}.rod-options{display:flex;flex-direction:column;gap:9px}.rod-option{display:flex;align-items:center;gap:13px;padding:12px;border:1px solid #e0e7d8;border-radius:9px;background:#f8f8ef}.rod-swatch{width:38px;height:38px;flex:none;border-radius:8px;display:grid;place-items:center;font-size:20px;background:#e8eee0}.rod-option-info{flex:1}.rod-option-name{font-size:14px;font-weight:700}.rod-option-stats{font:10px/1.6 'DM Mono',monospace;color:#72877d;margin-top:3px}.rod-option button{border:0;border-radius:6px;padding:9px 11px;background:#2d6a52;color:white;font-size:11px;font-weight:700}.rod-option button:disabled{background:#dce5d8;color:#5f756b;cursor:default}.score-coins{font:11px 'DM Mono',monospace;color:#9c7432}.toast{position:fixed;z-index:10;top:20px;left:50%;transform:translate(-50%,-15px);opacity:0;pointer-events:none;background:#183e35;color:#fffdf2;padding:12px 17px;border-radius:8px;font-size:13px;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}.webgl-note{display:none;position:fixed;z-index:5;inset:0;place-items:center;background:#d8efdf;color:var(--ink);text-align:center;padding:30px}.walk-hint{display:none;position:absolute;z-index:2;top:16px;right:16px;padding:9px 11px;border-radius:6px;background:#fffdf2e8;color:#547168;font:10px 'DM Mono',monospace}.crosshair{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border:1px solid #fffdf2;border-radius:50%;opacity:.65;pointer-events:none}.water-indicator{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);padding:7px 10px;border-radius:20px;background:#173b35d9;color:#f8ffed;font:10px 'DM Mono',monospace;letter-spacing:.1em;white-space:nowrap;pointer-events:none;box-shadow:0 3px 12px #173b3533}.ping-dot{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#d5ed90;box-shadow:0 0 0 0 #d5ed9080;animation:ping 1.5s infinite}@keyframes ping{70%{box-shadow:0 0 0 8px #d5ed9000}100%{box-shadow:0 0 0 0 #d5ed9000}}.touch-controls{display:none;position:absolute;z-index:3;left:12px;bottom:58px;width:106px;height:106px;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px}.touch-controls button{border:1px solid #ffffff80;border-radius:7px;background:#173b3580;color:white;font-size:17px;touch-action:none}.touch-controls [data-move="KeyW"]{grid-column:2;grid-row:1}.touch-controls [data-move="KeyA"]{grid-column:1;grid-row:2}.touch-controls [data-move="KeyS"]{grid-column:2;grid-row:2}.touch-controls [data-move="KeyD"]{grid-column:3;grid-row:2}@media(max-width:700px){.landing{align-items:flex-start;padding:10vh 8vw}.hero{max-width:380px}.eyebrow{margin-top:40px}.floating-note{font-size:20px}.game{padding:0}.game-shell{width:100%;height:100vh;min-height:100vh;border-radius:0}.topbar{padding:0 13px}.top-left{gap:11px}.location{display:none}.game-content{display:block;min-height:100vh}.game-content.menu-open .side{display:grid;grid-template-columns:1fr 1fr;gap:0 13px;padding:14px}.side{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:70vh}.view{height:100vh;min-height:100vh;flex:none;border:0}.side-head,.score-card{grid-column:1/-1}.section-head{margin:14px 0 8px}.legend{margin-top:13px}.credits-box{padding:30px 25px}.tip{font-size:11px}.status{top:10px;left:10px}.walk-hint{top:auto;bottom:60px;left:10px;right:auto;font-size:8px}.touch-controls{display:grid}.crosshair{top:44%}}
+    .landing{height:100vh;min-height:560px;overflow:hidden;background:#efbd88;color:#173f43;position:relative}
+    .landing .topbar{position:absolute;inset:0 0 auto;height:78px;padding:0 5.5vw;z-index:4}
+    .landing .brand{color:#174448;font-size:20px}.landing .brand-mark{width:34px;height:34px;background:#f17845;box-shadow:0 3px 0 #a94c36}
+    .landing .nav button{color:#174448;background:#f7e7caad;border:1px solid #fff6d57d;border-radius:30px;padding:9px 15px;font-size:12px}
+    .landing-art{position:absolute;inset:0;overflow:hidden;background:#f0bd87}.landing-art svg{width:100%;height:100%;display:block}
+    .title-note{position:absolute;z-index:3;top:15%;left:50%;transform:translateX(-50%);width:max-content;text-align:center;color:#163f42}
+    .title-note .eyeline{font-size:11px;text-transform:uppercase;letter-spacing:.25em;font-weight:700;color:#285e5e}
+    .title-note h1{margin:9px 0 0;font:600 clamp(42px,6vw,76px)/.94 Fraunces,Georgia,serif;letter-spacing:-.055em;color:#fff0d1;text-shadow:0 3px 0 #326a67,0 7px 25px #183f3d55}
+    .play-wrap{position:absolute;z-index:5;left:50%;top:55%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:15px}
+    .play-button{width:112px;height:112px;border-radius:50%;border:4px solid #ffe4bd;background:#f47743;color:#fff5dc;box-shadow:0 8px 0 #aa4d37,0 16px 38px #153c3b65;display:grid;place-items:center;transition:transform .18s,filter .18s,box-shadow .18s}
+    .play-button:hover{transform:translateY(-3px) scale(1.06);filter:brightness(1.08);box-shadow:0 11px 0 #aa4d37,0 21px 42px #153c3b70}.play-button:active{transform:translateY(4px) scale(.98);box-shadow:0 3px 0 #aa4d37}
+    .play-button svg{width:43px;height:43px;margin-left:7px;filter:drop-shadow(0 2px 1px #a34c37)}
+    .play-caption{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:#fff4d5;text-shadow:0 2px 5px #164044aa}
+    .beach-sign{position:absolute;z-index:2;left:5vw;bottom:5vh;color:#fff0d2;text-shadow:0 2px 6px #154245aa;font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:600}
+    .bobber{transform-box:fill-box;transform-origin:center;animation:bob 2s ease-in-out infinite}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+    .landing.leaving{animation:shore-leave .62s cubic-bezier(.4,0,.8,.3) forwards;pointer-events:none}@keyframes shore-leave{to{transform:scale(1.07);opacity:0;filter:blur(5px)}}
+    @media(max-width:650px){.landing .topbar{padding:0 19px}.landing .nav{gap:7px}.landing .nav button{padding:8px 10px}.title-note{top:20%}.title-note h1{font-size:48px}.play-wrap{top:57%}.play-button{width:96px;height:96px}.beach-sign{left:20px;bottom:22px;font-size:9px}}
+    @media(prefers-reduced-motion:reduce){.bobber{animation:none}.landing.leaving{animation-duration:.2s}}
+    .survival-hud{position:absolute;z-index:3;top:22px;left:22px;width:min(255px,calc(100vw - 44px));display:grid;gap:9px;pointer-events:none}
+    .survival-card{padding:11px 13px 12px;border:1px solid #fff8dc;border-radius:11px;background:#f3eddaeF;color:#204b49;box-shadow:0 5px 0 #173d4244,0 12px 32px #072c3440}
+    .survival-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.survival-head strong{font-size:11px;letter-spacing:.02em}.meter-track{height:10px;overflow:hidden;border-radius:20px;background:#c8c6ae;box-shadow:inset 0 1px 2px #173c3c35}.condition-fill{height:100%;width:100%;border-radius:inherit;transition:width .12s linear,filter .2s}.health-fill{background:linear-gradient(90deg,#d75f50,#ec8660)}.stamina-fill{background:linear-gradient(90deg,#dfaa50,#f1d078)}.survival-card.low .condition-fill{filter:saturate(1.3) brightness(.92)}.status-note{min-height:13px;margin-top:6px;color:#678078;font-size:9px;letter-spacing:.02em}
+.landing{padding:0;min-height:100vh}.landing .topbar{display:flex;z-index:6;background:none;border:none}.nav button,.journal,.close-log{border:0;padding:9px 14px;border-radius:18px;font-weight:700}
+.survival-hud{width:178px;top:16px;left:16px}.journal,.walk-hint,.side{background:#fff3daed;color:#174448;box-shadow:0 4px 0 #173d4244}
+.journal{position:absolute;top:16px;right:16px;z-index:4}.close-log{background:#17645d;color:white}
+.walk-hint{display:block;top:auto;bottom:16px;right:auto;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+.tip{bottom:60px;max-width:94vw;white-space:normal;text-align:center;width:max-content}.meter{bottom:108px}
+.side{border:2px solid #fff6df}.score-card{background:#17645d;color:#fff3da}
+@media(max-width:740px),(pointer:coarse){.walk-hint{display:none}.tip{bottom:8px}.meter{bottom:52px}.survival-hud{width:134px;left:9px;top:9px}.survival-card{padding:7px}.status-note{display:none}.touch-controls{display:grid}}
+.level-hud{position:absolute;top:62px;right:16px;background:#174448;color:#fff3da;padding:8px;border-radius:9px;font:11px monospace}
+.level-card{padding:12px 0}.xp-track{height:6px;background:#ddd6c6;margin:7px 0}.xp-fill{height:100%;background:#dc744b}.quest-line{font-size:12px}
+.owned-rods{display:block;width:100%;padding:8px;margin-top:4px;border:1px solid #b8cbb5;background:#fffdf2;border-radius:8px;color:#174448}
+.rod-options label{font-size:12px;font-weight:700}
+@media(max-width:500px){.shop-card{padding:14px}.rod-option{gap:7px;padding:8px}.rod-swatch{display:none}.rod-option button{padding:8px}}
+
+#chartOpen{position:absolute;right:16px;top:102px;z-index:4;background:#fff3da;color:#174448;padding:8px 14px;border:0;border-radius:18px;box-shadow:0 3px #173d4233;font-weight:700}
+#course{position:absolute;z-index:3;top:72px;left:50%;transform:translateX(-50%);padding:10px 14px;background:#0f3e40ed;border:1px solid #cbe7cc;border-radius:14px;font-size:13px;color:#fff6da;pointer-events:none;text-align:center}
+#chart{background:#fff7e5;color:#173f40;border:0;border-radius:20px;width:min(94vw,838px);padding:22px;max-height:92vh}
+#chart::backdrop{background:#0a282ed6}
+#chart header,#chart footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#chart h2{margin:0;font:600 29px Fraunces,serif}
+#chart footer{font-size:12px;line-height:1.5}
+#chartGrid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;margin:15px 0}
+#seaMap{position:relative;align-self:center;aspect-ratio:1;border-radius:14px;background:linear-gradient(#a7f8ee20 1px,transparent 1px),linear-gradient(90deg,#a7f8ee20 1px,transparent 1px),radial-gradient(#357779,#104854);background-size:10% 10%,10% 10%,cover;color:#fff0cf}
+#seaMap::before{content:'↑ N';position:absolute;top:12px;left:14px;font:bold 14px 'DM Mono',monospace}
+#seaMap button,#shipPin{position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center}
+#seaMap button{color:#153c3a;background:#fff1bb;border:2px solid #ecd998;width:29px;height:29px;font:bold 12px 'DM Mono',monospace;box-shadow:0 0 0 5px #a2d39a55}
+#seaMap button:first-child{width:17%;height:15%;background:#b6d599;border-radius:55% 40% 46% 58%;border:4px solid #edda9a}
+#seaMap button:hover,#seaMap button.active{background:#ff9d6b;border-color:white;z-index:1}
+#shipPin{pointer-events:none;color:#ff8b5d;z-index:2;text-shadow:0 1px 3px #061e27;-webkit-text-stroke:1px white;font-size:21px}
+#portsList{position:relative;min-height:0}
+#portsList>div{position:absolute;inset:0;overflow:auto;padding-right:4px}
+#portsList button{width:100%;display:flex;align-items:center;gap:9px;border:0;border-bottom:1px solid #dddfce;padding:9px 5px;background:none;font-size:13px;text-align:left}
+#portsList b{width:24px;padding:4px 0;text-align:center;border-radius:6px;background:#d9e7d4}
+#portsList small{margin-left:auto;color:#496667}
+#portsList button:hover,#portsList button.active{background:#f8e2bb}
+#chart footer button{white-space:nowrap}
+@media(max-width:740px){
+  #chart{padding:13px}#chartGrid{grid-template-columns:1fr}#portsList{height:24vh}
+  #seaMap{width:min(100%,44vh);justify-self:center}#seaMap button{width:23px;height:23px;font-size:10px}
+  #course{top:auto;bottom:72px;left:auto;right:8px;transform:none;max-width:55%}
+}
+</style></head><body>
+<canvas id="world" aria-label="Three dimensional lake, dock and fishing scene"></canvas><div class="veil"></div><div class="webgl-note" id="webglNote">This lake needs WebGL. Try opening the game in a browser with 3D graphics enabled.</div>
+  <main id="landing" class="page landing active">
+    <header class="topbar"><div class="brand"><span class="brand-mark">✳</span> stillwater</div><nav class="nav"><button onclick="document.getElementById('guide').showModal()">How to play</button><button onclick="showPage('credits')">Credits</button></nav></header>
+    <div class="landing-art" aria-hidden="true"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f5c18d"/><stop offset=".53" stop-color="#f8d5a2"/><stop offset="1" stop-color="#e8c184"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#4c9a91"/><stop offset="1" stop-color="#1c6268"/></linearGradient><linearGradient id="sand" x2="0" y2="1"><stop stop-color="#e9c587"/><stop offset="1" stop-color="#d8a96d"/></linearGradient><filter id="soft"><feGaussianBlur stdDeviation="12"/></filter></defs>
+      <rect width="1440" height="900" fill="url(#sky)"/><circle cx="1125" cy="190" r="66" fill="#ffe8ad" opacity=".85"/><circle cx="1125" cy="190" r="104" fill="#ffe8ad" opacity=".2" filter="url(#soft)"/>
+      <path d="M0 405Q95 370 180 398T340 397Q405 310 500 320Q566 321 616 392Q680 414 745 388Q820 390 877 401Q980 391 1060 399Q1160 378 1240 402T1440 387V560H0Z" fill="#71947a"/><path d="M0 452Q190 426 352 450T690 439Q850 460 1020 441T1440 446V570H0Z" fill="#547d6b"/>
+      <path d="M0 470Q170 454 320 468T620 463Q770 477 930 462T1215 468Q1330 456 1440 469V900H0Z" fill="url(#sea)"/><path d="M0 526Q150 513 300 526T600 520T900 530T1200 520T1440 524M0 594Q150 584 310 596T620 590T930 598T1240 589T1440 595" fill="none" stroke="#c8e2c4" stroke-width="5" opacity=".62"/>
+      <path d="M892 474Q928 447 961 454Q995 414 1029 431Q1062 396 1095 426Q1137 416 1162 455Q1193 452 1212 477Z" fill="#385d4d"/><path d="M920 466q4-29 28-29q20 0 23 29m25-5v-56h48v57m-56-55 32-26 32 26" fill="#e6c998" stroke="#315850" stroke-width="5" stroke-linejoin="round"/><path d="M1015 410l32-27 33 27Z" fill="#cf7650"/><rect x="1030" y="432" width="13" height="19" rx="2" fill="#5b9a91"/><path d="M1172 468v-62m0 8 39 10-39 12" fill="none" stroke="#e8d6aa" stroke-width="5"/>
+      <path d="M1000 485l-93 75m92-73-70 83m79-81-49 88" fill="none" stroke="#7b5238" stroke-width="10" stroke-linecap="round"/><path d="M955 515l50 12m-70 9 51 12m-69 9 51 11" stroke="#c08a57" stroke-width="8"/>
+      <path d="M0 675Q177 644 345 671T664 660Q835 678 1010 656T1305 670Q1384 661 1440 668V900H0Z" fill="url(#sand)"/><path d="M0 672Q177 641 345 668T664 657Q835 675 1010 653T1305 667Q1384 658 1440 665" fill="none" stroke="#fff0d0" stroke-width="13" stroke-linecap="round"/><path d="M0 723q124-24 240 0t247 0m58 39q123-22 245 0t245 0m119-41q103-19 201 0" fill="none" stroke="#c99d65" stroke-width="4" opacity=".35"/>
+      <g transform="translate(250 660)" stroke="#67503a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M0 18l24 116M82 12 59 134M7 29l67-22 17 59-68 18Z" fill="#e47d50"/><path d="M10 87l72-22M24 134l-18 55m53-55 20 55"/></g>
+      <path d="M323 695Q485 476 734 438" fill="none" stroke="#513f32" stroke-width="7" stroke-linecap="round"/><path d="M734 438Q789 487 819 559" fill="none" stroke="#e8e1c8" stroke-width="2"/><g class="bobber"><path d="M819 555v16" stroke="#f1e8c9" stroke-width="2"/><circle cx="819" cy="579" r="10" fill="#f47743"/><path d="M809 579a10 10 0 0 0 20 0" fill="#f4e4bb"/></g>
+      <g stroke="#66754b" stroke-width="5" stroke-linecap="round"><path d="M112 795q-10-57-40-83m40 83q4-60 31-86m-31 86q-2-43 2-75M1330 803q4-58-20-83m20 83q11-57 44-71m-44 71q-2-42 4-71"/></g>
+    </svg></div>
+    <div class="title-note"><div class="eyeline">A little place to get away</div><h1>Stillwater</h1></div>
+    <div class="play-wrap"><button class="play-button" id="startBtn" onclick="showPage('game')" aria-label="Play Stillwater"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 9.5c0-2.2 2.5-3.5 4.4-2.3l20 13c1.7 1.1 1.7 3.6 0 4.7l-20 13c-1.9 1.2-4.4-.1-4.4-2.3z" fill="currentColor"/></svg></button><div class="play-caption">Start your day</div></div>
+    <div class="beach-sign">A quiet morning by the water</div>
+  </main>
+<dialog id="guide" class="survival-card" style="max-width:min(390px,90vw);padding:24px">
+<h2>How to play</h2><p>Walk with WASD. Hold Shift to sprint and press J to jump. Use the arrow keys or drag to look around.</p>
+<p>Press N to open the sea chart and select a pier. Follow the bearing and steer around land. Fish from the pier or visit the ponds northwest of the dock and east of the cabin. Press Space to cast. When a fish bites, hold Space to move the small bar right and release to move left. Keep the fish inside until the meter fills. Open your haul with M.</p>
+<p>Press E at an island counter. Each island sells different rods. Sail farther from Mossy Cove for better gear. Press E at a boat shop to launch a free skiff or buy a faster boat. Hold W to go forward and A or D to turn. Press E near a pier to land and return the boat. Talk to Milo at Mossy Cove for a fishing quest. Buy the cave key for 500 coins and press E at the cave door. Swim back to land before your stamina and health run out.</p>
+<form method="dialog"><button class="close-log">Got it</button></form></dialog>
+<main id="game" class="page game"><div class="game-shell"><header class="topbar"><div class="top-left"><button class="back-btn" onclick="showPage('landing')">← Leave lake</button><div class="brand" style="font-size:14px">stillwater</div><div class="location mono">Mossy Cove · 8:42 AM</div></div><button class="nav-link" onclick="showPage('credits')">About</button></header><div class="game-content" id="gameContent">    <div class="survival-hud" aria-label="Player condition"><div id="healthCard" class="survival-card"><div class="survival-head"><span>Health</span><strong><b id="healthValue">100</b> / 100</strong></div><div class="meter-track"><div id="healthFill" class="condition-fill health-fill"></div></div><div id="healthNote" class="status-note">Feeling good</div></div><div id="staminaCard" class="survival-card"><div class="survival-head"><span>Stamina</span><strong><b id="staminaValue">100</b> / 100</strong></div><div class="meter-track"><div id="staminaFill" class="condition-fill stamina-fill"></div></div><div id="staminaNote" class="status-note">Ready to wander</div></div></div>
+<button id="chartOpen">Sea chart · N</button>
+<div id="course" hidden></div>
+<dialog id="chart" aria-labelledby="chartTitle">
+  <header><h2 id="chartTitle">Sea chart</h2><form method="dialog"><button class="close-log">Close ×</button></form></header>
+  <div id="chartGrid"><div id="seaMap"></div><div id="portsList"><div></div></div></div>
+  <footer><span>The orange arrow marks your position. Select a pier for directions. Numbers show rod tiers. Distances are from Mossy Cove.</span><button id="clearCourse" class="close-log">Clear route</button></footer>
+</dialog>
+<button class="journal" onclick="document.getElementById('gameContent').classList.add('menu-open')">Your haul · M</button>
+<div class="view" id="view"><div class="status mono" id="status">EXPLORE THE SHORE · <span>READY</span></div><div class="walk-hint">WASD Move · Arrows / drag Look · Shift Sprint · J Jump · E Interact · Space Fish · Esc Home</div><div class="level-hud" id="levelHud">LEVEL 1 · 0 / 100 XP</div><div class="crosshair"></div><div class="water-indicator" id="waterIndicator"><span class="ping-dot"></span>OCEAN</div><div class="water-indicator" id="questIndicator"><span class="ping-dot"></span><span id="questLabel">CAVE KEY</span></div><div class="touch-controls"><button data-move="KeyW" aria-label="Move forward">↑</button><button data-move="KeyA" aria-label="Move left">←</button><button data-move="KeyS" aria-label="Move backward">↓</button><button data-move="KeyD" aria-label="Move right">→</button></div><div class="meter" id="meter">
+  <div class="reel-head"><span>KEEP THE FISH IN THE BAR</span><span id="reelPercent"></span></div>
+  <div class="reel-track">
+    <div id="catchZone"></div>
+    <svg id="reelFish" viewBox="0 0 40 30" aria-label="Fish">
+      <path fill="#ffae52" stroke="#57331c" stroke-width="1.4" d="M11 15 2 6Q5 15 2 24L11 19Q26 32 39 15Q31 6 23 6L15 2L16 8Z"/>
+      <path fill="#fff3cf" d="M13 18Q25 22 37 15Q27 29 13 18"/>
+      <circle cx="30" cy="13" r="3.4" fill="white"/><circle cx="31" cy="13" r="2" fill="#103e40"/>
+    </svg>
+  </div>
+  <div class="reel-progress"><div id="meterFill"></div></div>
+  <div class="reel-help">Hold Space or press here to move right. Release to move left.</div>
+</div><div class="tip" id="tip">Walk to the water’s edge, then press <strong>SPACE</strong> to cast</div></div><aside class="side"><div class="side-head"><button class="close-log" onclick="this.closest('.game-content').classList.remove('menu-open')">Close ×</button><div class="weather">☀ &nbsp;Clear skies</div></div><div class="score-card"><div><div class="label mono">Today’s total</div><strong><span id="total">0</span> <small>cm</small></strong></div><div class="score-coins">◉ <span id="coins">35</span> COINS</div></div><div class="level-card"><strong id="levelTitle">Level 1</strong><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div><div class="quest-line" id="questText">Talk to Milo on the dock</div></div><div><div class="section-head mono">Just caught <span class="fish-count" id="catchCount">00</span></div><div class="catch-list" id="catchList"><div class="empty-row">Your first fish is out there…</div></div></div><div><div class="section-head mono">Lake regulars <span class="fish-count">3 TYPES</span></div><div class="catch-list"><div class="catch-row"><div class="fish-icon">🐟</div><div class="catch-info"><div class="catch-name">Bluegill</div><div class="catch-size">Small, curious</div></div><span class="mono" style="font-size:8px;color:#9aad94">COMMON</span></div><div class="catch-row"><div class="fish-icon">🐠</div><div class="catch-info"><div class="catch-name">Golden perch</div><div class="catch-size">Bright and quick</div></div><span class="mono" style="font-size:8px;color:#c49c58">UNCOMMON</span></div><div class="catch-row"><div class="fish-icon">🐡</div><div class="catch-info"><div class="catch-name">Old puff</div><div class="catch-size">A real surprise</div></div><span class="mono" style="font-size:8px;color:#6e8d81">RARE</span></div></div></div><div class="legend"><span class="key">WASD</span> Walk around &nbsp;·&nbsp; <span class="key">SPACE</span> Fish at the water</div></aside></div></div></main>
+<main id="credits" class="page credits"><section class="credits-box"><div class="brand"><span class="brand-mark">↗</span> stillwater</div><h2>A little peace<br>and quiet.</h2><p>Made for slow mornings, long casts, and the one that almost got away. Thanks for spending a moment at Mossy Cove.</p><div class="credit-line">A tiny fishing game · Made with a little lake magic</div><button class="start-button" onclick="showPage('game')">Back to the water <span>→</span></button><br><button class="nav-link" style="margin-top:14px;padding:6px 0" onclick="showPage('landing')">Return to the beginning</button></section></main><div class="shop-overlay" id="shopOverlay" aria-hidden="true"><section class="shop-card"><div class="shop-head"><div><div class="mono" style="color:#668079">MOSSY COVE OUTFITTERS</div><h2>Marina's Rod Shop</h2></div><button class="shop-close" id="shopClose" aria-label="Close shop">×</button></div><p class="shop-copy">Welcome to Mossy Cove! I stock four rods and the key to the hidden lake.</p><div class="shop-wallet">YOUR COINS · <span id="shopCoins">35</span></div><div class="rod-options" id="rodOptions"></div></section></div><div class="toast" id="toast"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
+const canvas=document.querySelector('#world'),renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#a8d6d0');scene.fog=new THREE.Fog('#a8d6d0',45,190);const camera=new THREE.PerspectiveCamera(43,1,.1,260);camera.position.set(0,8,17);const hemi=new THREE.HemisphereLight('#e5fff1','#587364',2.1);scene.add(hemi);const sun=new THREE.DirectionalLight('#fff0c3',3.2);sun.position.set(-8,14,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-165;sun.shadow.camera.right=165;sun.shadow.camera.top=145;sun.shadow.camera.bottom=-145;sun.shadow.camera.far=360;scene.add(sun,sun.target);
+Object.assign(sun.shadow.camera,{left:-27,right:27,top:27,bottom:-27});
+sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.normalBias=.035;const sky=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:false,vertexShader:'varying vec3 vSkyDir; void main(){vSkyDir=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'varying vec3 vSkyDir; void main(){vec3 d=normalize(vSkyDir);float h=max(d.y,0.0);vec3 sky=mix(vec3(0.78,0.88,0.83),vec3(0.25,0.56,0.72),smoothstep(0.0,0.82,h));float sunDot=max(dot(d,normalize(vec3(-0.42,0.62,0.55))),0.0);float glow=pow(sunDot,14.0)*0.55+pow(sunDot,90.0)*0.8;sky+=vec3(1.0,0.82,0.57)*glow;gl_FragColor=vec4(sky,1.0);}'}));sky.scale.setScalar(245);sky.renderOrder=-1000;sky.frustumCulled=false;scene.add(sky);const cloudMaterial=new THREE.MeshBasicMaterial({color:'#f4f8ed',transparent:true,opacity:.7,depthWrite:false}),cloudGeo=new THREE.DodecahedronGeometry(1,1),clouds=[];for(const [cx,cy,cz,scale] of [[-140,32,-210,11],[-65,39,-245,14],[55,34,-230,12],[140,43,-185,16],[-115,36,220,13],[10,42,250,15],[120,33,215,12]]){const cloud=new THREE.Group();cloud.position.set(cx,cy,cz);for(const [x,y,z,s] of [[0,0,0,1],[-.75,-.12,.12,.72],[.72,-.08,-.08,.8]]){const puff=new THREE.Mesh(cloudGeo,cloudMaterial);puff.position.set(x*scale,y*scale,z*scale);puff.scale.set(1.45*scale,.65*scale,.8*scale);cloud.add(puff)}scene.add(cloud);clouds.push({cloud,baseX:cx,phase:Math.random()*6})}
+const mat=(color,rough=.75)=>new THREE.MeshStandardMaterial({color,roughness:rough});function grainMap(base,kind){const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);for(let i=0;i<850;i++){const y=Math.random()*256;x.strokeStyle=kind==='wood'?`rgba(62,39,23,${Math.random()*.18})`:`rgba(103,83,52,${Math.random()*.09})`;x.lineWidth=kind==='wood'?.5+Math.random()*2:.5;x.beginPath();x.moveTo(Math.random()*256,y);x.lineTo(Math.random()*256,y+(kind==='wood'?Math.random()*3:Math.random()*14));x.stroke()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(kind==='wood'?2:4,kind==='wood'?1:3);t.colorSpace=THREE.SRGBColorSpace;return t}const green=mat('#619475'),deepGreen=mat('#426f59'),pine=mat('#35694f'),wood=mat('#956746'),plank=mat('#b18259'),sand=mat('#c7b585'),shirt=mat('#e5edd5'),skin=mat('#d89b70'),pants=mat('#41594b'),gold=mat('#e9c77e'),red=mat('#e9795d'),white=mat('#fff5dc');
+const groundMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96});wood.map=grainMap('#956746','wood');wood.needsUpdate=true;sand.map=grainMap('#c7b585','sand');sand.needsUpdate=true;function islandHeight(x,z){const hill=(cx,cz,rx,rz,h)=>h*Math.exp(-(((x-cx)/rx)**2+((z-cz)/rz)**2)*1.7);return hill(-67,28,37,30,5.5)+hill(64,44,42,28,7)+hill(82,-38,30,42,4.5)+hill(-86,-24,35,31,3.8)}
+function hill(x,z,sx,sy,sz,color){const m=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),mat(color));m.position.set(x,sy*.65,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;scene.add(m)}
+hill(-12, -17,12,5,4,'#87b790');hill(0,-21,13,7,4,'#75a985');hill(13,-18,11,6,4,'#88b590');hill(-21,-15,9,4,5,'#97c39c');
+const treeColliders=[];function tree(x,z,s=1){s*=3.4;treeColliders.push({x,z,r:.2*s+.42});const group=new THREE.Group();group.position.set(x,islandHeight(x,z),z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12*s,.2*s,1.5*s,7),wood);trunk.position.y=.75*s;trunk.castShadow=true;group.add(trunk);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry((1.05-i*.19)*s,(1.8-i*.12)*s,7),i===0?pine:deepGreen);c.position.y=(1.65+i*.73)*s;c.castShadow=true;group.add(c)}scene.add(group)}for(const t of [[-82,10,1.1],[-48,53,1.2],[48,66,1.2],[87,20,1.1],[78,-31,1.1],[-79,-35,1.1]])tree(...t);
+
+const lakeCenterZ=-82, seaLevel=-.48, freshLevel=-.21;
+const pools=[
+  {x:0,z:lakeCenterZ,rx:29,rz:24,phase:1,cave:true},
+  {x:-31,z:72,rx:13,rz:9,phase:3},
+  {x:36,z:12,rx:10,rz:14,phase:5}
+];
+const smooth=THREE.MathUtils.smoothstep;
+const mix=THREE.MathUtils.lerp;
+function rim(a,phase){
+  return 1+.09*Math.sin(3*a+phase)+.055*Math.sin(5*a-phase)+.025*Math.cos(9*a+phase);
+}
+// Signed distance in approximate metres. Negative values are inside the basin.
+function bankDistance(pool,x,z){
+  const u=(x-pool.x)/pool.rx,v=(z-pool.z)/pool.rz;
+  return (Math.hypot(u,v)-rim(Math.atan2(v,u),pool.phase))*Math.min(pool.rx,pool.rz);
+}
+function nearestBank(x,z,accessible=false){
+  let best=Infinity;
+  for(const pool of pools){
+    if(accessible&&pool.cave&&!lakeUnlocked)continue;
+    if(Math.abs(x-pool.x)>pool.rx*1.3+10||Math.abs(z-pool.z)>pool.rz*1.3+10)continue;
+    best=Math.min(best,bankDistance(pool,x,z));
+  }
+  return best;
+}
+// World coordinates in metres, with Mossy Cove at the origin and north along -Z.
+const sailingLimit=800;
+const saltwindZ=258;
+const saltwind=[
+  {name:'Starting Island',x:0,z:saltwindZ,rx:20.05,rz:20.05,base:0},
+  {name:'Palmwake Key',x:207,z:215,rx:11.5,rz:10.5,base:0},
+  {name:'Lantern Cay',x:-250,z:207,rx:13.5,rz:11.5,base:-.12},
+  {name:'Kelp Garden',x:-96,z:396,rx:9.5,rz:8.5,base:-.18},
+  {name:'Coral Arch',x:440,z:114,rx:27,rz:20,base:.21,grass:'#90b66d',rock:'#d8806c',feature:'arch'},
+  {name:'Driftwood Bay',x:-460,z:-126,rx:36,rz:22,base:.42,grass:'#a49e5d',rock:'#965c3c',feature:'wreck'},
+  {name:'Basalt Key',x:60,z:-505,rx:19,rz:25,base:.77,grass:'#688e77',rock:'#4d5364',feature:'columns'},
+  {name:'Sunspire Shoal',x:295,z:461,rx:26,rz:18,base:.3,grass:'#b6ba5e',rock:'#f2ae39',feature:'crystals'},
+  {name:'Frostpine Isle',x:-350,z:-456,rx:31,rz:36,base:.93,grass:'#cfe5e5',rock:'#7f9eb4',feature:'peaks'},
+  {name:'Pearl Atoll',x:-543,z:276,rx:25,rz:19,base:.08,grass:'#82b994',rock:'#eecfda',feature:'shell'},
+  {name:'Cinder Peak',x:552,z:-329,rx:32,rz:33,base:1.3,grass:'#836554',rock:'#624746',feature:'volcano'},
+  {name:'Aurora Banks',x:-107,z:660,rx:30,rz:22,base:.5,grass:'#75bcaf',rock:'#71d9cf',feature:'crystals'},
+  {name:'Stormwatch',x:638,z:329,rx:24,rz:33,base:.74,grass:'#687e84',rock:'#48677e',feature:'light'},
+  {name:'Starfall Isle',x:296,z:-688,rx:27,rz:24,base:.6,grass:'#a692be',rock:'#7963a6',feature:'star'},
+  {name:'Crown Reef',x:-600,z:-549,rx:32,rz:29,base:.75,grass:'#74ad82',rock:'#eeb347',feature:'crown'}
+];
+function saltwindEdge(island,a){
+  return island===saltwind[0]
+    ? 1+.035*Math.sin(3*a+.3)+.018*Math.cos(7*a)
+    : 1+.04*Math.sin(3*a+island.x)+(island.feature ? .055*Math.cos(5*a+island.z):0);
+}
+function saltwindDistance(island,x,z){
+  const u=(x-island.x)/island.rx,v=(z-island.z)/island.rz;
+  return (saltwindEdge(island,Math.atan2(v,u))-Math.hypot(u,v))*island.rz;
+}
+function saltwindAt(x,z,margin=0){
+  return saltwind.find(i=>Math.abs(x-i.x)<i.rx*1.1+margin*2 &&
+    Math.abs(z-i.z)<i.rz*1.1+margin && saltwindDistance(i,x,z)>=-margin);
+}
+function saltwindHeight(island,x,z){
+  const dx=x-island.x,dz=z-island.z;
+  const a=Math.atan2(dz/island.rz,dx/island.rx);
+  const q=Math.hypot(dx/island.rx,dz/island.rz)/saltwindEdge(island,a);
+  const t=Math.max(0,1-q),r=q*island.rx;
+  const dune=island===saltwind[0]
+    ? .14+1.2*t*t-.13*Math.exp(-(((r-18.9)/1.4)**2))+.035*Math.sin(a*5+.8)*Math.sin(r*.47)
+    : island.base+.14+.92*Math.pow(t,1.55);
+  return mix(seaLevel,dune,smooth((1-q)*island.rz,0,1.65));
+}
+function coast(x,z){
+  let distance=Math.max((1.04-shoreDistance(x,z))*125,mushroomRadius-isleDistance(x,z));
+  for(const island of saltwind){
+    // Only nearby islands can affect the shallow-water gradient.
+    if(Math.abs(x-island.x)>island.rx+150||Math.abs(z-island.z)>island.rz+110)continue;
+    distance=Math.max(distance,saltwindDistance(island,x,z));
+  }
+  return distance;
+}
+function landHeight(x,z,beach=coast(x,z),bank=nearestBank(x,z)){
+  if(beach<0)return seaLevel+Math.max(-2,beach*.28);
+  const cay=saltwindAt(x,z);
+  if(cay)return saltwindHeight(cay,x,z);
+  const hills=islandHeight(x,z)+.09*Math.sin(x*.47)*Math.cos(z*.32);
+  const land=seaLevel+.44*smooth(beach,0,6)+hills*smooth(beach,7,22);
+  if(bank<0)return freshLevel+Math.max(-.22,bank*.22);
+  return mix(freshLevel,land,smooth(bank,0,3.5));
+}
+const waterTime={value:0};
+function waterMaterial(ocean){
+  const material=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.05});
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.uTime=waterTime;
+    shader.vertexShader='attribute float depthMask; varying float edge; varying vec2 surfaceXZ; uniform float uTime;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      edge=depthMask;
+      surfaceXZ=(modelMatrix*vec4(position,1.)).xz;
+      transformed.y+=smoothstep(0.,4.,edge)*${ocean?'0.082':'0.023'}*
+        (sin(surfaceXZ.x*.51+uTime)+cos(surfaceXZ.y*.66-uTime*1.3));
+    `);
+    shader.fragmentShader='varying float edge; varying vec2 surfaceXZ; uniform float uTime;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec2 p=surfaceXZ;
+      p+=.36*sin(p.yx*.79+uTime*.3)+.19*cos(p*.52+uTime*.24);
+      float wave=sin(p.x*1.8+sin(p.y*2.7+uTime)+uTime*.83);
+      float light=sin(p.y*7.5+wave*1.7+uTime*1.28)*sin(p.x*2.1-uTime*.73+wave);
+      float fade=1.-smoothstep(22.,85.,length(vViewPosition));
+      diffuseColor.rgb+=vec3(.6,.88,.84)*pow(max(0.,light),11.)*.21*fade;
+      float foam=1.-smoothstep(.04,.21,abs(edge-.44-wave*.14-sin(uTime*1.4)*.23));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.79,.97,.86),foam*${ocean?'0.72':'0.16'}*fade);
+    `);
+  };
+  material.customProgramCacheKey=()=>ocean?'sea':'fresh';
+  return material;
+}
+const seaFinish=waterMaterial(true),poolFinish=waterMaterial(false);
+// Tile the sea so only visible sections render, with matching wave vertices at seams.
+function buildWater(pool,cx=pool?.x,cz=pool?.z){
+  const ocean=!pool;
+  const w=ocean?120:pool.rx*2.6,h=ocean?120:pool.rz*2.6;
+  const step=ocean?3:.65;
+  const geo=new THREE.PlaneGeometry(w,h,Math.ceil(w/step),Math.ceil(h/step));
+  geo.rotateX(-Math.PI/2);
+  const pos=geo.attributes.position,colors=[],depths=[];
+  const shallow=new THREE.Color(ocean?'#68d7c3':'#8fc7a0');
+  const deep=new THREE.Color(ocean?'#185578':pool.cave?'#195771':'#26685e');
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),z=pos.getZ(i);
+    const depth=ocean?-coast(x+cx,z+cz):-bankDistance(pool,x+cx,z+cz);
+    const c=shallow.clone().lerp(deep,1-Math.exp(-Math.max(0,depth)/(ocean?14:3.6)));
+    depths.push(depth);
+    colors.push(c.r,c.g,c.b);
+  }
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  geo.setAttribute('depthMask',new THREE.Float32BufferAttribute(depths,1));
+  const mesh=new THREE.Mesh(geo,ocean?seaFinish:poolFinish);
+  mesh.position.set(cx,ocean?seaLevel:freshLevel,cz);
+  mesh.receiveShadow=true;
+  scene.add(mesh);
+}
+function buildIsland(cx,cz,w,h,cay=null){
+  const density=cay&&!cay.feature?3:1;
+  const geo=new THREE.PlaneGeometry(w,h,w*density,h*density);
+  geo.rotateX(-Math.PI/2);
+  const pos=geo.attributes.position,colors=[];
+  const grass=new THREE.Color(cay?.grass||'#79a76b'),sand=new THREE.Color('#edd298');
+  const wet=new THREE.Color('#bc9866'),mud=new THREE.Color('#99845d');
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i)+cx,z=pos.getZ(i)+cz;
+    const beach=coast(x,z),bank=nearestBank(x,z);
+    pos.setY(i,landHeight(x,z,beach,bank));
+    const inland=cay?beach*21/cay.rz:beach;
+    const color=wet.clone().lerp(sand,smooth(inland,0,2.8))
+      .lerp(grass,smooth(inland,5,12)).lerp(mud,1-smooth(bank,.2,2.6));
+    color.multiplyScalar(1+.07*Math.sin(x*.62)*Math.cos(z*.55)+.045*Math.sin(x*3+z));
+    colors.push(color.r,color.g,color.b);
+  }
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  geo.computeVertexNormals();
+  const mesh=new THREE.Mesh(geo,groundMaterial);
+  mesh.position.set(cx,0,cz);
+  mesh.receiveShadow=true;
+  scene.add(mesh);
+}
+// Pebbled shore and timber dock sit directly in the same animated 3D landscape.
+const dock=new THREE.Group();dock.position.set(0,.17,119);const dockWood=wood,dockTrim=mat('#79543c');const pileGeometry=new THREE.CylinderGeometry(.19,.23,3.2,10);
+function supportRow(center,z,width){
+  // Seat the crossbeam against the underside and keep each pile inside its edge.
+  box(dock,center,-.30,z,width-.2,.28,.52,dockTrim);
+  const span=width-.8;
+  const bays=Math.ceil(span/7);
+  for(let i=0;i<=bays;i++){
+    const pile=new THREE.Mesh(pileGeometry,dockTrim);
+    pile.position.set(center-span/2+i*span/bays,-2.04,z);
+    pile.castShadow=pile.receiveShadow=true;
+    dock.add(pile);
+  }
+}
+function dockDeck(x,z,w,d,start=z-d/2){
+  box(dock,x,0,z,w,.32,d,dockWood);
+  const seams=Math.max(2,Math.floor(w/2));
+  for(let i=0;i<seams;i++){
+    box(dock,x-w/2+.7+i*(w-1.4)/(seams-1),.166,z,.035,.012,d-.2,dockTrim);
+  }
+  const first=start+.45,last=z+d/2-.45;
+  const spans=Math.ceil((last-first)/6);
+  for(let row=0;row<=spans;row++){
+    supportRow(x,first+row*(last-first)/spans,w);
+  }
+}
+// The shore platform supports the overlapping ends of all three piers.
+const platformEnd=-3+16/2;
+dockDeck(0,-3,24,16);
+dockDeck(0,18,7,46,platformEnd);
+dockDeck(-9,12,5,27,platformEnd);
+dockDeck(9,12,5,27,platformEnd);
+for(const x of [-8,8]){const cleat=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.5,8),dockTrim);cleat.position.set(x,.42,0);dock.add(cleat)}scene.add(dock);
+// Stock is assigned by sailing distance, starting at the home shop.
+const rodCollections={
+  'Mossy Cove':[
+    ['starter','Old Faithful','#574537'],['willow','Willow Wand','#9d703c'],
+    ['dockside','Dockside Drift','#507a74'],['fiberglass','Shoreline Fiberglass','#4c805c']
+  ],
+  'Starting Island':[
+    ['shell','Shell Seeker','#d8836a'],['dune','Dune Runner','#c49344'],
+    ['tide','Tide Turner','#388f9a'],['sandbar','Sandbar Special','#ae6440']
+  ],
+  'Palmwake Key':[
+    ['frond','Frond Flex','#79a543'],['lagoon','Lagoon Lure','#1c9492'],
+    ['carbon','Carbon Current','#435c87'],['parrot','Parrotfish Pro','#dc5243']
+  ],
+  'Lantern Cay':[
+    ['ember','Ember Cast','#b84d32'],['glow','Harbor Glow','#da8729'],
+    ['beacon','Beacon Beam','#dea934'],['midnight','Midnight Signal','#524575']
+  ],
+  'Kelp Garden':[
+    ['vine','Sea Vine','#477b38'],['canopy','Canopy Current','#168676'],
+    ['deepblue','Deep Blue Pro','#3a7790'],['forest','Kelp Crown','#17564c']
+  ],
+  'Mushroom Isle':[
+    ['spore','Sporecaster','#975fc0'],['morel','Golden Morel','#df9c24'],
+    ['mooncap','Mooncap Mystic','#5861c9'],['mycelium','Mycelium Master','#cb448b']
+  ],
+  'Coral Arch':[
+    ['fan','Sea Fan','#d26e7c'],['polyp','Polyp Pulse','#d24348'],
+    ['anemone','Anemone Arc','#ac5082'],['reef','Reef Dancer','#eb8945']
+  ],
+  'Driftwood Bay':[
+    ['flotsam','Flotsam Finder','#a36e43'],['keel','Keel Hauler','#624532'],
+    ['ironwood','Ironwood Flex','#7a4430'],['salvage','Salvage King','#a27134']
+  ],
+  'Basalt Key':[
+    ['slate','Slate Spine','#626679'],['pumice','Pumice Float','#837772'],
+    ['granite','Granite Grip','#566277'],['obsidian','Obsidian Edge','#282736']
+  ],
+  'Sunspire Shoal':[
+    ['lemon','Lemon Ray','#cf9b25'],['dawn','Dawn Chaser','#ee8745'],
+    ['solstice','Solstice','#d35d3e'],['zenith','High Noon','#f6b229']
+  ],
+  'Frostpine Isle':[
+    ['fir','Silver Fir','#436e69'],['ice','Icebreaker','#63b2ca'],
+    ['sleet','Sleet Spinner','#6387ab'],['glacier','Glacier Fang','#93d9eb']
+  ],
+  'Pearl Atoll':[
+    ['oyster','Oyster Hook','#b5829f'],['nacre','Nacre Wand','#b5adcc'],
+    ['abalone','Abalone Twist','#40989b'],['pearl','Black Pearl','#413052']
+  ],
+  'Cinder Peak':[
+    ['ash','Ashwood','#694f4a'],['magma','Magma Thread','#dc3928'],
+    ['caldera','Caldera Cast','#813436'],['inferno','Inferno','#fc6e25']
+  ],
+  'Aurora Banks':[
+    ['polar','Polar Drift','#579cbe'],['veil','Sky Veil','#8f69c1'],
+    ['prism','Prism Line','#229996'],['aurora','Northern Lights','#2bdba7']
+  ],
+  'Stormwatch':[
+    ['squall','Squall Catcher','#566e91'],['bolt','Thunderbolt','#e6ab26'],
+    ['gale','Gale Force','#4f5196'],['tempest','Eye of the Storm','#23346c']
+  ],
+  'Starfall Isle':[
+    ['meteor','Meteor Strike','#aa6578'],['orbit','Orbit Caster','#6c70a6'],
+    ['comet','Comet Tail','#9051c7'],['nebula','Nebula','#5f3488']
+  ],
+  'Crown Reef':[
+    ['regal','Royal Current','#8653a3'],['scepter','Gilded Scepter','#b9872c'],
+    ['trident','Tide Trident','#128881'],['sovereign','Sovereign of the Sea','#f6bf39']
+  ]
+};
+const homePort='Mossy Cove';
+const spawnPoint={x:0,z:156};
+const rodSpecs=[];
+function stockShop(name,tier){
+  return rodCollections[name].map(([id,label,color],slot)=>{
+    const rank=tier*4+slot;
+    const spec={id,name:label,color,rank,port:name,
+      price:rank===0?0:5*Math.round((14+10*rank+.65*rank*rank)/5),
+      level:1+Math.floor(rank/3),
+      range:5+Math.min(rank,23)*.5+Math.max(rank-23)*.25,
+      size:1+rank*.05,wait:1/(1+rank*.032),rare:.09+rank*.005};
+    rodSpecs.push(spec);
+    return spec;
+  });
+}
+const homeStock=stockShop(homePort,0);
+const shopPosition=new THREE.Vector3(-8,.2,114),shopSolidRects=[[-11.4,-4.6,111.2,111.7],[-11.55,-11.1,111.2,117],[-4.9,-4.45,111.2,117],[-11.1,-4.9,114.1,116.45]];const rodShop=new THREE.Group();rodShop.position.copy(shopPosition);box(rodShop,0,1.45,-2.55,6.8,2.9,.42,mat('#8c6546'));box(rodShop,-3.2,1.45,0,.42,2.9,5.6,mat('#8c6546'));box(rodShop,3.2,1.45,0,.42,2.9,5.6,mat('#8c6546'));box(rodShop,0,3.35,0,7.5,.65,6.5,mat('#426f59'));
+box(rodShop,0,.74,1.95,3.38,1.22,.68,wood);
+box(rodShop,0,1.39,1.95,3.56,.13,.85,plank);
+box(rodShop,0,.28,2.3,3.42,.14,.12,dockTrim);
+const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=128;const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#234f42';signCtx.fillRect(0,0,512,128);signCtx.fillStyle='#f4e8bd';signCtx.font='bold 68px sans-serif';signCtx.textAlign='center';signCtx.textBaseline='middle';signCtx.fillText('ROD SHOP',256,64);const signTex=new THREE.CanvasTexture(signCanvas);signTex.colorSpace=THREE.SRGBColorSpace;const shopSign=new THREE.Mesh(new THREE.BoxGeometry(4.4,1.1,.15),new THREE.MeshStandardMaterial({map:signTex,roughness:.8}));shopSign.position.set(0,3.66,3.33);rodShop.add(shopSign);
+// The shop samples share the inventory finishes and use a fixed display length.
+const shopSamples=[];
+for(const side of [-1,1]){
+  const x=side*2.33;
+  box(rodShop,x,.36,1.94,1.24,.46,.75,wood);
+  box(rodShop,x,.62,1.94,1.29,.1,.8,plank);
+  box(rodShop,x,1.36,1.64,1.16,1.5,.1,dockTrim);
+  box(rodShop,x,1.96,1.78,1.18,.1,.2,plank);
+}
+homeStock.forEach((spec,i)=>{
+  const side=i<2?-1:1;
+  const sample=createFishingRodModel(2.08,spec.color);
+  sample.position.set(side*2.33+(i%2-.5)*.57,.67,1.97);
+  sample.quaternion.setFromUnitVectors(new THREE.Vector3(.08,.52,-.85).normalize(),new THREE.Vector3(0,1,0));
+  sample.rotateOnWorldAxis(new THREE.Vector3(0,1,0),-Math.PI/2);
+  sample.name=spec.name;
+  shopSamples.push(sample);
+  rodShop.add(sample);
+});
+
+// Marina stands behind the counter and turns toward approaching customers.
+const merchant=new THREE.Group(),merchantHead=new THREE.Group();
+merchant.position.set(-.65,.13,1.2);
+merchantHead.position.y=1.94;
+merchant.add(merchantHead);
+rodShop.add(merchant);
+const tan=mat('#d79b70'),hair=mat('#563325'),apron=mat('#287870'),capRed=mat('#e57744');
+for(const side of [-1,1]){
+  box(merchant,side*.18,.4,0,.28,.8,.37,pants);
+  ball(merchant,side*.4,1.31,.15,.17,.2,.39,white).rotation.x=.48;
+  ball(merchant,side*.4,1.21,.51,.145,.115,.17,tan);
+  ball(merchantHead,side*.34,0,0,.09,.115,.085,tan);
+  ball(merchantHead,side*.13,.015,.32,.039,.054,.031,hair);
+  ball(merchantHead,side*.205,-.065,.284,.066,.034,.022,capRed);
+}
+ball(merchant,0,1.14,0,.43,.57,.32,apron);
+ball(merchant,0,1.56,0,.3,.105,.26,white);
+ball(merchantHead,0,.03,-.09,.39,.41,.34,hair);
+ball(merchantHead,0,0,0,.355,.375,.35,tan);
+ball(merchantHead,0,.3,-.02,.398,.226,.39,capRed);
+ball(merchantHead,0,.225,.22,.41,.055,.32,capRed);
+ball(merchantHead,0,.36,.343,.062,.062,.025,gold);
+const smile=new THREE.Mesh(new THREE.TorusGeometry(.084,.014,6,16,Math.PI*.74),hair);
+smile.position.set(0,-.055,.331);
+smile.rotation.z=Math.PI*1.13;
+merchantHead.add(smile);
+const shopLight=new THREE.PointLight('#ffe3b6',6,6);
+shopLight.position.set(0,2.68,2.65);
+rodShop.add(shopLight);
+scene.add(rodShop);
+function ball(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}function box(parent,x,y,z,sx,sy,sz,material){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}function createFishingRodModel(range,color){const model=new THREE.Group(),axis=new THREE.Vector3(.08,.52,-.85).normalize(),tip=axis.clone().multiplyScalar(range),up=new THREE.Vector3(0,1,0),shaftMat=mat(color,.38),gripMat=mat('#493c31',.9),metalMat=mat('#aab3a1',.35),reelMat=mat('#34443d',.42);function segment(a,b,top,bottom,material){const delta=new THREE.Vector3().subVectors(b,a),part=new THREE.Mesh(new THREE.CylinderGeometry(top,bottom,delta.length(),8),material);part.position.copy(a).add(b).multiplyScalar(.5);part.quaternion.setFromUnitVectors(up,delta.normalize());part.castShadow=true;model.add(part);return part}segment(new THREE.Vector3(),tip,.022,.085,shaftMat);segment(axis.clone().multiplyScalar(.03),axis.clone().multiplyScalar(Math.min(.55,range*.2)),.11,.14,gripMat);for(let i=0;i<5;i++){const t=.28+i*.155,p=axis.clone().multiplyScalar(range*t),radius=.12*(1-t)+.035,guide=new THREE.Mesh(new THREE.TorusGeometry(radius,.018,7,12),i<2?metalMat:gripMat);guide.position.copy(p);guide.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),axis);model.add(guide)}const reel=new THREE.Group(),reelBase=axis.clone().multiplyScalar(Math.min(.68,range*.23));reel.position.copy(reelBase);reel.position.x+=.17;const spool=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.14,16),reelMat);spool.rotation.z=Math.PI/2;spool.castShadow=true;reel.add(spool);const spoolCap=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.18,12),metalMat);spoolCap.rotation.z=Math.PI/2;spoolCap.position.x=.025;reel.add(spoolCap);const arm=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.38,7),metalMat);arm.rotation.z=.55;arm.position.set(.16,-.2,0);reel.add(arm);const knob=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),gripMat);knob.position.set(.27,-.38,0);reel.add(knob);model.add(reel);return model}
+function createBoat(x,z,color,style='skiff'){
+  const boat=new THREE.Group();
+  const skiff=style==='skiff',luxury=style==='wind';
+  const beam=skiff?1.19:luxury?1.76:1.52;
+  const length=skiff?2.7:luxury?3.98:3.3;
+  const deck=skiff ? .36:luxury ? .61:.49;
+  const paint=mat(color,.34),cream=mat('#fff2d2'),teak=mat('#b77946');
+  const trim=mat(luxury?'#efb84f':skiff?'#613c2b':'#c7dfd9',.32);
+  const black=mat('#243740',.32),cork=mat('#dfac6b'),steel=mat('#bacfce',.26);
+  const glass=new THREE.MeshStandardMaterial({color:'#388ca7',transparent:true,opacity:.64,roughness:.18,side:THREE.DoubleSide});
+  function rail(from,to,r,finish){
+    const start=new THREE.Vector3(...from),end=new THREE.Vector3(...to);
+    const delta=end.clone().sub(start);
+    const piece=new THREE.Mesh(new THREE.CylinderGeometry(r,r,delta.length(),10),finish);
+    piece.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
+    piece.position.copy(start).lerp(end,.5);
+    piece.castShadow=true;
+    boat.add(piece);
+  }
+  // Cross sections run from transom to bow, with raised sides around a recessed deck.
+  const stations=skiff?[[-1,.75],[-.65,.97],[0,1],[.55,.84],[.86,.45],[1,.1]]:
+    luxury?[[-1,.94],[-.55,1],[.19,.98],[.56,.74],[.85,.37],[1,.025]]:
+    [[-1,.88],[-.6,1],[.32,1],[.77,.64],[1,.17]];
+  const sections=stations.map(([u,w])=>{
+    const width=beam*w,top=deck+(skiff ? .28:.38)+Math.max(0,u-.3)*(luxury ? .64:.38);
+    const side=[[width*.64,-.46],[width*.92,deck-.16],[width*.96,deck-.08],
+      [width,top-.08],[width,top],[width*.86,top],[width*.86,deck]];
+    return [...side,...side.slice().reverse().map(([v,h])=>[-v,h])].map(([v,h])=>[v,h,u*length]);
+  });
+  const surfaces=[paint,trim,paint,cream,trim,skiff?teak:cream,skiff?cork:cream];
+  // Batch the hull into a single vertex-colored mesh.
+  const vertices=[],colors=[];
+  function triangle(a,b,c,material){
+    vertices.push(...a,...b,...c);
+    for(let i=0;i<3;i++)colors.push(...material.color.toArray());
+  }
+  for(let k=1;k<sections.length;k++){
+    const a=sections[k-1],b=sections[k];
+    for(let i=0;i<a.length;i++){
+      const j=(i+1)%a.length,finish=surfaces[Math.min(i,12-i)]||black;
+      triangle(a[i],a[j],b[i],finish);
+      triangle(b[i],a[j],b[j],finish);
+    }
+  }
+  for(const row of [sections[0],sections.at(-1)]){
+    for(let i=0;i<6;i++){
+      triangle(row[i],row[i+1],row[13-i],paint);
+      triangle(row[13-i],row[i+1],row[12-i],paint);
+    }
+  }
+  const hullGeo=new THREE.BufferGeometry();
+  hullGeo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+  hullGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  hullGeo.computeVertexNormals();
+  const hull=new THREE.Mesh(hullGeo,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.42}));
+  hull.castShadow=hull.receiveShadow=true;
+  boat.add(hull);
+  // Helm and wheel sit just ahead of the driver's hands.
+  box(boat,0,deck+.56,1.12,.95,1.12,.45,skiff?teak:paint);
+  box(boat,0,deck+1.15,1.12,1.05,.11,.54,skiff?trim:black);
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(.37,.044,8,32),skiff?trim:black);
+  wheel.position.set(0,deck+1.16,.81);
+  boat.add(wheel);
+  for(let i=0;i<3;i++){
+    const a=i*Math.PI*2/3;
+    rail([0,deck+1.16,.81],[.36*Math.cos(a),deck+1.16+.36*Math.sin(a),.81],.025,steel);
+  }
+  ball(boat,0,deck+1.16,.8,.09,.09,.08,trim);
+  if(skiff){
+    for(const u of [-.63,.63])box(boat,0,deck+.26,length*u,1.64,.12,.38,teak);
+    for(const side of [-1,1]){
+      rail([side*.97,deck+.36,-1.87],[side*1.06,deck+.36,1.64],.055,teak);
+      box(boat,side*.98,deck+.37,-1.57,.23,.07,.84,trim);
+    }
+  }else{
+    const screen=box(boat,0,deck+1.46,1.42,luxury?2.24:1.34,.59,.055,glass);
+    screen.rotation.x=-.35;
+    const span=luxury?1.12:.67;
+    rail([-span,deck+1.74,1.32],[span,deck+1.74,1.32],.035,trim);
+    for(const side of [-1,1]){
+      rail([side*span,deck+1.17,1.52],[side*span,deck+1.74,1.32],.04,trim);
+      const px=side*beam*.91;
+      rail([px,deck+.42,-1.96],[px,deck+.7,-1.96],.038,steel);
+      rail([px,deck+.42,.67],[px,deck+.7,.67],.038,steel);
+      rail([px,deck+.7,-1.96],[px,deck+.7,.67],.044,trim);
+      ball(boat,px,deck+.45,.91,.09,.08,.14,new THREE.MeshBasicMaterial({color:side>0?'#ff523b':'#54ffac'}));
+      box(boat,side*.77,deck+.23,-1.92,1.28,.44,.76,paint);
+      box(boat,side*.77,deck+.49,-1.92,1.26,.14,.74,luxury?cream:trim);
+      if(luxury){
+        box(boat,side*.77,deck+.7,-2.31,1.28,.56,.16,cream).rotation.x=-.13;
+        box(boat,side*.77,deck+.72,-2.415,1.26,.09,.035,trim);
+        box(boat,side*.26,deck+.51,2.28,.44,.16,1.22,teak);
+      }
+    }
+    for(const offset of luxury?[-.72,.72]:[0]){
+      box(boat,offset,.32,-length-.18,.56,1.1,.53,black);
+      box(boat,offset,.88,-length-.22,.76,.63,.67,black);
+      box(boat,offset,1.22,-length-.22,.75,.1,.66,paint);
+      box(boat,offset,.92,-length-.57,.58,.09,.04,trim);
+    }
+    if(luxury){
+      for(let i=-3;i<=3;i++)box(boat,i*.32,deck+.025,-3.08,.295,.05,1.52,teak);
+    }else{
+      const buoy=new THREE.Mesh(new THREE.TorusGeometry(.33,.097,8,24),mat('#ff8047'));
+      buoy.position.set(.86,deck+.08,-2.72);
+      buoy.rotation.x=Math.PI/2;
+      boat.add(buoy);
+    }
+  }
+  if(luxury){
+    // Tapered racing stripe along the foredeck.
+    for(const side of [-1,1]){
+      box(boat,side*.27,deck+.608,2.28,.075,.028,1.22,paint);
+      box(boat,side*1.49,deck+.405,-2.56,.19,.055,.63,steel);
+    }
+  }
+  boat.userData.deck=deck;
+  boat.userData.style=style;
+  boat.position.set(x,-.38,z);
+  scene.add(boat);
+  return boat;
+}
+const palmTrunkGeometry=new THREE.CylinderGeometry(.22,.4,5.2,7),palmLeafGeometry=(()=>{const shape=new THREE.Shape();shape.moveTo(0,0);shape.quadraticCurveTo(.58,.65,.52,1.35);shape.quadraticCurveTo(.36,2.1,.06,3.25);shape.lineTo(0,3.55);shape.lineTo(-.06,3.25);shape.quadraticCurveTo(-.36,2.1,-.52,1.35);shape.quadraticCurveTo(-.58,.65,0,0);return new THREE.ShapeGeometry(shape,8)})(),palmLeafMaterials=[new THREE.MeshStandardMaterial({color:'#4d8058',roughness:.82,side:THREE.DoubleSide}),new THREE.MeshStandardMaterial({color:'#6f9c61',roughness:.82,side:THREE.DoubleSide})];function palm(x,z,scale=1){scale*=2.8;treeColliders.push({x,z,r:.4*scale+.35});const g=new THREE.Group();g.position.set(x,z>150?landHeight(x,z):islandHeight(x,z),z);const trunk=new THREE.Mesh(palmTrunkGeometry,wood);trunk.position.y=2.6*scale;trunk.scale.setScalar(scale);trunk.rotation.z=.08;trunk.castShadow=true;g.add(trunk);const leafGeo=palmLeafGeometry,up=new THREE.Vector3(0,1,0);leafGeo.computeVertexNormals();for(let i=0;i<8;i++){const a=i*Math.PI/4,dir=new THREE.Vector3(Math.cos(a)*.82,.58,Math.sin(a)*.82).normalize(),leaf=new THREE.Mesh(leafGeo,palmLeafMaterials[i%2]);leaf.position.set(Math.cos(a)*.75*scale,4.65*scale,Math.sin(a)*.75*scale);leaf.scale.setScalar(scale);leaf.quaternion.setFromUnitVectors(up,dir);leaf.castShadow=true;g.add(leaf)}scene.add(g);return g}for(const p of [[-11,106,1.35],[12,105,1.15],[-18,91,1.25],[19,87,1.1],[-24,37,.95],[28,29,1.1],[-22,-5,1],[26,-22,1.1],[8,12,1],[-34,-78,1.2],[31,-96,1.15]])palm(...p);const mushroomIsland=new THREE.Group(),mushroomCenter=new THREE.Vector2(350,-243),mushroomRadius=58;mushroomIsland.position.set(mushroomCenter.x,0,mushroomCenter.y);
+buildIsland(0,0,360,300);
+buildIsland(mushroomCenter.x,mushroomCenter.y,144,144);
+for(const cay of saltwind){
+  buildIsland(cay.x,cay.z,2*Math.ceil(cay.rx*1.1+3),2*Math.ceil(cay.rz*1.1+3),cay);
+}
+const shellMaterial=mat('#fff5dc');
+for(const [x,dz] of [[-9,6],[5,9],[-7.3,-2.6],[9.4,1.1],[11.7,8.4],[-3.8,12],[2.7,-12]]){
+  const z=saltwindZ+dz;
+  ball(scene,x,landHeight(x,z)+.04,z,.26,.11,.17,shellMaterial);
+}
+const tideRock=mat('#818f78');
+for(let i=0;i<34;i++){
+  const a=i*2.399963,r=18.7+(i%5)*.92,x=r*Math.cos(a),z=saltwindZ+r*Math.sin(a);
+  if(z>saltwindZ-14)ball(scene,x,landHeight(x,z),z,.4+i%4*.14,.23,.34,tideRock);
+}
+for(const cay of [saltwind[1],saltwind[3]]){
+  for(const [dx,dz,size] of [[-3,-1.3,.36],[2.7,.7,.3],[-.5,3,.33]]){
+    palm(cay.x+dx,cay.z+dz,size);
+  }
+}
+const lantern=saltwind[2],towerY=landHeight(lantern.x,lantern.z);
+for(const [y,r,h,finish] of [[2.1,.9,4.2,tideRock],[4.4,1.15,.5,wood]]){
+  const part=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),finish);
+  part.position.set(lantern.x,towerY+y,lantern.z);
+  part.castShadow=true;
+  scene.add(part);
+}
+ball(scene,lantern.x,towerY+4.95,lantern.z,.56,.56,.56,new THREE.MeshBasicMaterial({color:'#ffcf68'}));
+treeColliders.push({x:lantern.x,z:lantern.z,r:.9});
+
+// Harbor coordinates point outward from each island. The Saltwind pier faces north.
+const ports=[
+  {name:homePort,x:0,z:114,dir:1,main:true,stock:homeStock,tier:0,distance:0,center:{x:0,z:0}},
+  ...saltwind.map((island,i)=>{
+    const dir=island.z>0?-1:1;
+    return {name:island.name,x:i===0?5.8:island.x,dir,center:island,
+      z:island.z+dir*island.rz*saltwindEdge(island,dir*Math.PI/2)};
+  }),
+  {name:'Mushroom Isle',x:mushroomCenter.x,z:mushroomCenter.y+isleRadius(Math.PI/2),dir:1,center:{x:mushroomCenter.x,z:mushroomCenter.y}}
+];
+const destinations=ports.filter(p=>!p.main);
+for(const port of destinations)port.distance=Math.hypot(port.center.x,port.center.z);
+destinations.sort((a,b)=>a.distance-b.distance).forEach((port,index)=>{
+  port.tier=index+1;
+  port.stock=stockShop(port.name,port.tier);
+});
+// The port landmarks are visible above the treeline on approach.
+const smokePuffs=[];
+function addLandmark(island){
+  const {x,z,feature}=island,base=landHeight(x,z);
+  const group=new THREE.Group();
+  group.position.set(x,base,z);
+  group.rotation.y=z>0?Math.PI:0;
+  const stone=mat(island.rock),pale=mat('#fff2d6'),light=new THREE.MeshBasicMaterial({color:'#fff7ad'});
+  const block=(x,y,z,w,h,d,material)=>box(group,x,y,z,w,h,d,material);
+  function column(x,z,foot,h,bottom,top,material,sides=8){
+    const part=new THREE.Mesh(new THREE.CylinderGeometry(top,bottom,h,sides),material);
+    part.position.set(x,foot+h/2,z);
+    part.castShadow=part.receiveShadow=true;
+    group.add(part);
+    return part;
+  }
+  let radius=3;
+  switch(feature){
+    case 'arch':{
+      const arch=new THREE.Mesh(new THREE.TorusGeometry(4.6,1.42,7,14,Math.PI),stone);
+      arch.position.y=2;
+      arch.castShadow=true;
+      group.add(arch);
+      for(const sign of [-1,1]){
+        column(sign*4.6,0,-1,3.6,2,1.45,stone);
+        treeColliders.push({x:x+sign*4.6,z,r:1.8});
+      }
+      radius=0;
+      break;
+    }
+    case 'wreck':
+      for(let j=0;j<5;j++)block(0,j*.54,0,9+j,.5,2+j*.35,j%2?plank:wood).rotation.z=.12;
+      column(-1,0,1,9,.24,.16,wood).rotation.z=-.16;
+      block(.4,8,0,6,.23,.26,wood);
+      block(1,6.3,0,4.35,3.24,.11,pale).rotation.z=.17;
+      radius=5;
+      break;
+    case 'columns':
+      for(let i=-3;i<=3;i++){
+        column(i*1.58,0,-1,11-Math.abs(i)*1.8+Math.sin(i*4),1,1,stone,6);
+      }
+      radius=5;
+      break;
+    case 'peaks':
+      for(const [dx,h] of [[-4,8],[3.9,10],[0,14]]){
+        column(dx,0,-1,h,5,.08,stone,6);
+        column(dx,0,h*.64-1,h*.37,1.96,0,pale,6);
+      }
+      radius=7;
+      break;
+    case 'volcano':
+      column(0,0,-1,12,8,2.7,stone,11);
+      column(0,0,11,.26,2.7,2.5,new THREE.MeshBasicMaterial({color:'#ff773c'}),11);
+      for(let i=0;i<9;i++){
+        const ash=new THREE.MeshBasicMaterial({color:'#817478',transparent:true,depthWrite:false});
+        const puff=ball(group,0,12,0,1,1,1,ash);
+        puff.castShadow=false;
+        smokePuffs.push(puff);
+      }
+      for(let i=0;i<7;i++){
+        const a=i*Math.PI*2/7;
+        const seam=block(4.47*Math.sin(a),7.13,4.47*Math.cos(a),.23,8.6,.24,
+          new THREE.MeshBasicMaterial({color:'#ff8138'}));
+        seam.rotation.order='YXZ';
+        seam.rotation.set(-.42,a,0);
+      }
+      radius=7.4;
+      break;
+    case 'light':
+      for(let i=0;i<5;i++)column(0,0,-.5+i*2,2,2-i*.17,1.83-i*.17,i%2?stone:pale);
+      column(0,0,9.5,.5,2,2,stone);
+      column(0,0,10,1.6,1,1,light);
+      column(0,0,11.6,1.45,1.8,.1,stone);
+      break;
+    case 'shell':
+      for(let i=-4;i<=4;i++)ball(group,i*.84,2,-1,.8,4.6,.65,stone).rotation.z=-i*.21;
+      ball(group,0,2,1,2.35,2.35,2.35,pale);
+      break;
+    case 'star':
+      column(0,0,-1,4.5,3.4,1.8,stone,5);
+      for(let i=0;i<5;i++){
+        const a=i*Math.PI*.4;
+        column(Math.sin(a)*1.9,0,6.5+Math.cos(a)*1.9-1.8,3.6,1.44,0,light,5).rotation.z=-a;
+      }
+      break;
+    case 'crown':
+      column(0,0,-1,4.5,3.45,4,stone,12);
+      for(let i=0;i<8;i++){
+        const a=i*Math.PI/4;
+        column(3.2*Math.cos(a),3.2*Math.sin(a),3.4,4,1.3,.06,stone,5);
+        ball(group,3.2*Math.cos(a),7.4,3.2*Math.sin(a),.42,.42,.42,light);
+      }
+      radius=4;
+      break;
+    case 'crystals':
+      for(let i=-2;i<=2;i++){
+        const h=13-Math.abs(i)*3;
+        column(i*1.38,0,-1,h,1.27,.05,stone,5).rotation.z=-i*.21;
+      }
+      break;
+  }
+  if(radius)treeColliders.push({x,z,r:radius});
+  scene.add(group);
+}
+for(const island of saltwind)if(island.feature)addLandmark(island);
+const counters=[];
+function harborDeck(x,z){
+  return ports.some(p=>{
+    if(p.main)return false;
+    const u=Math.abs(x-p.x),v=(z-p.z)*p.dir;
+    return (u<=7.5&&v>=-3.5&&v<=5.5)||(u<=1.85&&v>=5.5&&v<=12.5);
+  });
+}
+const deckBoards=[mat('#ad7851'),mat('#b57f57'),mat('#b98156'),mat('#b47c51')];
+function addWharf(group,width,start,end){
+  const count=Math.round(end-start);
+  for(let i=0;i<count;i++){
+    box(group,0,.22,start+i+.5,width,.22,.965,deckBoards[i%deckBoards.length]);
+  }
+  const spans=Math.ceil((end-start)/4);
+  for(let i=0;i<=spans;i++){
+    const z=start+.35+i*(end-start-.7)/spans;
+    box(group,0,-.025,z,width-.1,.27,.38,dockTrim);
+    const bays=Math.ceil(width/5);
+    for(let j=0;j<=bays;j++){
+      box(group,(j/bays-.5)*(width-.64),-1.65,z,.32,3,.32,wood);
+    }
+  }
+}
+function stallSign(label,background){
+  const canvas=document.createElement('canvas');
+  canvas.width=512;canvas.height=100;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle=background;ctx.fillRect(0,0,512,100);
+  ctx.fillStyle='#fff0c6';ctx.textAlign='center';ctx.font='bold 63px sans-serif';
+  ctx.fillText(label,256,73);
+  const map=new THREE.CanvasTexture(canvas);
+  map.colorSpace=THREE.SRGBColorSpace;
+  return new THREE.MeshBasicMaterial({map});
+}
+const stallSigns={rods:stallSign('ROD SHOP','#19483e'),boats:stallSign('BOAT SHOP','#26475b')};
+const boatRoof=mat('#447895'),rodRoof=mat('#428364'),trim=mat('#f6d99f');
+function makeStall(kind){
+  const boats=kind==='boats',roof=boats?boatRoof:rodRoof;
+  const stall=new THREE.Group();
+  box(stall,0,1.51,-1.33,5.3,2.98,.18,wood);
+  for(const x of [-2.49,2.49])box(stall,x,1.5,1.16,.19,3,.19,plank);
+  box(stall,0,2.98,0,5.8,.35,3.75,roof);
+  box(stall,0,2.78,1.88,5.82,.1,.12,trim);
+  box(stall,0,3.08,1.97,3.83,.76,.1,stallSigns[kind]);
+  box(stall,0,.57,1.06,4.85,1.14,.66,wood);
+  box(stall,0,1.18,1.06,4.98,.13,.82,plank);
+  const clerk=merchant.clone();
+  clerk.position.set(-.86,0,.39);
+  stall.add(clerk);
+  if(boats){
+    // Miniature sailboat displayed on the counter.
+    box(stall,1,1.39,1.07,1.64,.27,.48,roof);
+    box(stall,1,1.98,1.07,.055,1.04,.055,trim);
+    for(const side of [-1,1]){
+      const sail=new THREE.Shape();
+      sail.moveTo(0,0);sail.lineTo(side*.66,0);sail.lineTo(0,side===1?.9:.67);
+      const fabric=new THREE.Mesh(new THREE.ShapeGeometry(sail),new THREE.MeshStandardMaterial({color:side===1?'#fff0cf':'#eb8053',side:THREE.DoubleSide}));
+      fabric.position.set(1+side*.055,1.57,1.08);
+      stall.add(fabric);
+    }
+  }else{
+    for(const [i,sample] of shopSamples.entries()){
+      const rod=sample.clone();
+      rod.scale.setScalar(.66);
+      rod.position.set(.14+i*.58,1.26,1);
+      stall.add(rod);
+    }
+  }
+  return stall;
+}
+const stalls={boats:makeStall('boats'),rods:makeStall('rods')};
+for(const port of ports){
+  const group=new THREE.Group();
+  port.harbor=group;
+  group.position.set(port.x,0,port.z);
+  group.rotation.y=port.dir<0?Math.PI:0;
+  scene.add(group);
+  if(!port.main){
+    addWharf(group,15,-3.5,5.5);
+    addWharf(group,3.7,5.5,12.5);
+  }
+  for(const kind of ['rods','boats']){
+    const offset=(kind==='rods'?-1:1)*(port.main?8.2:4.38);
+    const x=port.x+offset*port.dir;
+    const original=port.main&&kind==='rods';
+    counters.push({kind,port,x:original?shopPosition.x:x,z:port.z+port.dir*(original?2.6:1.75)});
+    if(original)continue;
+    const stall=stalls[kind].clone();
+    if(kind==='rods'){
+      for(const [i,sample] of shopSamples.entries()){
+        const model=stall.getObjectByName(sample.name);
+        const local=port.stock[i];
+        model.name=local.name;
+        model.children[0].material=mat(local.color,.38);
+      }
+    }
+    stall.position.set(offset,.33,0);
+    group.add(stall);
+    shopSolidRects.push([x-2.65,x+2.65,port.z-1.45,port.z+1.45]);
+  }
+}
+function nearbyCounter(){
+  let best=null,limit=3.7;
+  for(const counter of counters){
+    const dx=person.position.x-counter.x,dz=person.position.z-counter.z;
+    if(dz*counter.port.dir<-.5)continue;
+    const distance=Math.hypot(dx,dz);
+    if(distance<limit){best=counter;limit=distance}
+  }
+  return best;
+}
+// Cluster trees inland, keeping the walk from each landing to the center clear.
+const grove=[];
+for(const [i,island] of saltwind.entries()){
+  const amount=island.feature?Math.round((island.rx+island.rz)*.88):i===0?32:15;
+  let placed=0;
+  for(let j=0;j<amount*6&&placed<amount;j++){
+    const seed=i*173+j*7,a=seeded(seed)*Math.PI*2;
+    const r=.38+seeded(seed+1)*.43;
+    const x=island.x+Math.cos(a)*island.rx*r,z=island.z+Math.sin(a)*island.rz*r;
+    const port=ports[i+1];
+    if((z-island.z)*port.dir>0&&Math.abs(x-port.x)<3.6)continue;
+    if(harborDeck(x,z)||treeColliders.some(t=>Math.hypot(x-t.x,z-t.z)<t.r+1.35))continue;
+    const h=(i===0?4.4:3.1)+seeded(seed+2)*2;
+    grove.push({x,z,y:landHeight(x,z),h:island.feature?h*1.34:h,tint:island.grass});
+    placed++;
+    treeColliders.push({x,z,r:.23});
+  }
+}
+const pineLayers=[
+  [new THREE.CylinderGeometry(.035,.055,.54,8),wood,.26],
+  [new THREE.ConeGeometry(.305,.55,8),pine,.55],
+  [new THREE.ConeGeometry(.24,.53,8),deepGreen,.77],
+  [new THREE.ConeGeometry(.17,.42,8),green,.96]
+];
+for(const [geometry,finish,offset] of pineLayers){
+  const trees=new THREE.InstancedMesh(geometry,finish,grove.length);
+  const dummy=new THREE.Object3D();
+  grove.forEach(({x,y,z,h,tint},i)=>{
+    if(tint&&finish!==wood)trees.setColorAt(i,new THREE.Color(tint).multiplyScalar(2.25));
+    dummy.position.set(x,y+offset*h,z);
+    dummy.scale.setScalar(h);
+    dummy.rotation.y=i*2.4;
+    dummy.updateMatrix();trees.setMatrixAt(i,dummy.matrix);
+  });
+  trees.castShadow=trees.receiveShadow=true;
+  scene.add(trees);
+}
+const seaExtent=Math.ceil((sailingLimit+camera.far)/120)*120;
+for(let x=60-seaExtent;x<seaExtent;x+=120){
+  for(let z=60-seaExtent;z<seaExtent;z+=120)buildWater(null,x,z);
+}
+pools.forEach(pool=>buildWater(pool));
+function giantMushroom(x,z,scale=1,capColor='#bd5a70'){const stem=new THREE.Mesh(new THREE.CylinderGeometry(1.35*scale,1.9*scale,6*scale,12),mat('#f0dfb9'));stem.position.set(x,3*scale-.2,z);stem.castShadow=true;mushroomIsland.add(stem);const cap=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),mat(capColor,.7));cap.scale.set(5.2*scale,2.6*scale,5.2*scale);cap.position.set(x,6.25*scale,z);cap.castShadow=true;mushroomIsland.add(cap);for(const [dx,dz,r] of [[-2.1,-1.2,.52],[1.8,-2,.42],[2.4,1.1,.5],[-1.1,2,.38],[.2,.1,.34]]){const dot=new THREE.Mesh(new THREE.SphereGeometry(r*scale,10,8),mat('#f4e6c9'));dot.position.set(x+dx*scale,6.25*scale+2.1*scale*Math.sqrt(Math.max(.1,1-(dx*dx+dz*dz)/32)),z+dz*scale);mushroomIsland.add(dot)}}for(const m of [[-25,-23,.9,'#c65b6e'],[25,-25,.78,'#d17a4f'],[-27,22,.72,'#a85787'],[26,23,.9,'#c85e72'],[0,-2,1.12,'#d16c54'],[-3,39,.65,'#a65a83']])giantMushroom(...m);for(let i=0;i<14;i++){const a=i*Math.PI*2/14+.21*seeded(i),r=31+seeded(i+14)*12;tree(mushroomCenter.x+Math.cos(a)*r,mushroomCenter.y+Math.sin(a)*r,.78+(i%3)*.05)}for(let i=0;i<7;i++){const a=i*Math.PI*2/7+.32,r=12+seeded(i+6)*12;tree(mushroomCenter.x+Math.cos(a)*r,mushroomCenter.y+Math.sin(a)*r,.74)}scene.add(mushroomIsland);
+// Small cabin, boulders and a loop of woodland make the lakeshore a walkable place to explore.
+const cabin=new THREE.Group();cabin.position.set(17,0,3);box(cabin,0,1.15,0,4.4,2.3,3.5,mat('#a77a51'));const roof=new THREE.Mesh(new THREE.ConeGeometry(3.35,2.45,4),mat('#684c3b'));roof.position.set(0,3.42,0);roof.rotation.y=Math.PI/4;roof.castShadow=true;cabin.add(roof);box(cabin,0,.72,1.78,.85,1.45,.08,mat('#5c4435'));for(const x of [-1.35,1.35]){box(cabin,x,1.48,1.79,.72,.62,.08,mat('#b8d2be'));box(cabin,x,1.48,1.83,.08,.67,.04,wood)}scene.add(cabin);const keyItem=new THREE.Group();keyItem.position.set(shopPosition.x+.57,1.9,shopPosition.z+1.98);keyItem.scale.setScalar(.68);const keyRing=new THREE.Mesh(new THREE.TorusGeometry(.34,.075,8,18),gold);keyRing.rotation.x=Math.PI/2;keyItem.add(keyRing);const keyStem=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.75,8),gold);keyStem.rotation.z=Math.PI/2;keyStem.position.x=.48;keyItem.add(keyStem);const keyTooth=box(keyItem,.72,-.12,0,.16,.24,.12,gold);scene.add(keyItem);for(const [x,z,r] of [[8,9,.8],[-10,10,1.1],[13,-5,.7],[-20,0,1.2],[22,-8,.9]]){const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),mat('#818f78'));rock.position.set(x,r*.6,z);rock.scale.set(1.2,.8,1);rock.castShadow=true;rock.receiveShadow=true;scene.add(rock)}const caveCenterZ=-82,caveDoorZ=-34,caveWidth=43;const caveShell=new THREE.Mesh(new THREE.SphereGeometry(1,48,32,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:'#53635a',roughness:1,side:THREE.BackSide}));caveShell.position.set(0,0,caveCenterZ);caveShell.scale.set(caveWidth,25,45);caveShell.receiveShadow=true;scene.add(caveShell);const caveStone=mat('#6e756a');box(scene,-4,3.1,caveDoorZ,1.4,6.2,2,caveStone);box(scene,4,3.1,caveDoorZ,1.4,6.2,2,caveStone);box(scene,0,6.1,caveDoorZ,8.6,1.8,2.2,caveStone);const caveDoor=new THREE.Group();caveDoor.position.set(0,0,caveDoorZ+.1);box(caveDoor,0,2.6,0,6.2,5.2,.7,mat('#493f38'));const keyhole=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.05,12),gold);keyhole.rotation.x=Math.PI/2;keyhole.position.set(0,2.8,.38);caveDoor.add(keyhole);scene.add(caveDoor);const caveLamp=new THREE.PointLight('#91c8bd',18,85,2);caveLamp.position.set(0,11,caveCenterZ);scene.add(caveLamp);let hasKey=false,lakeUnlocked=false,activeWater='ocean';
+const person=new THREE.Group();
+person.position.set(spawnPoint.x,.5,spawnPoint.z);
+scene.add(person);
+const {walkArms,walkLegs}=createFisher();
+function createFisher(){
+    const addBall=ball,addBox=box;
+    const player=new THREE.Group();person.add(player);player.rotation.y=Math.PI;const jacket=mat('#397383'),pants=mat('#315052'),skin=mat('#e9bd91'),pack=mat('#bd6647'),strap=mat('#ead09c'),boots=mat('#554238'),hat=mat('#e88a58'),dark=mat('#243e3d');
+    const capsule=(parent,radius,length,material,position)=>{const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(radius,length,5,10),material);mesh.position.set(...position);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh};
+    // Rounded layered torso, neck and a soft brimmed fisher cap.
+    capsule(player,.34,.48,jacket,[0,1.16,0]);addBall(player,0,1.48,.015,.39,.25,.34,jacket);addBall(player,0,1.84,.015,.105,.14,.11,skin);addBall(player,0,2.08,.025,.29,.31,.27,skin);
+    addBall(player,0,2.30,-.015,.30,.20,.29,hat);const brim=new THREE.Mesh(new THREE.TorusGeometry(.30,.045,8,20),hat);brim.rotation.x=Math.PI/2;brim.position.set(0,2.23,.015);player.add(brim);
+    for(const side of[-1,1]){addBall(player,side*.105,2.09,.275,.025,.035,.018,dark);addBall(player,side*.205,2.0,.105,.045,.035,.025,mat('#d98e72'))}
+    // Backpack and stitched flap sit behind the torso.
+    const bagShape=new THREE.Shape();bagShape.moveTo(-.17,-.24);bagShape.quadraticCurveTo(-.22,-.24,-.22,-.19);bagShape.lineTo(-.22,.19);bagShape.quadraticCurveTo(-.22,.26,-.15,.26);bagShape.lineTo(.15,.26);bagShape.quadraticCurveTo(.22,.26,.22,.19);bagShape.lineTo(.22,-.19);bagShape.quadraticCurveTo(.22,-.24,.17,-.24);bagShape.closePath();const bagGeo=new THREE.ExtrudeGeometry(bagShape,{depth:.18,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.035,bevelThickness:.035});bagGeo.translate(0,1.16,-.47);const bag=new THREE.Mesh(bagGeo,pack);bag.castShadow=true;bag.receiveShadow=true;player.add(bag);
+    addBox(player,0,1.34,-.49,.34,.18,.08,strap);addBox(player,0,1.11,-.50,.22,.12,.06,pack);
+    for(const side of[-1,1]){const shoulderStrap=addBox(player,side*.22,1.3,.14,.075,.55,.07,strap);shoulderStrap.rotation.z=side*-.28}
+    const walkArms=[],walkLegs=[];for(const side of[-1,1]){
+      const arm=new THREE.Group();arm.position.set(side*.37,1.52,0);player.add(arm);walkArms.push(arm);
+      capsule(arm,.115,.31,jacket,[0,-.24,0]);addBall(arm,0,-.48,0,.12,.12,.12,jacket);capsule(arm,.09,.27,jacket,[0,-.68,.015]);addBall(arm,0,-.88,.045,.105,.12,.105,skin);
+      const leg=new THREE.Group();leg.position.set(side*.17,.68,0);player.add(leg);walkLegs.push(leg);
+      capsule(leg,.135,.34,pants,[0,-.24,0]);addBall(leg,0,-.47,.015,.14,.13,.14,pants);capsule(leg,.105,.20,pants,[0,-.61,.015]);addBall(leg,0,-.75,.10,.14,.09,.24,boots);
+    }
+    walkArms[0].rotation.x=-1.25;
+    return {walkArms,walkLegs};
+}
+const rodStart=new THREE.Vector3(.37,1.24,-.86),rodEndLocal=new THREE.Vector3(.78,4.32,-4.43),rod=new THREE.Group();rod.position.copy(rodStart);person.add(rod);const questGuy=new THREE.Group();questGuy.position.set(2,.34,117);scene.add(questGuy);ball(questGuy,0,1.05,0,.4,.72,.34,mat('#477b68'));ball(questGuy,0,1.83,0,.34,.38,.32,mat('#c98d67'));ball(questGuy,0,2.13,0,.38,.13,.35,mat('#4a4b3c'));for(const x of [-.22,.22])ball(questGuy,x,.42,0,.17,.45,.2,pants);const guyArm=ball(questGuy,.4,1.2,-.03,.13,.48,.14,skin);guyArm.rotation.z=-.4;const questCanvas=document.createElement('canvas');questCanvas.width=128;questCanvas.height=128;const questCtx=questCanvas.getContext('2d');questCtx.fillStyle='#e4a746';questCtx.beginPath();questCtx.arc(64,64,56,0,Math.PI*2);questCtx.fill();questCtx.fillStyle='#fff9dc';questCtx.font='bold 88px sans-serif';questCtx.textAlign='center';questCtx.textBaseline='middle';questCtx.fillText('!',64,61);const questSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(questCanvas),transparent:true,depthWrite:false}));questSprite.position.set(0,3.25,0);questSprite.scale.set(.8,.8,1);questGuy.add(questSprite);person.rotation.y=-Math.PI;
+const bobber=ball(scene,0,.1,0,.13,.23,.13,red);const bobTop=ball(scene,0,.27,0,.14,.07,.14,white);const lineGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);const line=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:'#fff6d8'}));line.frustumCulled=false;scene.add(line);const fish=new THREE.Group();const fishBody=ball(fish,0,0,0,.57,.24,.22,mat('#e8ae59'));const tail=new THREE.Mesh(new THREE.ConeGeometry(.25,.42,3),mat('#d17c51'));tail.rotation.z=Math.PI/2;tail.position.x=-.66;fish.add(tail);ball(fish,.34,.08,.18,.045,.045,.035,mat('#172f2a'));fish.position.set(2.25,-.3,0);scene.add(fish);fish.visible=false;
+const rippleMat=new THREE.MeshBasicMaterial({color:'#e4fff0',transparent:true,opacity:.55,side:THREE.DoubleSide});const ripples=[];for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.RingGeometry(.35+i*.23,.38+i*.23,48),rippleMat.clone());r.rotation.x=-Math.PI/2;r.position.set(0,.005+i*.001,0);scene.add(r);ripples.push(r)}
+
+const reeds=new THREE.InstancedMesh(new THREE.CylinderGeometry(.014,.044,1,5),mat('#638346'),720);
+const pads=new THREE.InstancedMesh(new THREE.CircleGeometry(1,16,.18,5.95),mat('#639653'),90);
+const blooms=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),mat('#ffe3b0'),18);
+const stone=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),mat('#8b907f'),108);
+const detail=new THREE.Object3D();
+pools.forEach((pool,k)=>{
+  function place(mesh,index,a,offset,y,sx,sy,sz,tilt){
+    const r=rim(a,pool.phase)+offset/Math.min(pool.rx,pool.rz);
+    const x=pool.x+Math.cos(a)*r*pool.rx,z=pool.z+Math.sin(a)*r*pool.rz;
+    detail.position.set(x,y,z);
+    detail.rotation.set(tilt,a,Math.sin(index)*.16);
+    if(mesh===pads)detail.rotation.set(-Math.PI/2,0,a);
+    detail.scale.set(sx,sy,sz);
+    detail.updateMatrix();
+    mesh.setMatrixAt(index,detail.matrix);
+  }
+  for(let i=0;i<240;i++){
+    const a=pool.phase+Math.floor(i/30)*2.4+seeded(i+12)*.25;
+    const height=.38+seeded(i+42)*.85;
+    place(reeds,k*240+i,a,seeded(i+3)*1.1-.45,freshLevel+height*.5-.14,1,height,1,.22*Math.sin(i));
+  }
+  for(let i=0;i<30;i++){
+    const a=pool.phase+Math.floor(i/6)*2.4+seeded(i+13)*.38;
+    const shift=-.8-seeded(i+9)*2.4,r=.16+seeded(i+7)*.26;
+    place(pads,k*30+i,a,shift,freshLevel+.05,r,r,1,0);
+    if(i%5===0)place(blooms,k*6+i/5,a,shift,freshLevel+.11,.12,.09,.12,0);
+  }
+  for(let i=0;i<36;i++){
+    const a=pool.phase+Math.floor(i/6)*1.75+seeded(i+6)*.32,r=.15+seeded(i+31)*.51;
+    place(stone,k*36+i,a,seeded(i+41)*1.4-.25,freshLevel+.04,r,r*.63,r*.82,.2);
+  }
+});
+scene.add(reeds,pads,blooms,stone);
+// Broken rock shelves around the cave, with a clear approach from the door.
+const outcrops=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),mat('#586c67'),54);
+for(let i=0;i<54;i++){
+  const a=1.83+i*5.77/54,r=37+seeded(i+27)*4;
+  detail.position.set(Math.cos(a)*r,-.6,lakeCenterZ+Math.sin(a)*r);
+  detail.scale.set(3+seeded(i)*2,3+seeded(i+15)*8,2+seeded(i+38)*2);
+  detail.rotation.set(.18,a,.28*Math.cos(i));
+  detail.updateMatrix();
+  outcrops.setMatrixAt(i,detail.matrix);
+}
+outcrops.receiveShadow=true;
+scene.add(outcrops);
+const shrubs=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),mat('#58884e'),240);
+for(let i=0;i<240;i++){
+  const patch=Math.floor(i/5);
+  const a=patch*2.4+seeded(i)*.11;
+  const r=12+seeded(patch+64)*30+seeded(i+78)*4;
+  const x=mushroomCenter.x+Math.cos(a)*r,z=mushroomCenter.y+Math.sin(a)*r;
+  detail.position.set(x,landHeight(x,z),z);
+  detail.scale.set(1.2+seeded(i),.45+seeded(i+50),1.2);
+  detail.rotation.set(0,a,0);
+  detail.updateMatrix();
+  shrubs.setMatrixAt(i,detail.matrix);
+}
+shrubs.castShadow=true;
+scene.add(shrubs);
+let scenePage='landing';const mapBounds={minX:-150,maxX:150,minZ:-125,maxZ:125},chunkSize=25,chunkRadius=2,loadedChunks=new Map();let lastChunkX=Infinity,lastChunkZ=Infinity;const homeCamera=new THREE.Vector3(-11,8,19),creditCamera=new THREE.Vector3(11,8,18);let camPos=new THREE.Vector3(0,5.84,114.2),playerYaw=Math.PI,cameraPitch=3.7,dragging=false,lastPointerX=0,lastPointerY=0;const keys=new Set(),moveVector=new THREE.Vector3(),playerForward=new THREE.Vector3(),bobberPoint=new THREE.Vector3(0,0,0);
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+const forestTrunkGeometry=new THREE.CylinderGeometry(.2,.38,2.0,8),forestBranchGeometry=new THREE.CylinderGeometry(.08,.16,1.35,6),forestLeafGeometry=new THREE.DodecahedronGeometry(1,0),forestRockGeometry=new THREE.DodecahedronGeometry(1,0);const forestTrunkMaterial=wood,forestLeafMaterial=pine,forestRockMaterial=mat('#818f78');
+function seeded(seed){let n=Math.sin(seed*127.1+311.7)*43758.5453;return n-Math.floor(n)}
+function shoreDistance(x,z){
+  const angle=Math.atan2(z/125,x/150);
+  const edge=1+.049*Math.sin(angle*7)+.032*Math.sin(angle*13+1.7)
+    +.013*Math.sin(angle*19)-.055*Math.exp(-((angle-Math.PI/2)**2)/.05);
+  return Math.hypot(x/150,z/125)/edge;
+}
+function dockAt(x,z){
+  const a=Math.abs(x);
+  return harborDeck(x,z) || (a<=12 && z>=108 && z<=124) || (a<=3.5 && z>=114 && z<=160)
+    || (a>=6.5 && a<=11.5 && z>=117.5 && z<=144.5);
+}
+function makeChunk(cx,cz){const group=new THREE.Group();group.position.set(cx*chunkSize,0,cz*chunkSize);const positions=[],cell=20,minGX=Math.floor(group.position.x/cell),maxGX=Math.floor((group.position.x+chunkSize)/cell),minGZ=Math.floor(group.position.z/cell),maxGZ=Math.floor((group.position.z+chunkSize)/cell);for(let gx=minGX;gx<=maxGX;gx++)for(let gz=minGZ;gz<=maxGZ;gz++){const seed=gx*101+gz*211,x=gx*cell+cell/2+(seeded(seed+4)-.5)*6,z=gz*cell+cell/2+(seeded(seed+8)-.5)*6;if(x<group.position.x||x>=group.position.x+chunkSize||z<group.position.z||z>=group.position.z+chunkSize)continue;const lakeGap=nearestBank(x,z)<8,spawnGap=Math.hypot(x,z-121.2)<14,shopGap=Math.hypot(x-shopPosition.x,z-shopPosition.z)<15,cabinGap=Math.hypot(x-17,z-3)<9,landRadius=Math.sqrt((x/150)**2+(z/125)**2);if(!lakeGap&&!spawnGap&&!shopGap&&!cabinGap&&landRadius<.86)positions.push([x-group.position.x,z-group.position.z,3.2+seeded(seed+18)*2,seeded(seed+24)*Math.PI*2])}if(positions.length){group.userData.treeColliders=positions.map(([x,z,scale])=>({x:group.position.x+x,z:group.position.z+z,r:scale*.42}));const trunks=new THREE.InstancedMesh(forestTrunkGeometry,forestTrunkMaterial,positions.length),branches=new THREE.InstancedMesh(forestBranchGeometry,forestTrunkMaterial,positions.length*4),leaves=new THREE.InstancedMesh(forestLeafGeometry,forestLeafMaterial,positions.length*5),dummy=new THREE.Object3D(),up=new THREE.Vector3(0,1,0);positions.forEach(([x,z,scale,yaw],i)=>{const worldX=group.position.x+x,worldZ=group.position.z+z,groundY=landHeight(worldX,worldZ);dummy.position.set(x,groundY+scale,z);dummy.rotation.set(0,yaw,0);dummy.scale.set(scale,scale,scale);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);for(let j=0;j<4;j++){const a=yaw+j*Math.PI/2,dir=new THREE.Vector3(Math.cos(a)*.82,.58,Math.sin(a)*.82).normalize();dummy.position.set(x+dir.x*.52*scale,groundY+1.35*scale,z+dir.z*.52*scale);dummy.quaternion.setFromUnitVectors(up,dir);dummy.scale.setScalar(scale);dummy.updateMatrix();branches.setMatrixAt(i*4+j,dummy.matrix)}for(let j=0;j<5;j++){const a=yaw+j*Math.PI*2/5,radial=.48+((j%2)*.17);dummy.position.set(x+Math.cos(a)*radial*scale,groundY+(2.3+(j%2)*.24)*scale,z+Math.sin(a)*radial*scale);dummy.rotation.set(.08*Math.sin(a),a,.06*Math.cos(a));dummy.scale.set(scale*(.92+(j%2)*.13),scale*(.76+(j%3)*.1),scale*(.9+(j%2)*.12));dummy.updateMatrix();leaves.setMatrixAt(i*5+j,dummy.matrix)}});trunks.instanceMatrix.needsUpdate=true;branches.instanceMatrix.needsUpdate=true;leaves.instanceMatrix.needsUpdate=true;const near=Math.hypot(cx-Math.floor(person.position.x/chunkSize),cz-Math.floor(person.position.z/chunkSize))<1.5;trunks.castShadow=near;branches.castShadow=near;leaves.castShadow=near;group.add(trunks,branches,leaves)}const rocks=new THREE.InstancedMesh(forestRockGeometry,forestRockMaterial,5),rockDummy=new THREE.Object3D();for(let i=0;i<5;i++){rockDummy.position.set(seeded(i+cx*43+cz*17)*chunkSize,.25,seeded(i*9+cx*31-cz*11)*chunkSize);const rx=rockDummy.position.x+group.position.x,rz=rockDummy.position.z+group.position.z;
+rockDummy.position.y=coast(rx,rz)<0||nearestBank(rx,rz)<0?-4:landHeight(rx,rz)+.08;
+rockDummy.rotation.set(seeded(i+cx*9)*.5,seeded(i*3+cz*7)*Math.PI,0);rockDummy.scale.setScalar(.45+seeded(i*5+cx*13+cz*19)*.7);rockDummy.updateMatrix();rocks.setMatrixAt(i,rockDummy.matrix)}rocks.instanceMatrix.needsUpdate=true;rocks.castShadow=false;group.add(rocks);scene.add(group);loadedChunks.set(`${cx},${cz}`,group)}
+function streamChunks(){const px=Math.floor(person.position.x/chunkSize),pz=Math.floor(person.position.z/chunkSize);if(px===lastChunkX&&pz===lastChunkZ)return;lastChunkX=px;lastChunkZ=pz;const wanted=new Set();for(let x=px-chunkRadius;x<=px+chunkRadius;x++)for(let z=pz-chunkRadius;z<=pz+chunkRadius;z++){if(x*chunkSize>mapBounds.maxX||((x+1)*chunkSize)<mapBounds.minX||z*chunkSize>mapBounds.maxZ||((z+1)*chunkSize)<mapBounds.minZ)continue;const key=`${x},${z}`;wanted.add(key);if(!loadedChunks.has(key))makeChunk(x,z)}for(const [key,group] of loadedChunks)if(!wanted.has(key)){scene.remove(group);group.children.forEach(mesh=>mesh.dispose?.());loadedChunks.delete(key)}}streamChunks();
+let state='idle',biteTimer=null,caught=[],total=0,coins=35,currentRod='starter',ownedRods=new Set(['starter']),xp=0,level=1,questStarted=false,questOceanCatches=0,questClaimed=false;const pages=['landing','game','credits'];window.showPage=function(name){
+  if(name!=='game'&&state!=='idle')resetLine();
+pages.forEach(p=>document.getElementById(p).classList.toggle('active',p===name));scenePage=name;
+keys.clear();
+if(name==='game')camPos.copy(person.position).add(new THREE.Vector3(-Math.sin(playerYaw)*7,cameraPitch,Math.cos(playerYaw)*7));
+if(name==='credits')camPos.copy(creditCamera);else if(name==='landing')camPos.copy(homeCamera);if(name==='game'&&state==='idle')setTip('Press <strong>N</strong> for the sea chart. Visit the blue boat shop to launch a skiff.')};let tipTimer;function setTip(s){const tip=document.getElementById('tip');tip.innerHTML=s;tip.classList.add('visible');clearTimeout(tipTimer);if(state==='idle')tipTimer=setTimeout(()=>tip.classList.remove('visible'),2600)}
+function updateProgress(){level=1+Math.floor(xp/100);document.getElementById('levelHud').textContent=`LEVEL ${level} · ${xp%100} / 100 XP`;document.getElementById('levelTitle').textContent=`Level ${level}`;document.getElementById('xpFill').style.width=(xp%100)+'%';document.getElementById('questText').textContent=questClaimed?'Quest complete · reward collected':questStarted?`Milo’s catch quest · ${Math.min(questOceanCatches,3)} / 3 ocean fish`:'Talk to Milo on the dock'}function updateRod(){const spec=rodSpecs.find(r=>r.id===currentRod),axis=new THREE.Vector3(.08,.52,-.85).normalize();
+  // Keep the handheld model proportional to the fisher, independent of casting range.
+  const length=2.1+.6*spec.rank/(rodSpecs.length-1);
+  const scale=.65;
+  rodEndLocal.copy(rodStart).addScaledVector(axis,length);
+  rod.traverse(object=>{if(object.isMesh){object.geometry.dispose();if(Array.isArray(object.material))object.material.forEach(m=>m.dispose());else object.material.dispose()}});rod.clear();
+  const heldRod=createFishingRodModel(length/scale,spec.color);
+  heldRod.scale.setScalar(scale);
+  rod.add(heldRod);
+}
+const boatCatalog=[
+  {id:'skiff',name:'Cedar Skiff',price:0,speed:9,details:'Cedar hull and oars',color:'#aa6843'},
+  {id:'runner',name:'Reef Runner',price:90,speed:14,details:'Single motor and windscreen',color:'#167d85'},
+  {id:'wind',name:'West Wind',price:240,speed:21,details:'Twin motors and teak deck',color:'#b43630'}
+];
+const ownedBoats=new Set(['skiff']);
+let currentCounter=null;
+function displayBoats(){
+  document.getElementById('rodOptions').innerHTML=boatCatalog.map(spec=>{
+    const owned=ownedBoats.has(spec.id);
+    const label=owned?'SPAWN':'BUY + SAIL '+spec.price;
+    return '<div class="rod-option"><div class="rod-swatch" style="background:'+spec.color+'">&#9973;</div>'+
+      '<div class="rod-option-info"><div class="rod-option-name">'+spec.name+'</div>'+
+      '<div class="rod-option-stats">'+spec.details+'<br>'+spec.speed+' m/s &middot; '+(owned?'Owned':spec.price+' coins')+'</div></div>'+
+      '<button data-boat="'+spec.id+'" '+(!owned&&coins<spec.price?'disabled':'')+'>'+label+'</button></div>';
+  }).join('');
+}
+function launchBoat(id){
+  if(currentCounter?.kind!=='boats'||inBoat)return;
+  const spec=boatCatalog.find(b=>b.id===id);
+  if(!spec)return;
+  const port=currentCounter.port;
+  const price=ownedBoats.has(id)?0:spec.price;
+  if(coins<price)return;
+  if(!destination||destination===port)destination=destinations[port.tier]||ports[0];
+  const x=port.main?17:port.x+6*port.dir,z=port.main?145:port.z+10*port.dir;
+  coins-=price;
+  ownedBoats.add(id);
+  activeBoat=createBoat(x,z,spec.color,spec.id);
+  activeBoat.userData.speed=spec.speed;
+  person.position.set(x,.34,z);
+  person.visible=true;
+  playerYaw=port.dir>0?Math.PI:0;
+  inBoat=true;
+  activeBoat.rotation.y=Math.PI-playerYaw;
+  setSailingControls(true);
+  closeShop();
+  renderShop();
+  streamChunks();
+  toast(spec.name+' launched. W forward, A/D turn, N chart, E land.');
+}
+function rodRarity(spec){
+  return spec.rare+Math.min(.12,(level-1)*.02);
+}
+function rodStats(spec){
+  return [spec.range+' m cast',Math.round((spec.size-1)*100)+'% bigger fish',
+    ((1-spec.wait)*100).toFixed(1)+'% less wait',(rodRarity(spec)*100).toFixed(1)+'% rare'].join(' / ');
+}
+function renderShop(){document.getElementById('coins').textContent=coins;document.getElementById('shopCoins').textContent=coins;if(currentCounter?.kind==='boats')return displayBoats();
+if(!currentCounter)return;
+const stock=currentCounter.port.stock;
+const options=document.getElementById('rodOptions');
+options.innerHTML=stock.map(r=>{
+  const owned=ownedRods.has(r.id),equipped=currentRod===r.id;
+  const disabled=equipped||(!owned&&(coins<r.price||level<r.level));
+  const action=equipped?'EQUIPPED':owned?'EQUIP':level<r.level?'LVL '+r.level:'BUY '+r.price;
+  return `<div class="rod-option">
+    <div class="rod-swatch" style="background:${r.color};color:white">&#127907;</div>
+    <div class="rod-option-info">
+      <div class="rod-option-name">${r.name}</div>
+      <div class="rod-option-stats">${rodStats(r)}<br>Level ${r.level} / ${r.price} coins</div>
+    </div>
+    <button data-rod="${r.id}" ${disabled?'disabled':''}>${action}</button>
+  </div>`;
+}).join('')+`<div class="rod-option"><div class="rod-swatch">🗝️</div><div class="rod-option-info"><div class="rod-option-name">Cave Key</div><div class="rod-option-stats">Unlock the hidden cave · 500 coins</div></div><button data-buy-key="true" ${hasKey?'disabled':''}>${hasKey?'PURCHASED':'BUY · 500'}</button></div>`;
+  const gear=document.createElement('select');
+  gear.setAttribute('aria-label','Equip a rod you own');
+  gear.className='owned-rods';
+  for(const r of rodSpecs){
+    if(ownedRods.has(r.id))gear.add(new Option(r.name+' / '+r.port,r.id,false,r.id===currentRod));
+  }
+  gear.onchange=()=>{
+    currentRod=gear.value;
+    updateRod();
+    renderShop();
+  };
+  const label=document.createElement('label');
+  label.textContent='Equipped rod';
+  label.appendChild(gear);
+  options.prepend(label);
+}
+function openShop(counter){
+  if(state!=='idle'){toast('Finish fishing before shopping.');return}
+  currentCounter=counter;
+  const boats=counter.kind==='boats';
+  document.querySelector('.shop-head .mono').textContent=counter.port.name.toUpperCase();
+  document.querySelector('.shop-head h2').textContent=boats?'Boat Shop':"Marina's Rod Shop";
+  document.querySelector('.shop-copy').textContent=boats
+    ?'Choose a boat and I will launch it for you. Return it when you land and launch it free at any island this game.'
+    :'Rod tier '+(counter.port.tier+1)+' of '+ports.length+' / '+
+      (counter.port.main?'Home shop':Math.round(counter.port.distance)+' m from Mossy Cove')+
+      '. '+(destinations[counter.port.tier]?'Next upgrades at '+destinations[counter.port.tier].name+'.':'These are the strongest rods.');
+  keys.clear();renderShop();document.querySelector('.shop-card').scrollTop=0;document.getElementById('shopOverlay').classList.add('open');document.getElementById('shopOverlay').setAttribute('aria-hidden','false')}function closeShop(){currentCounter=null;document.getElementById('shopOverlay').classList.remove('open');document.getElementById('shopOverlay').setAttribute('aria-hidden','true')}document.getElementById('shopClose').addEventListener('click',closeShop);document.getElementById('shopOverlay').addEventListener('click',e=>{if(e.target.id==='shopOverlay')closeShop()});
+let inBoat=false,activeBoat=null,lookOffset=0;
+const movementHint=document.querySelector('.walk-hint');
+const landHint=movementHint.textContent;
+function setSailingControls(sailing){
+  lookOffset=0;
+  keys.clear();
+  movementHint.textContent=sailing?'W Forward / A D Turn / Arrows or drag Look / Space Fish / E Land':landHint;
+  document.querySelector('[data-move="KeyS"]').style.display=sailing?'none':'';
+  document.querySelector('[data-move="KeyA"]').setAttribute('aria-label',sailing?'Turn left':'Move left');
+  document.querySelector('[data-move="KeyD"]').setAttribute('aria-label',sailing?'Turn right':'Move right');
+}
+function returnBoat(){
+  if(destination&&Math.hypot(destination.x-person.position.x,destination.z-person.position.z)<50)destination=null;
+  scene.remove(activeBoat);
+  activeBoat.traverse(part=>{
+    if(!part.isMesh)return;
+    part.geometry.dispose();
+    part.material.dispose();
+  });
+  activeBoat=null;
+  inBoat=false;
+  setSailingControls(false);
+}
+function lookAround(angle){
+  if(inBoat)lookOffset+=angle;
+  else{
+    playerYaw+=angle;
+    person.rotation.y=-playerYaw;
+  }
+}
+function oceanDistance(x=person.position.x,z=person.position.z){return Math.max(0,coast(x,z))}updateRod();updateProgress();document.getElementById('rodOptions').addEventListener('click',e=>{if(e.target.dataset.boat){launchBoat(e.target.dataset.boat);return}if(e.target.dataset.buyKey){if(hasKey){toast('You already have the cave key.');return}if(coins<500){toast('The cave key costs 500 coins.');return}coins-=500;hasKey=true;keyItem.visible=false;renderShop();toast('Cave key purchased for 500 coins. Head to the cave door.');return}const id=e.target.dataset.rod;if(!id)return;const spec=currentCounter?.port.stock.find(r=>r.id===id);if(!spec||currentCounter.kind!=='rods')return;const owned=ownedRods.has(id);if(owned){currentRod=id;updateRod();toast(spec.name+' equipped.');renderShop();return}if(level<spec.level){toast('Reach level '+spec.level+' to use that rod.');return}if(coins<spec.price){toast('Catch a few more fish to earn coins.');return}coins-=spec.price;ownedRods.add(id);currentRod=id;updateRod();renderShop();toast(spec.name+' purchased and equipped.')});function fishingDistance(){if(inBoat)return 0;return Math.min(nearestBank(person.position.x,person.position.z,true),oceanDistance())}
+function cast(){if(scenePage!=='game')return;if(state==='idle'){if(!inBoat&&(swimming||jumpHeight>0)){toast('Stand on shore or on the pier to cast.');return}if(fishingDistance()>4.1){toast('Head to the water’s edge to fish.');setTip('Move closer to the water, then press <strong>SPACE</strong> to cast');return}state='waiting';playerForward.set(Math.sin(playerYaw),0,-Math.cos(playerYaw));bobberPoint.copy(person.position).addScaledVector(playerForward,rodSpecs.find(r=>r.id===currentRod).range);const outsideIsland=coast(bobberPoint.x,bobberPoint.z)<0&&!dockAt(bobberPoint.x,bobberPoint.z),lakeTarget=nearestBank(bobberPoint.x,bobberPoint.z,true)<0;if(outsideIsland)activeWater='ocean';else if(lakeTarget)activeWater='lake';else{state='idle';toast('Face the water in a pond, the ocean or the unlocked cave lake.');setTip('Turn toward the water, then press <strong>SPACE</strong> to cast');return}bobberPoint.y=(activeWater==='ocean'?seaLevel:freshLevel)+.1;document.getElementById('status').innerHTML='LINE IN THE WATER · <span>WAITING</span>';setTip('The water is still. Let’s see…');biteTimer=setTimeout(bite,(1800+Math.random()*3600)*rodSpecs.find(r=>r.id===currentRod).wait)}else if(state==='waiting')toast('Give it a moment? the fish are thinking about it.')}
+const meter=document.getElementById('meter');
+const zone=document.getElementById('catchZone');
+const fishIcon=document.getElementById('reelFish');
+const progressFill=document.getElementById('meterFill');
+const percent=document.getElementById('reelPercent');
+const zoneWidth=.28;
+zone.style.width=zoneWidth*100+'%';
+let chase=null;
+meter.addEventListener('pointerdown',event=>{
+  event.stopPropagation();
+  if(!chase)return;
+  meter.setPointerCapture(event.pointerId);
+  chase.pointer=event.pointerId;
+});
+meter.addEventListener('lostpointercapture',()=>{if(chase)chase.pointer=null});
+function bite(){
+  if(state!=='waiting')return;
+  state='biting';
+  fish.visible=true;
+  chase={fish:.5,bar:.5,speed:0,target:Math.random()<.5?.18:.82,progress:.32,age:0,pointer:null};
+  document.getElementById('gameContent').classList.remove('menu-open');
+  view.classList.add('reeling');
+  updateReeling(0);
+}
+function updateReeling(dt){
+  const c=chase;
+  c.age+=dt;
+  // Alternate destinations with varied distances and swimming speeds.
+  if(Math.abs(c.target-c.fish)<.015){
+    c.target=c.target>.5 ? .07+Math.random()*.32:.61+Math.random()*.32;
+    c.speed=0;
+  }
+  if(!c.speed)c.speed=.22+Math.random()*.19;
+  const direction=Math.sign(c.target-c.fish);
+  c.fish+=direction*Math.min(Math.abs(c.target-c.fish),dt*c.speed);
+  const held=keys.has('Space')||c.pointer!==null;
+  if(held||c.age>.45){
+    c.bar=THREE.MathUtils.clamp(c.bar+(held?1:-1)*dt*.52,zoneWidth/2,1-zoneWidth/2);
+  }
+  const inside=Math.abs(c.fish-c.bar)<=zoneWidth/2-.04;
+  if(c.age>.45)c.progress=THREE.MathUtils.clamp(c.progress+dt*(inside ? .19:-.115),0,1);
+  zone.style.left=c.bar*100+'%';
+  fishIcon.style.left=c.fish*100+'%';
+  fishIcon.style.transform='translate(-50%,-50%) scaleX('+direction+')';
+  meter.classList.toggle('tracking',inside);
+  progressFill.style.width=c.progress*100+'%';
+  percent.textContent=Math.floor(c.progress*100)+'%';
+  if(c.progress>=1)reel();
+  else if(c.progress<=0)miss();
+}
+function resetLine(){
+  clearTimeout(biteTimer);
+  chase=null;
+  keys.delete('Space');
+  state='idle';
+  fish.visible=false;
+  view.classList.remove('reeling');
+}
+function reel(){
+  resetLine();
+  let kinds=activeWater==='ocean'?[['🐟','Silver salmon',38+Math.floor(Math.random()*42)],['🐠','Bluefin tuna',65+Math.floor(Math.random()*76)],['🦈','Reef shark',90+Math.floor(Math.random()*110)]]:[['🐟','Bluegill',18+Math.floor(Math.random()*24)],['🐠','Golden perch',29+Math.floor(Math.random()*31)],['🐡','Old puff',42+Math.floor(Math.random()*29)]],roll=Math.random(),spec=rodSpecs.find(r=>r.id===currentRod),rareChance=rodRarity(spec),f=roll>1-rareChance?kinds[2]:roll>(1-rareChance)*.63?kinds[1]:kinds[0];f[2]=Math.round(f[2]*spec.size*(1+(level-1)*.03));const reward=Math.max(5,Math.round(f[2]/4));coins+=reward;xp+=30+Math.floor(f[2]/2);updateProgress();if(activeWater==='ocean'&&questStarted&&!questClaimed){questOceanCatches++;updateProgress()}caught.unshift(f);if(caught.length>3)caught.pop();total+=f[2];document.getElementById('total').textContent=total;document.getElementById('catchCount').textContent=String(caught.length).padStart(2,'0');document.getElementById('catchList').innerHTML=caught.map(x=>`<div class="catch-row"><div class="fish-icon">${x[0]}</div><div class="catch-info"><div class="catch-name">${x[1]}</div><div class="catch-size">A lovely ${x[2]} cm</div></div><span class="mono" style="font-size:9px;color:#6e8d81">+${x[2]}</span></div>`).join('');document.getElementById('status').innerHTML='NICE CATCH · <span>'+f[1].toUpperCase()+'</span>';setTip('A lovely <strong>'+f[2]+' cm '+f[1]+'</strong> · Cast again when you’re ready');renderShop();toast('You caught a '+f[1]+'! · '+f[2]+' cm · +'+reward+' coins'+(questStarted&&!questClaimed?' · Quest '+Math.min(questOceanCatches,3)+'/3':''))}
+function miss(){
+  resetLine();
+  setTip('The fish slipped away. Press Space to cast again.');
+}
+let toastTimeout;function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>e.classList.remove('show'),1800)}
+const view=document.querySelector('#view');view.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();dragging=true;view.classList.add('dragging');lastPointerX=e.clientX;lastPointerY=e.clientY;view.setPointerCapture(e.pointerId)});view.addEventListener('pointermove',e=>{if(!dragging)return;lookAround(-(e.clientX-lastPointerX)*.006);cameraPitch=Math.max(3.7,Math.min(8.5,cameraPitch+(e.clientY-lastPointerY)*.025));person.rotation.y=-playerYaw;lastPointerX=e.clientX;lastPointerY=e.clientY});function stopDragging(){dragging=false;view.classList.remove('dragging')}view.addEventListener('pointerup',stopDragging);view.addEventListener('pointercancel',stopDragging);view.addEventListener('lostpointercapture',stopDragging);document.querySelectorAll('[data-move]').forEach(button=>{const code=button.dataset.move;button.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();keys.add(code);button.setPointerCapture(e.pointerId)});for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,()=>keys.delete(code))});
+
+const chart=document.getElementById('chart'),seaMap=document.getElementById('seaMap');
+const course=document.getElementById('course'),portsList=document.querySelector('#portsList>div');
+const shipPin=document.createElement('span');
+shipPin.id='shipPin';
+shipPin.textContent='▲';
+let destination=null;
+function placePin(el,x,z){
+  el.style.left=(50+48*x/sailingLimit)+'%';
+  el.style.top=(50+48*z/sailingLimit)+'%';
+}
+function aimFor(port){
+  destination=port;
+  chart.close();
+}
+for(const port of [ports[0],...destinations]){
+  const pin=document.createElement('button'),entry=document.createElement('button');
+  pin.textContent=port.tier+1;
+  pin.title=port.name;
+  pin.setAttribute('aria-label',port.name);
+  placePin(pin,port.center.x,port.center.z);
+  entry.innerHTML='<b>'+(port.tier+1)+'</b>'+port.name+'<small>'+Math.round(port.distance)+' m</small>';
+  pin.onclick=entry.onclick=()=>aimFor(port);
+  pin.onmouseenter=()=>entry.scrollIntoView({block:'nearest'});
+  seaMap.appendChild(pin);
+  portsList.appendChild(entry);
+}
+seaMap.appendChild(shipPin);
+function openChart(){
+  if(state!=='idle'){toast('Finish fishing before opening the chart.');return}
+  keys.clear();
+  stopDragging();
+  placePin(shipPin,person.position.x,person.position.z);
+  shipPin.style.transform='translate(-50%,-50%) rotate('+playerYaw+'rad)';
+  for(const list of [seaMap,portsList]){
+    Array.from(list.children).forEach((b,i)=>b.classList.toggle('active',i===destination?.tier));
+  }
+  chart.showModal();
+  portsList.querySelector('.active')?.scrollIntoView({block:'nearest'});
+}
+document.getElementById('chartOpen').onclick=openChart;
+document.getElementById('clearCourse').onclick=()=>aimFor(null);
+function updateCourse(){
+  course.hidden=!destination;
+  if(!destination)return;
+  const p=destination,dx=p.x-person.position.x,dz=(p.main?145:p.z+p.dir*9)-person.position.z;
+  const distance=Math.hypot(dx,dz);
+  const angle=Math.atan2(dx,-dz)-playerYaw;
+  const degrees=Math.round(Math.atan2(Math.sin(angle),Math.cos(angle))*180/Math.PI);
+  const bearing=Math.abs(degrees)<4?'Ahead':(degrees<0?'← Left ':'Right → ')+Math.abs(degrees)+'°';
+  const near=distance<(p.main?22:8);
+  const hint=near?(inBoat?'E to land':'At pier'):Math.ceil(distance)+' m · '+bearing;
+  const label=p.name+' · '+hint;
+  if(course.textContent!==label)course.textContent=label;
+}
+document.addEventListener('keydown',e=>{
+  if(chart.open){
+    if(e.code==='KeyN'&&!e.repeat)chart.close();
+    return;
+  }
+  if(document.getElementById('guide').open)return;
+  if(document.getElementById('shopOverlay').classList.contains('open')){
+    if(e.code==='Escape')closeShop();
+    return;
+  }
+  if(scenePage==='game'&&e.code==='KeyN'&&!e.repeat){openChart();return;}
+  if(state==='biting'&&(e.code==='KeyM'||e.code==='KeyE'))return;
+  if(scenePage==='game' && e.code==='KeyJ' && !e.repeat && !swimming && jumpHeight===0) jumpSpeed=7;
+  if(e.code==='ShiftLeft'||e.code==='ShiftRight') keys.add(e.code);
+if(e.code==='KeyE'&&!e.repeat&&scenePage==='game'){if(inBoat){
+  const pos=person.position,cay=saltwindAt(pos.x,pos.z,4);
+  const landing=ports.find(p=>!p.main&&Math.hypot(pos.x-p.x,pos.z-p.z-p.dir*9)<8);
+  if(landing){
+    returnBoat();
+    pos.set(landing.x,.5,landing.z+landing.dir*9);
+    playerYaw=landing.dir>0?0:Math.PI;
+    person.rotation.y=-playerYaw;
+    streamChunks();
+    toast('Welcome to '+landing.name+'. Press E by a shop counter.');
+    return;
+  }
+  if(cay){
+    const a=Math.atan2((pos.z-cay.z)/cay.rz,(pos.x-cay.x)/cay.rx);
+    const r=saltwindEdge(cay,a)-1.6/cay.rz;
+    const x=cay.x+cay.rx*r*Math.cos(a),z=cay.z+cay.rz*r*Math.sin(a);
+    returnBoat();
+    pos.set(x,landHeight(x,z)+.17,z);
+    toast('Welcome to '+cay.name+'.');
+    return;
+  }
+  if(Math.hypot(person.position.x,person.position.z-124)<40){returnBoat();person.position.set(Math.max(-10,Math.min(10,person.position.x)),.34,121.3);toast('Back on the dock.')}else if(isleDistance(person.position.x,person.position.z)<mushroomRadius+8){const a=Math.atan2(person.position.z-mushroomCenter.y,person.position.x-mushroomCenter.x);returnBoat();person.position.set(mushroomCenter.x+Math.cos(a)*(isleRadius(a)-3),.34,mushroomCenter.y+Math.sin(a)*(isleRadius(a)-3));toast('Welcome to Mushroom Isle.')}else toast('Sail close to a Saltwind beach, Mushroom Isle or the main dock to disembark.');return}
+const counter=nearbyCounter();
+if(counter){openShop(counter);return}
+const miloDistance=Math.hypot(person.position.x-questGuy.position.x,person.position.z-questGuy.position.z);if(miloDistance<6.5){if(!questStarted){questStarted=true;updateProgress();toast('Milo: Catch 3 fish in the ocean and I’ll pay you 100 coins.')}else if(questClaimed)toast('Milo: Good fishing out there!');else if(questOceanCatches>=3){questClaimed=true;coins+=100;xp+=100;updateProgress();renderShop();toast('Quest complete! Milo gave you 100 coins and 100 XP.')}else toast('Milo: '+questOceanCatches+' of 3 ocean fish so far.');return}const keyDistance=Math.hypot(person.position.x-shopPosition.x,person.position.z-shopPosition.z),doorDistance=Math.hypot(person.position.x,person.position.z-caveDoorZ);if(!hasKey&&keyDistance<3.5){toast('The cave key costs 500 coins. Buy it at the dock shop.')}else if(doorDistance<6){if(hasKey){hasKey=false;lakeUnlocked=true;caveDoor.visible=false;toast('The cave door opens. The hidden lake is yours to fish.')}else toast('The cave door is locked. Buy the key at the dock shop.')}else toast('Buy the key at the dock shop, then unlock the cave door.');return}if(document.getElementById('shopOverlay').classList.contains('open'))return;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.code==='Space'){
+  if(state==='biting')keys.add('Space');
+  else if(!e.repeat)cast();
+}else if(e.code==='KeyM'&&!e.repeat){if(scenePage==='game')document.getElementById('gameContent').classList.toggle('menu-open');else showPage('game')}else if(e.key==='Escape'&&!e.repeat){if(scenePage==='game'&&document.getElementById('gameContent').classList.contains('menu-open'))document.getElementById('gameContent').classList.remove('menu-open');else showPage(scenePage==='game'?'landing':'game')}else if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))keys.add(e.code)});document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();if(chase)chase.pointer=null;dragging=false;view.classList.remove('dragging')});
+let health=100, stamina=100, jumpHeight=0, jumpSpeed=0, swimming=false, exhausted=false;
+const condition={};
+for(const name of ['health','stamina']){
+  condition[name]=['Card','Fill','Value','Note'].map(id=>document.getElementById(name+id));
+}
+function updateGauge(name,value,message){
+  const [card,fill,label,note]=condition[name];
+  const count=String(Math.ceil(value));
+  if(label.textContent!==count){
+    label.textContent=count;
+    fill.style.width=count+'%';
+    card.classList.toggle('low',value<25);
+  }
+  if(note.textContent!==message)note.textContent=message;
+}
+function isleRadius(angle){
+  return mushroomRadius*rim(angle,2);
+}
+function isleDistance(x,z){
+  const dx=x-mushroomCenter.x,dz=z-mushroomCenter.y;
+  return Math.hypot(dx,dz)-isleRadius(Math.atan2(dz,dx))+mushroomRadius;
+}
+function moveFisher(dt,t,forward,side){
+  if(inBoat){
+    playerYaw+=side*dt*1.85;
+    side=0;
+    forward=Math.max(0,forward);
+  }
+  const walking=Boolean(forward||side);
+  const sprint=walking&&!swimming&&!exhausted&&(keys.has('ShiftLeft')||keys.has('ShiftRight'));
+  const pos=person.position;
+  const speed=inBoat?(activeBoat.userData.speed||9):swimming?3.8:sprint?10.2:5.6;
+  moveVector.set(Math.sin(playerYaw)*forward+Math.cos(playerYaw)*side,0,
+    -Math.cos(playerYaw)*forward+Math.sin(playerYaw)*side).normalize().multiplyScalar(speed*dt);
+  const x=pos.x+moveVector.x,z=pos.z+moveVector.z;
+  const locked=!lakeUnlocked && z>-135 && (bankDistance(pools[0],x,z)<0 ||
+    (z<caveDoorZ+2 && Math.abs(x)<caveWidth-2));
+  if(walking){
+    const nx=x,nz=z;
+    const treeBlocked=treeColliders.some(tree=>Math.hypot(nx-tree.x,nz-tree.z)<tree.r+.42)||[...loadedChunks.values()].some(chunk=>(chunk.userData.treeColliders||[]).some(tree=>Math.hypot(nx-tree.x,nz-tree.z)<tree.r+.42));const shopBlocked=shopSolidRects.some(([minX,maxX,minZ,maxZ])=>nx>minX-.42&&nx<maxX+.42&&nz>minZ-.42&&nz<maxZ+.42);
+    const navigable=!harborDeck(x,z)&&coast(x,z)<0 && Math.abs(x)<sailingLimit && Math.abs(z)<sailingLimit;
+    const walkable=(shoreDistance(x,z)<1.42 || isleDistance(x,z)<mushroomRadius+16 || saltwindAt(x,z,30)) &&
+      !locked && !treeBlocked && !shopBlocked;
+    if(inBoat?navigable:walkable){
+      pos.x=x;
+      pos.z=z;
+      streamChunks();
+    }
+  }
+
+  if(inBoat){
+    jumpHeight=jumpSpeed=0;
+    swimming=false;
+    activeBoat.position.set(pos.x,-.38+Math.sin(t*1.7)*.07,pos.z);
+    activeBoat.rotation.y=Math.PI-playerYaw;
+    person.rotation.y=-playerYaw;
+    pos.y=activeBoat.position.y+activeBoat.userData.deck+.16;
+    walkLegs.forEach(leg=>leg.rotation.x=0);
+    walkArms.forEach(arm=>{arm.rotation.x=-1.23;arm.rotation.z=0});
+    sun.target.position.copy(pos);
+    sun.position.set(pos.x-14,pos.y+26,pos.z+12);
+    updateGauge('stamina',stamina,'Sailing');
+    return;
+  }
+
+  const pier=dockAt(pos.x,pos.z);
+  const lake=nearestBank(pos.x,pos.z)<0;
+  jumpSpeed-=18*dt;
+  jumpHeight=Math.max(0,jumpHeight+jumpSpeed*dt);
+  if(!jumpHeight)jumpSpeed=0;
+  swimming=!jumpHeight&&!pier&&(lake||coast(pos.x,pos.z)<0);
+  stamina=THREE.MathUtils.clamp(stamina+dt*(swimming?-12:sprint?-14:11),0,100);
+  if(stamina===0)exhausted=true;
+  if(stamina>20)exhausted=false;
+  health=THREE.MathUtils.clamp(health+dt*(swimming?(stamina===0?-12:0):6),0,100);
+  if(!health){
+    pos.set(spawnPoint.x,.5,spawnPoint.z);
+    swimming=false;
+    stamina=health=100;
+    keys.clear();
+    streamChunks();
+    toast('Back on the pier. Rest up before your next swim.');
+    return;
+  }
+  const ground=pier ? .33 : landHeight(pos.x,pos.z);
+  const stride=walking?Math.sin(t*(sprint?14:9)):0;
+  pos.y=swimming?(lake?freshLevel-1:seaLevel-1)+.045*Math.sin(t*3):Math.max(-.48,ground)+.17+jumpHeight+Math.abs(stride)*.04;
+  walkLegs.forEach((leg,i)=>leg.rotation.x=(i?1:-1)*(swimming ? .38*Math.sin(t*5):jumpHeight ? .55:stride*.58));
+  walkArms[1].rotation.x=swimming?Math.sin(t*4):stride*.4;
+  walkArms[1].rotation.z=swimming ? .95:jumpHeight ? .65:.12;
+  updateGauge('health',health,swimming&&stamina===0?'Get back to shore!':health<100?'Recover on land':'Feeling good');
+  updateGauge('stamina',stamina,swimming?'Swimming':sprint?'Sprinting':exhausted?'Catching your breath':'Ready to wander');
+  sun.target.position.copy(pos);
+  sun.position.set(pos.x-14,pos.y+26,pos.z+12);
+}
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);if(scenePage==='landing')return;const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;if(scenePage==='game'){
+  if(state==='biting')updateReeling(dt);
+  const turn = keys.has('ArrowRight') - keys.has('ArrowLeft');
+  const tilt = keys.has('ArrowDown') - keys.has('ArrowUp');
+  for(const p of ports){
+    p.harbor.visible=Math.hypot(person.position.x-p.x,person.position.z-p.z)<scene.fog.far+30;
+  }
+  if(turn)lookAround(turn*dt*2);
+  cameraPitch = Math.max(3.7, Math.min(8.5, cameraPitch + tilt * dt * 5));
+  const forward=Number(keys.has('KeyW'))-Number(!inBoat&&keys.has('KeyS')),side=(keys.has('KeyD')?1:0)-(keys.has('KeyA')?1:0);moveFisher(dt,t,forward,side);
+questSprite.quaternion.copy(camera.quaternion);
+const distance=inBoat?(activeBoat.userData.style==='wind'?13:10.8):7;
+const cameraYaw=playerYaw+lookOffset;
+const behind=new THREE.Vector3(-Math.sin(cameraYaw)*distance,inBoat?cameraPitch+3.15:cameraPitch,Math.cos(cameraYaw)*distance);const follow=person.position.clone().add(behind);camPos.lerp(follow,inBoat?1-Math.exp(-12*dt):.12);camera.position.copy(camPos);camera.lookAt(person.position.x,person.position.y+(inBoat ? .98:1.45),person.position.z);sky.position.copy(camera.position);const pingNdc=new THREE.Vector3(0,.65,164).project(camera),ping=document.getElementById('waterIndicator'),vw=view.clientWidth,vh=view.clientHeight;let pingX=pingNdc.x,pingY=pingNdc.y;if(pingNdc.z>1){pingX=-pingX;pingY=-pingY}const edge=50;ping.style.left=Math.max(edge,Math.min(vw-edge,(pingX*.5+.5)*vw))+'px';ping.style.top=Math.max(edge,Math.min(vh-edge,(.5-pingY*.5)*vh))+'px';const quest=document.getElementById('questIndicator');updateCourse();
+ping.hidden=!!destination||inBoat||shoreDistance(person.position.x,person.position.z)>1.42;
+ping.style.display=ping.hidden?'none':'';
+const counter=inBoat?null:nearbyCounter();
+if(counter){
+  quest.style.display='block';
+  quest.style.left='50%';
+  quest.style.top='24%';
+  document.getElementById('questLabel').textContent='E / '+counter.port.name+' / '+(counter.kind==='boats'?'Boat Shop':'Rod Shop');
+}else if(!lakeUnlocked&&!inBoat&&!destination&&shoreDistance(person.position.x,person.position.z)<1.42){
+  quest.style.display='block';
+  const questPoint=hasKey?new THREE.Vector3(0,3,caveDoorZ):new THREE.Vector3(shopPosition.x,4.55,shopPosition.z+2.8),questNdc=questPoint.project(camera);let qx=questNdc.x,qy=questNdc.y;if(questNdc.z>1){qx=-qx;qy=-qy}document.getElementById('questLabel').textContent=hasKey?(Math.hypot(person.position.x,person.position.z-caveDoorZ)<7?'CAVE DOOR · E':'CAVE DOOR'):(Math.hypot(person.position.x-shopPosition.x,person.position.z-shopPosition.z)<8?'ROD SHOP':'CAVE KEY · SHOP');quest.style.left=Math.max(edge,Math.min(vw-edge,(qx*.5+.5)*vw))+'px';quest.style.top=Math.max(edge,Math.min(vh-edge,(.5-qy*.5)*vh))+'px'}else quest.style.display='none';document.getElementById('status').innerHTML=state==='idle'?`SHORE · <span>${fishingDistance()<4.1?'READY TO FISH':'KEEP EXPLORING'}</span>`:state==='biting'?'REELING · <span>TRACK THE FISH</span>':'LINE IN THE WATER · <span>WAITING</span>'}else{const desired=scenePage==='credits'?creditCamera:homeCamera;camPos.lerp(desired,.025);camera.position.copy(camPos);camera.lookAt(scenePage==='credits'?new THREE.Vector3(0,2,-5):new THREE.Vector3(1,2,-6))}sky.position.copy(camera.position);clouds.forEach(c=>c.cloud.position.x=c.baseX+Math.sin(t*.025+c.phase)*3);waterTime.value=t;
+smokePuffs.forEach((puff,i)=>{
+  const age=(t*.12+i/smokePuffs.length)%1;
+  puff.position.set(3*age*age+.4*Math.sin(15*age),11.7+age*11,.3*Math.sin(age*11));
+  puff.scale.setScalar(1+age*2.8);
+  puff.material.opacity=.43*(1-age);
+});
+const customerX=person.position.x-shopPosition.x+.65,customerZ=person.position.z-shopPosition.z-1.2;
+const facing=customerZ>0&&Math.hypot(customerX,customerZ)<10?THREE.MathUtils.clamp(Math.atan2(customerX,customerZ),-.7,.7):0;
+merchantHead.rotation.y=THREE.MathUtils.damp(merchantHead.rotation.y,facing,6,dt);
+merchantHead.position.y=1.94+.016*Math.sin(t*2);
+keyItem.position.y=1.94+Math.sin(t*2.2)*.07;
+
+const showTackle=!inBoat||state!=='idle';
+rod.visible=line.visible=bobber.visible=bobTop.visible=showTackle;
+ripples.forEach(r=>r.visible=showTackle);
+const rodTip=person.localToWorld(rodEndLocal.clone());if(state==='idle'){bobberPoint.copy(person.position).add(new THREE.Vector3(Math.sin(playerYaw),0,-Math.cos(playerYaw)).multiplyScalar(rodSpecs.find(r=>r.id===currentRod).range));bobberPoint.y=(coast(bobberPoint.x,bobberPoint.z)<0?seaLevel:freshLevel)+.1}bobber.position.set(bobberPoint.x,bobberPoint.y+Math.sin(t*2.1)*.045+(state==='biting'?Math.sin(t*15)*.12:0),bobberPoint.z);bobTop.position.set(bobber.position.x,bobber.position.y+.17,bobber.position.z);const positions=lineGeo.attributes.position;positions.setXYZ(0,rodTip.x,rodTip.y,rodTip.z);positions.setXYZ(1,bobber.position.x,bobber.position.y,bobber.position.z);positions.needsUpdate=true;fish.position.set(bobberPoint.x,bobberPoint.y-.4+Math.sin(t*2.3)*.13,bobberPoint.z);fish.rotation.y=Math.PI+Math.sin(t*3)*.3;ripples.forEach((r,i)=>{r.position.set(bobberPoint.x,bobberPoint.y-.055+i*.001,bobberPoint.z);const phase=(t*.32+i/3)%1;r.scale.setScalar(.6+phase*1.1);r.material.opacity=(1-phase)*.42});renderer.render(scene,camera)}animate();
+</script></body></html>
