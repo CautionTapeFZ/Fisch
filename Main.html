@@ -84,6 +84,12 @@
 .home-hint{position:absolute;z-index:4;left:50%;bottom:27px;transform:translateX(-50%);width:max-content;max-width:92vw;text-align:center;color:#fff3d7;text-shadow:0 2px 6px #164044;font:11px 'DM Mono',monospace;letter-spacing:.04em}
 .hotbar{position:absolute;z-index:5;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:8px;padding:8px;border:1px solid #fff8dc;border-radius:12px;background:#173b35b8;box-shadow:0 8px 26px #102e3044;backdrop-filter:blur(8px)}.hotbar-slot{position:relative;width:76px;height:64px;display:grid;align-content:center;justify-items:center;gap:3px;border:1px solid #fff6d877;border-radius:8px;background:#fff3dacc;color:#174448}.hotbar-slot.equipped{border:2px solid #d2ed91;background:#f9f5df}.slot-key{position:absolute;top:4px;left:6px;color:#648078;font:9px 'DM Mono',monospace}.slot-item{max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:800}.slot-state{color:#668079;font:8px 'DM Mono',monospace;text-transform:uppercase}.hotbar-slot.empty{background:#244c49a8;color:#d5e2d0}.hotbar-slot.empty .slot-key{color:#c2d1c3}.hotbar-slot:disabled{cursor:default}
 @media(max-width:600px){.landing-brand{top:18px;left:18px}.title-note{top:17%}.play-wrap{top:56%}.play-button{width:94px;height:94px}.hotbar{bottom:16px;gap:5px;padding:6px}.hotbar-slot{width:58px;height:56px}.slot-item{font-size:9px}}
+.rarity-tag{display:inline-block;background:#153f41;border-radius:6px;padding:4px 6px;font-size:10px;font-weight:700}
+.guide-row{padding:8px 0;border-bottom:1px solid #17444825;font-size:11px;line-height:1.55}
+.guide-row div{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.guide-row span{display:block}
+#reelRarity{text-transform:uppercase}
+@media(max-width:520px){.game-content.menu-open .side{grid-template-columns:1fr}.reel-head{font-size:10px}}
 </style></head><body>
 <canvas id="world" aria-label="Three dimensional lake, dock and fishing scene"></canvas><div class="veil"></div><div class="webgl-note" id="webglNote">This lake needs WebGL. Try opening the game in a browser with 3D graphics enabled.</div>
   <main id="landing" class="page landing active">
@@ -107,7 +113,7 @@
 </dialog>
 <button class="journal" onclick="document.getElementById('gameContent').classList.add('menu-open')">Your haul · M</button>
 <div class="view" id="view"><div class="status mono" id="status">EXPLORE THE SHORE · <span>READY</span></div><div class="walk-hint">WASD Move · Arrows / drag Look · Shift Sprint · Space Jump · E Interact · F Cast / Reel · R Stow · Esc Home</div><div class="level-hud" id="levelHud">LEVEL 1 · 0 / 100 XP</div><div class="crosshair"></div><div class="water-indicator" id="waterIndicator"><span class="ping-dot"></span>OCEAN</div><div class="water-indicator" id="questIndicator"><span class="ping-dot"></span><span id="questLabel">CAVE KEY</span></div><div class="touch-controls"><button data-move="KeyW" aria-label="Move forward">↑</button><button data-move="KeyA" aria-label="Move left">←</button><button data-move="KeyS" aria-label="Move backward">↓</button><button data-move="KeyD" aria-label="Move right">→</button></div><div class="hotbar" id="hotbar" aria-label="Inventory hotbar"><button class="hotbar-slot rod-slot equipped" type="button" onclick="toggleRod()" onpointerdown="event.stopPropagation()" aria-label="Stow rod"><span class="slot-key">1</span><span class="slot-item" id="rodSlotItem">Old Faithful</span><span class="slot-state" id="rodSlotState">Equipped · R</span></button><button class="hotbar-slot empty" type="button" disabled><span class="slot-key">2</span><span class="slot-item">Empty</span></button><button class="hotbar-slot empty" type="button" disabled><span class="slot-key">3</span><span class="slot-item">Empty</span></button><button class="hotbar-slot empty" type="button" disabled><span class="slot-key">4</span><span class="slot-item">Empty</span></button><button class="hotbar-slot empty" type="button" disabled><span class="slot-key">5</span><span class="slot-item">Empty</span></button></div><div class="meter" id="meter">
-  <div class="reel-head"><span>KEEP THE FISH IN THE BAR</span><span id="reelPercent"></span></div>
+  <div class="reel-head"><span><b id="reelRarity"></b> &middot; KEEP FISH IN BAR</span><span id="reelPercent"></span></div>
   <div class="reel-track">
     <div id="catchZone"></div>
     <svg id="reelFish" viewBox="0 0 40 30" aria-label="Fish">
@@ -118,7 +124,7 @@
   </div>
   <div class="reel-progress"><div id="meterFill"></div></div>
   <div class="reel-help">Hold F or press here to move right. Release to move left.</div>
-</div><div class="tip" id="tip">Walk to the water’s edge, then press <strong>F</strong> to cast</div></div><aside class="side"><div class="side-head"><button class="close-log" onclick="this.closest('.game-content').classList.remove('menu-open')">Close ×</button><div class="weather">☀ &nbsp;Clear skies</div></div><div class="score-card"><div><div class="label mono">Today’s total</div><strong><span id="total">0</span> <small>cm</small></strong></div><div class="score-coins">◉ <span id="coins">35</span> COINS</div></div><div class="level-card"><strong id="levelTitle">Level 1</strong><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div><div class="quest-line" id="questText">Talk to Milo on the dock</div></div><div><div class="section-head mono">Just caught <span class="fish-count" id="catchCount">00</span></div><div class="catch-list" id="catchList"><div class="empty-row">Your first fish is out there…</div></div></div><div><div class="section-head mono">Lake regulars <span class="fish-count">3 TYPES</span></div><div class="catch-list"><div class="catch-row"><div class="fish-icon">🐟</div><div class="catch-info"><div class="catch-name">Bluegill</div><div class="catch-size">Small, curious</div></div><span class="mono" style="font-size:8px;color:#9aad94">COMMON</span></div><div class="catch-row"><div class="fish-icon">🐠</div><div class="catch-info"><div class="catch-name">Golden perch</div><div class="catch-size">Bright and quick</div></div><span class="mono" style="font-size:8px;color:#c49c58">UNCOMMON</span></div><div class="catch-row"><div class="fish-icon">🐡</div><div class="catch-info"><div class="catch-name">Old puff</div><div class="catch-size">A real surprise</div></div><span class="mono" style="font-size:8px;color:#6e8d81">RARE</span></div></div></div><div class="legend"><span class="key">WASD</span> Walk around &nbsp;·&nbsp; <span class="key">SPACE</span> Jump &nbsp;·&nbsp; <span class="key">F</span> Fish</div></aside></div></div></main>
+</div><div class="tip" id="tip">Walk to the water’s edge, then press <strong>F</strong> to cast</div></div><aside class="side"><div class="side-head"><button class="close-log" onclick="this.closest('.game-content').classList.remove('menu-open')">Close ×</button><div class="weather">☀ &nbsp;Clear skies</div></div><div class="score-card"><div><div class="label mono">Today’s total</div><strong><span id="total">0</span> <small>cm</small></strong></div><div class="score-coins">◉ <span id="coins">35</span> COINS</div></div><div class="level-card"><strong id="levelTitle">Level 1</strong><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div><div class="quest-line" id="questText">Talk to Milo on the dock</div></div><div><div class="section-head mono">Just caught <span class="fish-count" id="catchCount">00</span></div><div class="catch-list" id="catchList"><div class="empty-row">Your first fish is out there…</div></div></div><div><div class="section-head mono">Fish guide <span class="fish-count">14 TYPES</span></div><div id="fishGuide"></div></div><div class="legend"><span class="key">WASD</span> Walk around &nbsp;·&nbsp; <span class="key">SPACE</span> Jump &nbsp;·&nbsp; <span class="key">F</span> Fish</div></aside></div></div></main>
 <main id="credits" class="page credits"><section class="credits-box"><div class="brand"><span class="brand-mark">↗</span> stillwater</div><h2>A little peace<br>and quiet.</h2><p>Made for slow mornings, long casts, and the one that almost got away. Thanks for spending a moment at Mossy Cove.</p><div class="credit-line">A tiny fishing game · Made with a little lake magic</div><button class="start-button" onclick="showPage('game')">Back to the water <span>→</span></button><br><button class="nav-link" style="margin-top:14px;padding:6px 0" onclick="showPage('landing')">Return to the beginning</button></section></main><div class="shop-overlay" id="shopOverlay" aria-hidden="true"><section class="shop-card"><div class="shop-head"><div><div class="mono" style="color:#668079">MOSSY COVE OUTFITTERS</div><h2>Marina's Rod Shop</h2></div><button class="shop-close" id="shopClose" aria-label="Close shop">×</button></div><p class="shop-copy">Welcome to Mossy Cove! I stock four rods and the key to the hidden lake.</p><div class="shop-wallet">YOUR COINS · <span id="shopCoins">35</span></div><div class="rod-options" id="rodOptions"></div></section></div><div class="toast" id="toast"></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
@@ -1017,7 +1023,7 @@ pages.forEach(p=>document.getElementById(p).classList.toggle('active',p===name))
 keys.clear();
 if(name==='game')camPos.copy(person.position).add(new THREE.Vector3(-Math.sin(playerYaw)*7,cameraPitch,Math.cos(playerYaw)*7));
 if(name==='credits')camPos.copy(creditCamera);else if(name==='landing')camPos.copy(homeCamera);if(name==='game'&&state==='idle')setTip('Press <strong>N</strong> for the sea chart. Visit the blue boat shop to launch a skiff.')};let tipTimer;function setTip(s){const tip=document.getElementById('tip');tip.innerHTML=s;tip.classList.add('visible');clearTimeout(tipTimer);if(state==='idle')tipTimer=setTimeout(()=>tip.classList.remove('visible'),2600)}
-function updateProgress(){level=1+Math.floor(xp/100);document.getElementById('levelHud').textContent=`LEVEL ${level} · ${xp%100} / 100 XP`;document.getElementById('levelTitle').textContent=`Level ${level}`;document.getElementById('xpFill').style.width=(xp%100)+'%';document.getElementById('questText').textContent=questClaimed?'Quest complete · reward collected':questStarted?`Milo’s catch quest · ${Math.min(questOceanCatches,3)} / 3 ocean fish`:'Talk to Milo on the dock'}function updateRod(){const spec=rodSpecs.find(r=>r.id===currentRod),axis=new THREE.Vector3(.08,.52,-.85).normalize();
+function updateProgress(){level=1+Math.floor(xp/100);renderFishGuide();document.getElementById('levelHud').textContent=`LEVEL ${level} · ${xp%100} / 100 XP`;document.getElementById('levelTitle').textContent=`Level ${level}`;document.getElementById('xpFill').style.width=(xp%100)+'%';document.getElementById('questText').textContent=questClaimed?'Quest complete · reward collected':questStarted?`Milo’s catch quest · ${Math.min(questOceanCatches,3)} / 3 ocean fish`:'Talk to Milo on the dock'}function updateRod(){renderFishGuide();const spec=rodSpecs.find(r=>r.id===currentRod),axis=new THREE.Vector3(.08,.52,-.85).normalize();
   // Keep the handheld model proportional to the fisher, independent of casting range.
   const length=2.1+.6*spec.rank/(rodSpecs.length-1);
   const scale=.65;
@@ -1087,12 +1093,57 @@ function launchBoat(id){
   streamChunks();
   toast(spec.name+' launched. W forward, A/D turn, N chart, E land.');
 }
+// Each pool follows the same tier order. The last five shares divide the rod's Rare+ chance.
+const rarities=[
+  {name:'Common',    color:'#c4d8cc',minSpeed:.20,maxSpeed:.26,bonus:1},
+  {name:'Uncommon',  color:'#87e494',minSpeed:.28,maxSpeed:.34,bonus:1},
+  {name:'Rare',      color:'#7bc8ff',minSpeed:.36,maxSpeed:.40,bonus:1,   share:.65},
+  {name:'Epic',      color:'#d5a4ff',minSpeed:.41,maxSpeed:.43,bonus:1.25,share:.22},
+  {name:'Legendary', color:'#ffd15e',minSpeed:.44,maxSpeed:.46,bonus:1.5, share:.09},
+  {name:'Mythic',    color:'#ff87ac',minSpeed:.47,maxSpeed:.49,bonus:2,   share:.035},
+  {name:'Secret',    color:'#69fff1',minSpeed:.50,maxSpeed:.515,bonus:3,  share:.005}
+];
+const fishingPools={
+  ocean:[
+    ["🐟","Silver salmon",38,79],
+    ["🐠","Bluefin tuna",65,140],
+    ["🦈","Reef shark",90,199],
+    ["🐟","Swordfish",140,225],
+    ["🐠","Golden marlin",200,285],
+    ["🐉","Storm serpent",280,385],
+    ["🐋","Abyssal leviathan",390,540]
+  ],
+  lake:[
+    ["🐟","Bluegill",18,41],
+    ["🐠","Golden perch",29,59],
+    ["🐡","Old puff",42,70],
+    ["🐠","Moonfin koi",62,90],
+    ["🐟","Crown sturgeon",85,135],
+    ["🐠","Crystal arapaima",130,195],
+    ["🐉","Starfall dragonfish",200,310]
+  ]
+};
+function fishOdds(spec){
+  const rare=rodRarity(spec);
+  return [(1-rare)*.63,(1-rare)*.37,...rarities.slice(2).map(r=>rare*r.share)];
+}
+function renderFishGuide(){
+  const chances=fishOdds(rodSpecs.find(r=>r.id===currentRod));
+  document.getElementById('fishGuide').innerHTML=rarities.map((r,i)=>{
+    const pct=Number((chances[i]*100).toFixed(3));
+    return `<div class="guide-row">
+      <div><b class="rarity-tag" style="color:${r.color}">${r.name}</b> <strong>${pct}%</strong></div>
+      <span>Ocean &middot; ${fishingPools.ocean[i][1]}</span>
+      <span>Freshwater &middot; ${fishingPools.lake[i][1]}</span>
+    </div>`;
+  }).join('');
+}
 function rodRarity(spec){
   return spec.rare+Math.min(.12,(level-1)*.02);
 }
 function rodStats(spec){
   return [spec.range+' m cast',Math.round((spec.size-1)*100)+'% bigger fish',
-    ((1-spec.wait)*100).toFixed(1)+'% less wait',(rodRarity(spec)*100).toFixed(1)+'% rare'].join(' / ');
+    ((1-spec.wait)*100).toFixed(1)+'% less wait',(rodRarity(spec)*100).toFixed(1)+'% Rare+'].join(' / ');
 }
 function renderShop(){document.getElementById('coins').textContent=coins;document.getElementById('shopCoins').textContent=coins;if(currentCounter?.kind==='boats')return displayBoats();
 if(!currentCounter)return;
@@ -1179,11 +1230,32 @@ meter.addEventListener('pointerdown',event=>{
   chase.pointer=event.pointerId;
 });
 meter.addEventListener('lostpointercapture',()=>{if(chase)chase.pointer=null});
+function hookFish(){
+  const spec=rodSpecs.find(r=>r.id===currentRod);
+  const odds=fishOdds(spec);
+  let tier=0,roll=Math.random();
+  while(tier<odds.length-1 && roll>=odds[tier]){
+    roll-=odds[tier++];
+  }
+  const rarity=rarities[tier];
+  const [icon,name,min,max]=fishingPools[activeWater][tier];
+  const length=min+Math.floor(Math.random()*(max-min+1));
+  const size=Math.round(length*spec.size*(1+(level-1)*.03));
+  const variation=(rarity.maxSpeed-rarity.minSpeed)/2;
+  const baseSpeed=rarity.minSpeed+variation*(length-min)/(max-min);
+  return {catch:[icon,name,size,rarity],baseSpeed,variation};
+}
 function bite(){
   if(state!=='waiting')return;
   state='biting';
   fish.visible=true;
-  chase={fish:.5,bar:.5,speed:0,target:Math.random()<.5?.18:.82,progress:.32,age:0,pointer:null};
+  const hooked=hookFish(),rarity=hooked.catch[3];
+  const label=document.getElementById('reelRarity');
+  label.textContent=rarity.name;
+  label.style.color=rarity.color;
+  fishIcon.querySelector('path').setAttribute('fill',rarity.color);
+  fishBody.material.color.set(rarity.color);
+  chase={hooked,fish:.5,bar:.5,speed:0,target:Math.random()<.5?.18:.82,progress:.32,age:0,pointer:null};
   document.getElementById('gameContent').classList.remove('menu-open');
   view.classList.add('reeling');
   updateReeling(0);
@@ -1196,7 +1268,7 @@ function updateReeling(dt){
     c.target=c.target>.5 ? .07+Math.random()*.32:.61+Math.random()*.32;
     c.speed=0;
   }
-  if(!c.speed)c.speed=.22+Math.random()*.19;
+  if(!c.speed)c.speed=c.hooked.baseSpeed+Math.random()*c.hooked.variation;
   const direction=Math.sign(c.target-c.fish);
   c.fish+=direction*Math.min(Math.abs(c.target-c.fish),dt*c.speed);
   const held=keys.has('KeyF')||c.pointer!==null;
@@ -1223,8 +1295,13 @@ function resetLine(){
   view.classList.remove('reeling');
 }
 function reel(){
+  const f=chase.hooked.catch;
   resetLine();
-  let kinds=activeWater==='ocean'?[['🐟','Silver salmon',38+Math.floor(Math.random()*42)],['🐠','Bluefin tuna',65+Math.floor(Math.random()*76)],['🦈','Reef shark',90+Math.floor(Math.random()*110)]]:[['🐟','Bluegill',18+Math.floor(Math.random()*24)],['🐠','Golden perch',29+Math.floor(Math.random()*31)],['🐡','Old puff',42+Math.floor(Math.random()*29)]],roll=Math.random(),spec=rodSpecs.find(r=>r.id===currentRod),rareChance=rodRarity(spec),f=roll>1-rareChance?kinds[2]:roll>(1-rareChance)*.63?kinds[1]:kinds[0];f[2]=Math.round(f[2]*spec.size*(1+(level-1)*.03));const reward=Math.max(5,Math.round(f[2]/4));coins+=reward;xp+=30+Math.floor(f[2]/2);updateProgress();if(activeWater==='ocean'&&questStarted&&!questClaimed){questOceanCatches++;updateProgress()}caught.unshift(f);if(caught.length>3)caught.pop();total+=f[2];document.getElementById('total').textContent=total;document.getElementById('catchCount').textContent=String(caught.length).padStart(2,'0');document.getElementById('catchList').innerHTML=caught.map(x=>`<div class="catch-row"><div class="fish-icon">${x[0]}</div><div class="catch-info"><div class="catch-name">${x[1]}</div><div class="catch-size">A lovely ${x[2]} cm</div></div><span class="mono" style="font-size:9px;color:#6e8d81">+${x[2]}</span></div>`).join('');document.getElementById('status').innerHTML='NICE CATCH · <span>'+f[1].toUpperCase()+'</span>';setTip('A lovely <strong>'+f[2]+' cm '+f[1]+'</strong> · Cast again when you’re ready');renderShop();toast('You caught a '+f[1]+'! · '+f[2]+' cm · +'+reward+' coins'+(questStarted&&!questClaimed?' · Quest '+Math.min(questOceanCatches,3)+'/3':''))}
+  const rarity=f[3];
+  const reward=Math.max(5,Math.round(f[2]/4*rarity.bonus));
+  coins+=reward;
+  xp+=Math.floor((30+f[2]/2)*rarity.bonus);
+  updateProgress();if(activeWater==='ocean'&&questStarted&&!questClaimed){questOceanCatches++;updateProgress()}caught.unshift(f);if(caught.length>3)caught.pop();total+=f[2];document.getElementById('total').textContent=total;document.getElementById('catchCount').textContent=String(caught.length).padStart(2,'0');document.getElementById('catchList').innerHTML=caught.map(x=>`<div class="catch-row"><div class="fish-icon">${x[0]}</div><div class="catch-info"><div class="catch-name">${x[1]}</div><div class="catch-size">${x[2]} cm</div></div><span class="rarity-tag" style="color:${x[3].color}">${x[3].name}</span></div>`).join('');document.getElementById('status').innerHTML='NICE CATCH · <span>'+f[1].toUpperCase()+'</span>';setTip('A lovely <strong>'+f[2]+' cm '+f[1]+'</strong> · Cast again when you’re ready');renderShop();toast(rarity.name+' catch! '+f[1]+'! · '+f[2]+' cm · +'+reward+' coins'+(questStarted&&!questClaimed?' · Quest '+Math.min(questOceanCatches,3)+'/3':''))}
 function miss(){
   resetLine();
   setTip('The fish slipped away. Press F to cast again.');
