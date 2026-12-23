@@ -111,15 +111,15 @@
     .title-note{position:absolute;z-index:3;top:15%;left:50%;transform:translateX(-50%);width:max-content;text-align:center;color:#163f42}
     .title-note .eyeline{font-size:11px;text-transform:uppercase;letter-spacing:.25em;font-weight:700;color:#285e5e}
     .title-note h1{margin:9px 0 0;font:600 clamp(42px,6vw,76px)/.94 Fraunces,Georgia,serif;letter-spacing:-.055em;color:#fff0d1;text-shadow:0 3px 0 #326a67,0 7px 25px #183f3d55}
-    .play-wrap{position:absolute;z-index:5;left:50%;top:55%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:15px}
+    .play-wrap{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center}
     .play-button{width:112px;height:112px;border-radius:50%;border:4px solid #ffe4bd;background:#f47743;color:#fff5dc;box-shadow:0 8px 0 #aa4d37,0 16px 38px #153c3b65;display:grid;place-items:center;transition:transform .18s,filter .18s,box-shadow .18s}
     .play-button:hover{transform:translateY(-3px) scale(1.06);filter:brightness(1.08);box-shadow:0 11px 0 #aa4d37,0 21px 42px #153c3b70}.play-button:active{transform:translateY(4px) scale(.98);box-shadow:0 3px 0 #aa4d37}
-    .play-button svg{width:43px;height:43px;margin-left:7px;filter:drop-shadow(0 2px 1px #a34c37)}
-    .play-caption{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:#fff4d5;text-shadow:0 2px 5px #164044aa}
+    .play-button svg{width:43px;height:43px;transform:translateX(-1px);filter:drop-shadow(0 2px 1px #a34c37)}
+    .play-caption{position:absolute;top:calc(100% + 15px);white-space:nowrap;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:#fff4d5;text-shadow:0 2px 5px #164044aa}
     .beach-sign{position:absolute;z-index:2;left:5vw;bottom:5vh;color:#fff0d2;text-shadow:0 2px 6px #154245aa;font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:600}
     .bobber{transform-box:fill-box;transform-origin:center;animation:bob 2s ease-in-out infinite}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
     .landing.leaving{animation:shore-leave .62s cubic-bezier(.4,0,.8,.3) forwards;pointer-events:none}@keyframes shore-leave{to{transform:scale(1.07);opacity:0;filter:blur(5px)}}
-    @media(max-width:650px){.landing .topbar{padding:0 19px}.landing .nav{gap:7px}.landing .nav button{padding:8px 10px}.title-note{top:20%}.title-note h1{font-size:48px}.play-wrap{top:57%}.play-button{width:96px;height:96px}.beach-sign{left:20px;bottom:22px;font-size:9px}}
+    @media(max-width:650px){.landing .topbar{padding:0 19px}.landing .nav{gap:7px}.landing .nav button{padding:8px 10px}.title-note{top:20%}.title-note h1{font-size:48px}.play-button{width:96px;height:96px}.beach-sign{left:20px;bottom:22px;font-size:9px}}
     @media(prefers-reduced-motion:reduce){.bobber{animation:none}.landing.leaving{animation-duration:.2s}}
     .survival-hud{position:absolute;z-index:3;top:20px;left:22px;width:min(244px,calc(100vw - 44px));display:grid;gap:14px;pointer-events:none}
     .survival-card{padding:2px 0 0;border:0;border-radius:0;background:transparent;color:#fff4d8;text-shadow:0 2px 5px #102d2c;box-shadow:none}
@@ -303,7 +303,7 @@
   .touch-controls{bottom:160px}
   .tip{bottom:160px}
   .systems-panel{top:420px;bottom:100px}
-  .game-content:has(.systems-panel.open) .system-buttons{visibility:hidden}
+  .game-content:has(.systems-panel.open) .utility-rail{visibility:hidden}
 }
 .sound-controls{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700;background:#e3eddd;padding:10px 12px;border-radius:12px;margin:12px 0}
 #gameVolume{min-width:48px;flex:1;width:100%;accent-color:#17645d}
@@ -385,7 +385,7 @@
 .skill-card>div:nth-of-type(2){grid-column:1;color:#e6cd8d;font-size:9px}
 .skill-card button{grid-column:2;grid-row:1/4;max-width:118px;padding:9px 11px;border:1px solid #d6c78455;border-radius:7px;background:#d6bd75;color:#173b35;font-size:10px;font-weight:800}
 .skill-card button:disabled{border-color:#718d7655;background:#29484a;color:#90aaa0}
-.game-content:has(.systems-panel.open) .system-buttons,.game-content:has(.systems-panel.open) .systems-hotbar{display:none}
+.game-content:has(.systems-panel.open) .utility-rail,.game-content:has(.systems-panel.open) .systems-hotbar{display:none}
 
 .settings-dialog{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:20px;border:1px solid #f4e7c955;background:#11383d;color:#eef1db;overflow:hidden}
 #settings[open]{display:flex;flex-direction:column}
@@ -575,6 +575,17 @@ html:has(#catchReveal[open]){overflow:hidden}
   .catch-next{margin-top:4px;font-size:10px}
   #catchRarity{padding:2px 8px}
 }
+.utility-rail{gap:8px}
+.utility-button{border-color:#b9d8bd66;border-radius:12px;background:linear-gradient(145deg,#1b5050e8,#143d42e8);box-shadow:0 4px 12px #08282d66,inset 0 1px #ffffff18;transition:transform .15s,border-color .15s,background .15s}
+.utility-button:hover{transform:translateY(-2px);border-color:#d6d28a;color:#f1df9d;background:linear-gradient(145deg,#28615a,#19474a)}
+.utility-button:focus-visible{outline:2px solid #e8cf82;outline-offset:2px}
+.utility-button kbd{padding:2px 5px;border:1px solid #d6cf8855;border-radius:4px;background:#0d3439;color:#d9e8d2}
+.systems-hotbar{gap:4px;padding:6px;border:1px solid #b9d8bd66;border-radius:12px;background:linear-gradient(145deg,#16494bdd,#10343be8);box-shadow:0 8px 24px #092d354d;backdrop-filter:blur(8px)}
+.systems-hotbar .hotbar-slot{height:46px;min-height:0;padding:2px;border:1px solid #b9d8bd55;border-radius:8px;background:linear-gradient(145deg,#1d5150,#143c42);color:#eaf3d9;box-shadow:inset 0 1px #ffffff14;transition:transform .15s,border-color .15s,background .15s}
+.systems-hotbar .hotbar-slot:hover{transform:translateY(-2px);border-color:#d6cf88;background:linear-gradient(145deg,#28615a,#19474a)}
+.systems-hotbar .hotbar-slot.active{border:2px solid #e8cf82;background:linear-gradient(145deg,#28615a,#1b4848);box-shadow:0 0 0 2px #e8cf8230,inset 0 1px #ffffff20}
+.systems-hotbar .hotbar-key{color:#c3d8c2}
+.systems-hotbar .hotbar-name{color:#c3d8c2}
 </style></head><body>
 <canvas id="world" aria-label="Three dimensional lake, dock and fishing scene"></canvas><div class="veil"></div><div class="webgl-note" id="webglNote">This lake needs WebGL. Try opening the game in a browser with 3D graphics enabled.</div>
   <main id="landing" class="page landing active">
@@ -590,7 +601,10 @@ html:has(#catchReveal[open]){overflow:hidden}
 <p>Press <kbd data-bound-key="interact"></kbd> at any rod counter to buy rods or sell your fish. Larger, rarer fish earn more coins. Sail farther from Mossy Cove for better gear. Press <kbd data-bound-key="interact"></kbd> at a boat shop to launch a free skiff or buy a faster boat. Hold <kbd data-bound-key="moveForward"></kbd> to go forward and <kbd data-bound-key="moveLeft"></kbd> or <kbd data-bound-key="moveRight"></kbd> to turn. Press <kbd data-bound-key="interact"></kbd> near a pier to land and return the boat. Talk to Milo at Mossy Cove for a fishing quest. Buy the cave key for 500 coins and press <kbd data-bound-key="interact"></kbd> at the cave door. Swim back to land before your stamina and health run out.</p>
 <form method="dialog"><button class="close-log">Got it</button></form></dialog>
 <main id="game" class="page game"><div class="game-shell"><header class="topbar"><div class="top-left"><button class="back-btn" onclick="showPage('landing')">← Leave lake</button><div class="brand" style="font-size:14px">stillwater</div><div class="location mono">Mossy Cove · 8:42 AM</div></div><button class="nav-link" onclick="showPage('credits')">About</button></header><div class="game-content" id="gameContent">    <div class="survival-hud" aria-label="Player condition"><div id="healthCard" class="survival-card"><div class="survival-head"><span>Health</span><strong><b id="healthValue">100</b> / 100</strong></div><div class="meter-track"><div id="healthFill" class="condition-fill health-fill"></div></div><div id="healthNote" class="status-note">Feeling good</div></div><div id="staminaCard" class="survival-card"><div class="survival-head"><span>Stamina</span><strong><b id="staminaValue">100</b> / 100</strong></div><div class="meter-track"><div id="staminaFill" class="condition-fill stamina-fill"></div></div><div id="staminaNote" class="status-note">Ready to wander</div></div></div>
-<div class="utility-rail"><button id="chartOpen" class="utility-button" aria-label="Open sea chart"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 35 10v20l-15 6L5 30V10zM5 10l15 6 15-6M20 16v20"/><path d="m20 8 2 5-2 2-2-2z"/></svg><span>Sea chart</span><kbd data-bound-key="chart">N</kbd></button><button class="utility-button" id="settingsOpen" aria-label="Open settings"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M16 5h8l1.2 4.1 3.4 2 4-.9 4 7-2.9 3v4l2.9 3-4 7-4-.9-3.4 2L24 40h-8l-1.2-4.1-3.4-2-4 .9-4-7 2.9-3v-4l-2.9-3 4-7 4 .9 3.4-2z" transform="translate(2 -2) scale(.9)"/><circle cx="20" cy="20" r="5"/></svg><span>Settings</span></button></div>
+<div class="utility-rail"><button id="chartOpen" class="utility-button" aria-label="Open sea chart"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 35 10v20l-15 6L5 30V10zM5 10l15 6 15-6M20 16v20"/><path d="m20 8 2 5-2 2-2-2z"/></svg><span>Sea chart</span><kbd data-bound-key="chart">N</kbd></button><button class="utility-button" id="settingsOpen" aria-label="Open settings"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M16 5h8l1.2 4.1 3.4 2 4-.9 4 7-2.9 3v4l2.9 3-4 7-4-.9-3.4 2L24 40h-8l-1.2-4.1-3.4-2-4 .9-4-7 2.9-3v-4l-2.9-3 4-7 4 .9 3.4-2z" transform="translate(2 -2) scale(.9)"/><circle cx="20" cy="20" r="5"/></svg><span>Settings</span></button>
+<button class="utility-button" onclick="openSystems('inventory')" aria-label="Open inventory"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 13h26v21H7zM11 13V8h18v5M14 20h12M14 26h12"/></svg><span>Inventory</span><kbd data-bound-key="inventory">I</kbd></button>
+<button class="utility-button" onclick="openSystems('index')" aria-label="Open fish index"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20c8-10 19-10 28 0-9 10-20 10-28 0zM31 20l5-5v10z"/><circle cx="15" cy="18" r="1.5"/></svg><span>Fish index</span><kbd data-bound-key="fishIndex">B</kbd></button>
+<button class="utility-button" onclick="openSystems('skills')" aria-label="Open skill tree"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="m20 4 4.7 10 10.8 1.4-8 7.7 2 11-9.5-5.3-9.5 5.3 2-11-8-7.7 10.8-1.4z"/></svg><span>Skills</span><kbd data-bound-key="skills">T</kbd></button></div>
 <div class="compass" aria-label="Compass"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="compass-ring" cx="40" cy="40" r="34"/><path class="compass-tick" d="M40 8v5M72 40h-5M40 72v-5M8 40h5"/><text class="compass-face" x="40" y="20">N</text><text class="compass-face" x="60" y="40">E</text><text class="compass-face" x="40" y="60">S</text><text class="compass-face" x="20" y="40">W</text><g id="compassNeedle" transform="rotate(0 40 40)"><path class="compass-needle-north" d="M40 23 46 42 40 39 34 42Z"/><path class="compass-needle-south" d="m40 57-6-19 6 3 6-3Z"/></g><circle cx="40" cy="40" r="2" fill="#fff4d8"/></svg><span class="compass-heading" id="compassHeading">N · 000°</span></div>
 <section class="quest-list" aria-label="Quest list"><strong>Quests</strong><ul id="questList"></ul></section>
 <div id="course" hidden></div>
@@ -640,7 +654,6 @@ html:has(#catchReveal[open]){overflow:hidden}
 </div>
 <div id="keybindNotice" aria-live="polite"></div><button id="resetKeybinds" class="close-log" type="button">Reset keybinds</button>
 <form method="dialog"><button class="close-log settings-done">Back to the shore</button></form></dialog>
-<div class="system-buttons"><button onclick="openSystems('inventory')"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23d1ed91' d='M4 5h16v16H4z'/%3E%3Cpath fill='%232d6a52' d='M8 3h8v4H8zM7 10h10v2H7zm0 4h10v2H7z'/%3E%3C/svg%3E">Inventory · <kbd data-bound-key="inventory">I</kbd></button><button onclick="openSystems('index')"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2362a973' d='M2 12c5-7 12-7 18 0-6 7-13 7-18 0z'/%3E%3Cpath fill='%23fffdf2' d='m20 12 4-4v8z'/%3E%3Ccircle cx='8' cy='11' r='1' fill='%23173b35'/%3E%3C/svg%3E">Fish Index · <kbd data-bound-key="fishIndex">B</kbd></button><button onclick="openSystems('skills')"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23dfa84b' d='m12 1 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z'/%3E%3C/svg%3E">Skills · <kbd data-bound-key="skills">T</kbd></button></div>
 <div class="systems-hotbar" id="systemsHotbar"></div>
 <section class="systems-panel" id="systemsPanel" aria-label="Player systems">
   <div class="systems-head"><div><div class="mono">PLAYER COLLECTION</div><h2 id="systemsTitle">Inventory</h2></div><button class="panel-close close-log" onclick="closeSystems()" aria-label="Close">Close ×</button></div>
@@ -2323,8 +2336,7 @@ function returnBoat(){
 }
 function lookAround(angle){
   cameraYaw+=angle;
-  if(inBoat)lookOffset+=angle;
-  else{
+  if(!inBoat){
     playerYaw+=angle;
     person.rotation.y=-playerYaw;
   }
@@ -2864,7 +2876,7 @@ function moveFisher(dt,t,forward,side){
 }
 function safeQuestIndicatorY(targetY,viewHeight){
   const clearance=document.getElementById('questIndicator').offsetHeight/2+8;
-  const upperWidgets=['.quest-list','.survival-hud','.utility-rail','.system-buttons'];
+  const upperWidgets=['.quest-list','.survival-hud','.utility-rail'];
   const lowerWidgets=['.systems-hotbar','#tip','.touch-controls'];
   const upperEdge=Math.max(...upperWidgets.map(selector=>document.querySelector(selector).getBoundingClientRect().bottom))+clearance;
   const lowerEdge=Math.min(...lowerWidgets.map(selector=>document.querySelector(selector)).filter(element=>
