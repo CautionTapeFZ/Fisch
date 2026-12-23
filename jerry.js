@@ -59,7 +59,7 @@ function createJerryQuest(port,species){
   function save(){
     try{localStorage.setItem(storageKey,JSON.stringify({collected:[...collected],defeated,landed}))}catch{}
   }
-  const rarity={name:'Secret',color:'#ff91e2',bonus:10};
+  const rarity={name:'1 of 1',color:'#ffea91',bonus:10};
   const dialog=document.getElementById('warden');
   const action=document.getElementById('strike');
   const leave=document.getElementById('withdraw');
