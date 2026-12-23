@@ -1594,13 +1594,14 @@ pools.forEach(pool=>buildWater(pool));
 function giantMushroom(x,z,scale=1,capColor='#bd5a70'){const stem=new THREE.Mesh(new THREE.CylinderGeometry(1.35*scale,1.9*scale,6*scale,12),mat('#f0dfb9'));stem.position.set(x,3*scale-.2,z);stem.castShadow=true;mushroomIsland.add(stem);const cap=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),mat(capColor,.7));cap.scale.set(5.2*scale,2.6*scale,5.2*scale);cap.position.set(x,6.25*scale,z);cap.castShadow=true;mushroomIsland.add(cap);for(const [dx,dz,r] of [[-2.1,-1.2,.52],[1.8,-2,.42],[2.4,1.1,.5],[-1.1,2,.38],[.2,.1,.34]]){const dot=new THREE.Mesh(new THREE.SphereGeometry(r*scale,10,8),mat('#f4e6c9'));dot.position.set(x+dx*scale,6.25*scale+2.1*scale*Math.sqrt(Math.max(.1,1-(dx*dx+dz*dz)/32)),z+dz*scale);mushroomIsland.add(dot)}}for(const m of [[-25,-23,.9,'#c65b6e'],[25,-25,.78,'#d17a4f'],[-27,22,.72,'#a85787'],[26,23,.9,'#c85e72'],[0,-2,1.12,'#d16c54'],[-3,39,.65,'#a65a83']])giantMushroom(...m);for(let i=0;i<14;i++){const a=i*Math.PI*2/14+.21*seeded(i),r=31+seeded(i+14)*12;tree(mushroomCenter.x+Math.cos(a)*r,mushroomCenter.y+Math.sin(a)*r,.78+(i%3)*.05)}for(let i=0;i<7;i++){const a=i*Math.PI*2/7+.32,r=12+seeded(i+6)*12;tree(mushroomCenter.x+Math.cos(a)*r,mushroomCenter.y+Math.sin(a)*r,.74)}scene.add(mushroomIsland);
 // Small cabin, boulders and a loop of woodland make the lakeshore a walkable place to explore.
 const cabin=new THREE.Group();cabin.position.set(17,0,3);box(cabin,0,1.15,0,4.4,2.3,3.5,mat('#a77a51'));const roof=new THREE.Mesh(new THREE.ConeGeometry(3.35,2.45,4),mat('#684c3b'));roof.position.set(0,3.42,0);roof.rotation.y=Math.PI/4;roof.castShadow=true;cabin.add(roof);box(cabin,0,.72,1.78,.85,1.45,.08,mat('#5c4435'));for(const x of [-1.35,1.35]){box(cabin,x,1.48,1.79,.72,.62,.08,mat('#b8d2be'));box(cabin,x,1.48,1.83,.08,.67,.04,wood)}scene.add(cabin);const keyItem=new THREE.Group();keyItem.position.set(shopPosition.x+.57,1.9,shopPosition.z+1.98);keyItem.scale.setScalar(.68);const keyRing=new THREE.Mesh(new THREE.TorusGeometry(.34,.075,8,18),gold);keyRing.rotation.x=Math.PI/2;keyItem.add(keyRing);const keyStem=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.75,8),gold);keyStem.rotation.z=Math.PI/2;keyStem.position.x=.48;keyItem.add(keyStem);const keyTooth=box(keyItem,.72,-.12,0,.16,.24,.12,gold);scene.add(keyItem);for(const [x,z,r] of [[8,9,.8],[-10,10,1.1],[13,-5,.7],[-20,0,1.2],[22,-8,.9]]){const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),mat('#818f78'));rock.position.set(x,r*.6,z);rock.scale.set(1.2,.8,1);rock.castShadow=true;rock.receiveShadow=true;scene.add(rock)}const caveCenterZ=-82,caveDoorZ=-34,caveWidth=43;const caveShell=new THREE.Mesh(new THREE.SphereGeometry(1,48,32,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:'#53635a',roughness:1,side:THREE.BackSide}));caveShell.position.set(0,0,caveCenterZ);caveShell.scale.set(caveWidth,25,45);caveShell.receiveShadow=true;scene.add(caveShell);const caveStone=mat('#6e756a');box(scene,-4,3.1,caveDoorZ,1.4,6.2,2,caveStone);box(scene,4,3.1,caveDoorZ,1.4,6.2,2,caveStone);box(scene,0,6.1,caveDoorZ,8.6,1.8,2.2,caveStone);const caveDoor=new THREE.Group();caveDoor.position.set(0,0,caveDoorZ+.1);box(caveDoor,0,2.6,0,6.2,5.2,.7,mat('#493f38'));const keyhole=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.05,12),gold);keyhole.rotation.x=Math.PI/2;keyhole.position.set(0,2.8,.38);caveDoor.add(keyhole);scene.add(caveDoor);const caveLamp=new THREE.PointLight('#91c8bd',18,85,2);caveLamp.position.set(0,11,caveCenterZ);scene.add(caveLamp);let hasKey=false,lakeUnlocked=false,activeWater='ocean';
+const fisherScale=.76;
 const person=new THREE.Group();
 person.position.set(spawnPoint.x,.5,spawnPoint.z);
 scene.add(person);
 const {player,walkArms,walkLegs}=createFisher();
 function createFisher(){
     const addBall=ball,addBox=box;
-    const player=new THREE.Group();person.add(player);player.rotation.y=Math.PI;const jacket=mat('#397383'),pants=mat('#315052'),skin=mat('#e9bd91'),pack=mat('#bd6647'),strap=mat('#ead09c'),boots=mat('#554238'),hat=mat('#e88a58'),dark=mat('#243e3d');
+    const player=new THREE.Group();person.add(player);player.scale.setScalar(fisherScale);player.rotation.y=Math.PI;const jacket=mat('#397383'),pants=mat('#315052'),skin=mat('#e9bd91'),pack=mat('#bd6647'),strap=mat('#ead09c'),boots=mat('#554238'),hat=mat('#e88a58'),dark=mat('#243e3d');
     const capsule=(parent,radius,length,material,position)=>{const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(radius,length,5,10),material);mesh.position.set(...position);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh};
     // Rounded layered torso, neck and a soft brimmed fisher cap.
     capsule(player,.34,.48,jacket,[0,1.16,0]);addBall(player,0,1.48,.015,.39,.25,.34,jacket);addBall(player,0,1.84,.015,.105,.14,.11,skin);addBall(player,0,2.08,.025,.29,.31,.27,skin);
@@ -1620,7 +1621,7 @@ function createFisher(){
     walkArms[0].rotation.z=0;
     return {player,walkArms,walkLegs};
 }
-const rodStart=new THREE.Vector3(.37,1.0,-.64),rodEndLocal=new THREE.Vector3(.78,4.32,-4.43),rod=new THREE.Group();rod.position.copy(rodStart);person.add(rod);
+const rodStart=new THREE.Vector3(.37,1.0,-.64).multiplyScalar(fisherScale),rodEndLocal=new THREE.Vector3(.78,4.32,-4.43).multiplyScalar(fisherScale),rod=new THREE.Group();rod.position.copy(rodStart);rod.scale.setScalar(fisherScale);person.add(rod);
 const questGuy=new THREE.Group();
 questGuy.position.set(2,.34,117);
 scene.add(questGuy);
@@ -1903,7 +1904,7 @@ function updateRod(){renderFishGuide();const spec=rodSpecs.find(r=>r.id===curren
   // Keep the handheld model proportional to the fisher, independent of casting range.
   const length=2.1+.6*spec.rank/(rodSpecs.length-1);
   const scale=.65;
-  rodEndLocal.copy(rodStart).addScaledVector(axis,length);
+  rodEndLocal.copy(rodStart).addScaledVector(axis,length*fisherScale);
   rod.traverse(object=>{if(object.isMesh){object.geometry.dispose();if(Array.isArray(object.material))object.material.forEach(m=>m.dispose());else object.material.dispose()}});rod.clear();
   const heldRod=makeReworkedRodModel(length/scale,spec.color);
   heldRod.scale.setScalar(scale);
