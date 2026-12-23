@@ -395,6 +395,7 @@
   .inventory-hotbar .hotbar-picture{width:15px;height:15px;margin-top:4px}
   .inventory-hotbar .hotbar-name{font-size:5px}
 }
+.low-health-vignette{background:radial-gradient(ellipse at center,transparent 30%,#000000f5 100%)}
 </style></head><body>
 <canvas id="world" aria-label="Three dimensional lake, dock and fishing scene"></canvas><div class="veil"></div><div class="webgl-note" id="webglNote">This lake needs WebGL. Try opening the game in a browser with 3D graphics enabled.</div>
   <main id="landing" class="page landing active">
@@ -2592,7 +2593,15 @@ function safeQuestIndicatorY(targetY,viewHeight){
   ).map(element=>element.getBoundingClientRect().top))-clearance;
   return upperEdge<=lowerEdge?Math.max(upperEdge,Math.min(lowerEdge,targetY)):viewHeight/2;
 }
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);if(opening.open||scenePage==='landing')return;const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;scene.fog=scenePage==='game'?gameplayFog:null;document.getElementById('lowHealthVignette').style.opacity=dead?0.82:scenePage==='game'?Math.max(0,(38-health)/38)*.7:0;if(scenePage==='game'){
+const clock=new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  if(opening.open)return;
+  const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
+  scene.fog=scenePage==='game'?gameplayFog:null;
+  const lowHealthDarkening=scenePage==='game'?Math.max(0,Math.min(1,(50-health)/50)):0;
+  document.getElementById('lowHealthVignette').style.opacity=dead?1:lowHealthDarkening;
+  if(scenePage==='game'){
   gameAudio.updateSurf(t,oceanDistance);
   jerry.tick(dt);
   advanceCast(dt);
