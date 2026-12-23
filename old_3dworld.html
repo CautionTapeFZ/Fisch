@@ -112,19 +112,77 @@
     const world=new THREE.Group();scene.add(world);
     const waterMaterial=new THREE.ShaderMaterial({uniforms:{uTime:{value:0}},vertexShader:`uniform float uTime; varying vec2 vUv; varying float wave; varying vec2 vWorld; void main(){vUv=uv;vec3 p=position;float a=sin(p.x*.055+uTime*.32)*.018;float b=cos(p.y*.07-uTime*.26)*.014;p.z+=a+b;wave=a+b;vWorld=p.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,fragmentShader:`uniform float uTime;varying vec2 vUv;varying float wave;varying vec2 vWorld;void main(){vec2 p=vWorld;float flowA=sin(p.x*.72+sin(p.y*.18+uTime*.24)*1.45+uTime*.28);float flowB=sin(p.y*.64+sin(p.x*.15-uTime*.17)*1.25-uTime*.22);float crestA=smoothstep(.77,.94,flowA);float crestB=smoothstep(.84,.98,flowB);float glint=crestA*.105+crestB*.07;float swell=.5+.5*sin(p.x*.105+p.y*.07+uTime*.18);vec3 deep=vec3(.045,.22,.27);vec3 lagoon=vec3(.14,.43,.45);vec3 c=mix(deep,lagoon,.42+swell*.12+wave);c+=vec3(.09,.17,.16)*glint;gl_FragColor=vec4(c,1.);}`});const sea=new THREE.Mesh(new THREE.PlaneGeometry(260,260,100,100),waterMaterial);sea.rotation.x=-Math.PI/2;sea.position.y=-.15;world.add(sea);scene.userData.waterUniforms=waterMaterial.uniforms;
     // Blender-aligned sandbar mesh with a sloped wet shoreline and submerged stone shelf.
-    const islandRegions=[{id:'starting island',x:0,z:0,rx:20.05,rz:20.05,base:0},{id:'Palmwake Key',x:36,z:-30,rx:11.5,rz:10.5,base:0},{id:'Lantern Cay',x:-39,z:-17,rx:13.5,rz:11.5,base:-.12},{id:'Kelp Garden',x:4,z:48,rx:9.5,rz:8.5,base:-.18}];
-    const regionAt=(x,z)=>{for(const island of islandRegions){const dx=x-island.x,dz=z-island.z;if(island.id==='starting island'){const angle=Math.atan2(dz,dx),contour=1+.035*Math.sin(3*angle+.3)+.018*Math.cos(7*angle);if(Math.hypot(dx,dz)/contour<=20.2)return island}else if(Math.hypot(dx/island.rx,dz/island.rz)<=1)return island}return null};
+    const islandRegions=[{id:'starting island',x:0,z:0,rx:23.05,rz:23.05,base:0},{id:'Palmwake Key',x:36,z:-30,rx:16,rz:15,base:0},{id:'Lantern Cay',x:-39,z:-17,rx:17,rz:15,base:-.12},{id:'Kelp Garden',x:4,z:48,rx:15,rz:14,base:-.18}];
+    const regionAt=(x,z)=>{for(const island of islandRegions){const dx=x-island.x,dz=z-island.z;if(island.id==='starting island'){const angle=Math.atan2(dz,dx),contour=1+.035*Math.sin(3*angle+.3)+.018*Math.cos(7*angle);if(Math.hypot(dx,dz)/contour<=23.2)return island}else if(Math.hypot(dx/island.rx,dz/island.rz)<=1)return island}return null};
     const islandRadiusAt=(x,z)=>regionAt(x,z)?0:Math.hypot(x,z);
-    const groundHeightAt=(x,z)=>{const island=regionAt(x,z);if(!island)return 0;const dx=x-island.x,dz=z-island.z;if(island.id!=='starting island'){const q=Math.hypot(dx/island.rx,dz/island.rz);return island.base+.14+.92*Math.pow(Math.max(0,1-q),1.55)}const angle=Math.atan2(z,x),r=Math.min(Math.hypot(x,z)/(1+.035*Math.sin(3*angle+.3)+.018*Math.cos(7*angle)),20.05),t=Math.max(0,1-r/20.05),noise=.035*Math.sin(angle*5+.8)*Math.sin(r*.47);return .14+1.2*t*t-.13*Math.exp(-Math.pow((r-18.9)/1.4,2))+noise};
-    const dockAt=(x,z)=>x>=3.85&&x<=7.75&&z>=-28.15&&z<=-15.2;const dockSurfaceAt=(x,z)=>Math.hypot(x,z)>20.05?.08:groundHeightAt(x,z)+.34;
-    const liveIslandFallback=new THREE.Group();world.add(liveIslandFallback);const beachSegments=128,beachRings=[2.5,5,8,11,14,16.5,18,19,19.6,20.05,20.55,21.25,22.1,23.3],beachVerts=[0,groundHeightAt(0,0),0],beachColors=[],beachFaces=[];
-    const sandColor=new THREE.Color('#dfc58f'),wetSandColor=new THREE.Color('#b9a27a'),shoreRockColor=new THREE.Color('#686d5f');beachColors.push(sandColor.r,sandColor.g,sandColor.b);
-    for(const r of beachRings)for(let i=0;i<beachSegments;i++){const a=i*Math.PI*2/beachSegments,contour=1+.035*Math.sin(3*a+.3)+.018*Math.cos(7*a),radius=r*contour,x=Math.cos(a)*radius,z=Math.sin(a)*radius;const h=r<=20.55?groundHeightAt(x,z):-.16-3.1*Math.pow((r-20.55)/(23.3-20.55),2);beachVerts.push(x,h,z);const c=r>20.55?shoreRockColor:(r>18?wetSandColor:sandColor);beachColors.push(c.r,c.g,c.b)}
-    for(let i=0;i<beachSegments;i++)beachFaces.push(0,1+(i+1)%beachSegments,1+i);
-    for(let ring=0;ring<beachRings.length-1;ring++){const offset=1+ring*beachSegments;for(let i=0;i<beachSegments;i++){const a=offset+i,b=offset+(i+1)%beachSegments,c=b+beachSegments,d=a+beachSegments;beachFaces.push(a,b,d,b,c,d)}}
-    const beachGeo=new THREE.BufferGeometry();beachGeo.setAttribute('position',new THREE.Float32BufferAttribute(beachVerts,3));beachGeo.setAttribute('color',new THREE.Float32BufferAttribute(beachColors,3));beachGeo.setIndex(beachFaces);beachGeo.computeVertexNormals();const beach=new THREE.Mesh(beachGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}));beach.receiveShadow=true;liveIslandFallback.add(beach);
+    const groundHeightAt=(x,z)=>{const island=regionAt(x,z);if(!island)return 0;const dx=x-island.x,dz=z-island.z;if(island.id!=='starting island'){const q=Math.hypot(dx/island.rx,dz/island.rz);return island.base+.14+.92*Math.pow(Math.max(0,1-q),1.55)}const angle=Math.atan2(z,x),r=Math.min(Math.hypot(x,z)/(1+.035*Math.sin(3*angle+.3)+.018*Math.cos(7*angle)),23.05),t=Math.max(0,1-r/23.05),noise=.035*Math.sin(angle*5+.8)*Math.sin(r*.47);return .14+1.2*t*t-.13*Math.exp(-Math.pow((r-18.9)/1.4,2))+noise};
+    const dockAt=(x,z)=>x>=3.85&&x<=7.75&&z>=-28.15&&z<=-15.2;const dockSurfaceAt=(x,z)=>Math.hypot(x,z)>23.05?.08:groundHeightAt(x,z)+.34;
+    const liveIslandFallback=new THREE.Group();
+    world.add(liveIslandFallback);
+    const islandPaint=[
+      ['#80b957','#256749','#f5d294','#78614c'],
+      ['#91d853','#138774','#ffe29c','#bc7053'],
+      ['#918bc0','#443765','#ffcc83','#65435b'],
+      ['#45b697','#115862','#a1e6c1','#276469']
+    ];
+    for(const [index,isle] of islandRegions.entries()){
+      const [grass,leaf,sand,rock]=islandPaint[index].map(c=>new THREE.Color(c));
+      const geo=new THREE.PlaneGeometry(isle.rx*2.4,isle.rz*2.4,128,128);
+      geo.rotateX(-Math.PI/2);
+      const pos=geo.attributes.position,colors=[];
+      for(let j=0;j<pos.count;j++){
+        const dx=pos.getX(j),dz=pos.getZ(j),a=Math.atan2(dz,dx);
+        const q=Math.hypot(dx/isle.rx,dz/isle.rz)/(index?1:1+.035*Math.sin(3*a+.3)+.018*Math.cos(7*a));
+        pos.setY(j,q<=1?groundHeightAt(isle.x+dx,isle.z+dz):-12*(q-1));
+        const patch=Math.sin(dx*.63)*Math.cos(dz*.49);
+        const c=grass.clone().lerp(leaf,.22+.18*patch)
+          .lerp(sand,THREE.MathUtils.smoothstep(q+.035*patch,.68,.85))
+          .lerp(rock,THREE.MathUtils.smoothstep(q,.94,1.06));
+        colors.push(c.r,c.g,c.b);
+      }
+      geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+      geo.computeVertexNormals();
+      const land=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true}));
+      land.position.set(isle.x,0,isle.z);
+      land.receiveShadow=true;
+      liveIslandFallback.add(land);
+      const count=index?21:34;
+      function scatter(geometry,paint,place){
+        const batch=new THREE.InstancedMesh(geometry,new THREE.MeshStandardMaterial({color:paint}),count);
+        const obj=new THREE.Object3D();
+        for(let j=0;j<count;j++){
+          const a=j*2.39996,r=.38+.33*(.5+.5*Math.sin(j*19.73));
+          const x=isle.x+isle.rx*r*Math.cos(a),z=isle.z+isle.rz*r*Math.sin(a);
+          obj.position.set(x,groundHeightAt(x,z),z);
+          obj.rotation.y=a;
+          obj.scale.setScalar(!index&&z<0&&x>2&&x<9?0:.76+.26*Math.cos(j*7));
+          place(obj,j,a);
+          obj.updateMatrix();
+          batch.setMatrixAt(j,obj.matrix);
+        }
+        batch.castShadow=batch.receiveShadow=true;
+        liveIslandFallback.add(batch);
+      }
+      scatter(new THREE.CylinderGeometry(.14,.28,3,7),rock,o=>o.position.y+=1.42*o.scale.y);
+      for(let k=0;k<3;k++){
+        const crown=index===2?new THREE.ConeGeometry(1.6,2.5,7):new THREE.IcosahedronGeometry(1.5,0);
+        scatter(crown,leaf.clone().lerp(grass,k*.32),o=>{
+          o.position.y+=(2.6+k*(index===1?.35:.82))*o.scale.y;
+          o.scale.multiplyScalar(1-k*.18);
+          if(index===1)o.scale.multiply(new THREE.Vector3(1.55,.46,1.55));
+        });
+      }
+      scatter(new THREE.DodecahedronGeometry(.72),rock,(o,j,a)=>{
+        o.position.x+=Math.cos(a);
+        o.scale.y*=.63;
+      });
+      scatter(new THREE.IcosahedronGeometry(.66),grass,(o,j,a)=>{
+        o.position.z+=Math.sin(a);
+        o.position.y+=.16;
+      });
+    }
     const pierWood=new THREE.MeshStandardMaterial({color:'#704b32',roughness:.95}),pierLight=new THREE.MeshStandardMaterial({color:'#ad784b',roughness:.88}),pierPost=new THREE.MeshStandardMaterial({color:'#553b2c',roughness:1});
-    for(let i=0;i<12;i++){const z=-15.9-i*1.02,r=Math.hypot(5.8,z),y=r>20.05?-.02:groundHeightAt(5.8,z)+.24;const plank=new THREE.Mesh(new THREE.BoxGeometry(3.7,.2,.94),i%3===0?pierWood:pierLight);plank.position.set(5.8,y,z);plank.rotation.y=Math.sin(i)*.012;plank.castShadow=true;plank.receiveShadow=true;liveIslandFallback.add(plank)}
+    for(let i=0;i<12;i++){const z=-15.9-i*1.02,r=Math.hypot(5.8,z),y=r>23.05?-.02:groundHeightAt(5.8,z)+.24;const plank=new THREE.Mesh(new THREE.BoxGeometry(3.7,.2,.94),i%3===0?pierWood:pierLight);plank.position.set(5.8,y,z);plank.rotation.y=Math.sin(i)*.012;plank.castShadow=true;plank.receiveShadow=true;liveIslandFallback.add(plank)}
     for(const z of[-16.2,-19.3,-22.4,-25.5,-27.6])for(const x of[4.15,7.45]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.95,8),pierPost);post.position.set(x,-.55,z);post.castShadow=true;liveIslandFallback.add(post)}    import('https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/loaders/GLTFLoader.js').then(({GLTFLoader})=>{const loader=new GLTFLoader();loader.load('./models/Saltwind_Beach.glb',gltf=>{const islandMap=gltf.scene;islandMap.traverse(object=>{if(object.isMesh){object.castShadow=!object.name.startsWith('Water |');object.receiveShadow=true}});liveIslandFallback.removeFromParent();scene.add(islandMap)},undefined,error=>console.warn('Blender island GLB failed to load; using the live beach mesh.',error))}).catch(error=>console.warn('Blender island loader unavailable; using the live beach mesh.',error));
     // A few soft horizon clouds make the open sky read like a simple skybox.
     const cloudMat=new THREE.MeshStandardMaterial({color:'#fff1d7',roughness:1});for(const [x,y,z,s] of [[-44,18,-58,1],[22,21,-74,1.3],[59,16,-43,.85],[-68,20,8,1.1]]){const cloud=new THREE.Group();for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),cloudMat);puff.position.set((j-1.5)*1.25,(j%2)*.25,0);puff.scale.set(1.55,.6,.7);cloud.add(puff)}cloud.position.set(x,y,z);cloud.scale.setScalar(s);scene.add(cloud)}

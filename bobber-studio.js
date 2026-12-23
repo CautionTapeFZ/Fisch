@@ -13,6 +13,8 @@
         <ellipse cx="120" cy="32" rx="21" ry="11"/>
       </svg>
       <label>Shape<select name="shape"><option>Classic</option><option>Round</option><option>Slender</option></select></label>
+      <label>Premium bobber<select name="gearBobber"><option value="">Standard</option><option value="spark">Starlight bobber · 180 coins</option><option value="deep">Deepwater bobber · 320 coins</option></select></label>
+      <label>Bait<select name="bait"><option value="">No bait</option><option value="glow">Glow bait · 90 coins</option><option value="spiced">Spiced bait · 160 coins</option></select></label>
       <label>Body<input name="base" type="color"></label>
       <label>Cap<input name="cap" type="color"></label>
       <footer><button type="button">Cancel</button><button>Equip bobber</button></footer>
@@ -20,6 +22,15 @@
   document.body.append(dialog);
   const form=dialog.querySelector('form'),{shape,base,cap}=form.elements;
   const [,bodyPreview,capPreview]=dialog.querySelectorAll('ellipse');
+  const gearBobber=form.elements.gearBobber,bait=form.elements.bait;
+  gearBobber.onchange=()=>{
+    const prices={spark:180,deep:320};
+    if(gearBobber.value&&typeof window.buyTackle==='function'&&!window.buyTackle('bobber',gearBobber.value,prices[gearBobber.value]))gearBobber.value='';
+  };
+  bait.onchange=()=>{
+    const prices={glow:90,spiced:160};
+    if(bait.value&&typeof window.buyTackle==='function'&&!window.buyTackle('bait',bait.value,prices[bait.value]))bait.value='';
+  };
   const sizes={Classic:[.13,.23],Round:[.19,.19],Slender:[.095,.28]};
   const key='mossyCove.bobber';
   let equipped={shape:'Classic',base:'#'+bobber.material.color.getHexString(),cap:'#'+top.material.color.getHexString()};
@@ -31,10 +42,12 @@
   top.material=top.material.clone();
   function apply(){
     const [r,h]=sizes[equipped.shape];
-    bobber.scale.set(r,h,r);
+    const premium=gearBobber.value==='deep'?1.28:gearBobber.value==='spark'?1.12:1;
+    bobber.scale.set(r*premium,h*premium,r*premium);
     top.scale.set(r+.01,.07,r+.01);
     bobber.material.color.set(equipped.base);
     top.material.color.set(equipped.cap);
+    if(gearBobber.value==='spark')bobber.material.emissive?.set('#4f3db8');
   }
   apply();
   function preview(){
@@ -51,6 +64,7 @@
   form.onsubmit=e=>{
     e.preventDefault();
     equipped={shape:shape.value,base:base.value,cap:cap.value};
+    try{localStorage.setItem('mossyCove.selectedTackle',JSON.stringify({bobber:gearBobber.value,bait:bait.value}))}catch{}
     apply();
     try{localStorage.setItem(key,JSON.stringify(equipped))}catch{}
     dialog.close();
@@ -59,6 +73,10 @@
     shape.value=equipped.shape;
     base.value=equipped.base;
     cap.value=equipped.cap;
+    try{
+      const tackle=JSON.parse(localStorage.getItem('mossyCove.selectedTackle')||'{}');
+      gearBobber.value=tackle.bobber||'';bait.value=tackle.bait||'';
+    }catch{}
     preview();
     dialog.showModal();
   }};
