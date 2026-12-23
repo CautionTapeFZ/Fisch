@@ -91,7 +91,7 @@ def make_beach():
 
 
 def make_water():
-    bpy.ops.mesh.primitive_plane_add(size=260, location=(0, 0, -0.28))
+    bpy.ops.mesh.primitive_plane_add(size=1800, location=(0, 0, -0.28))
     sea = bpy.context.object
     sea.name = 'Water | calm sea glass ocean surface'
     sea.data.materials.append(water)
@@ -131,6 +131,15 @@ def make_dock():
             bevel = post.modifiers.new('Rounded post ends', 'BEVEL')
             bevel.width = 0.035
             bevel.segments = 2
+
+    # A short side gangway reaches a skiff moored clear of the main pier boards.
+    gangway = bevel_cube('Dock | side gangway to skiff', (8.85, 23.2, 0.06), (3.2, 1.0, 0.20), wood_light, 0.045)
+    gangway['purpose'] = 'Walkable link to the moored skiff'
+    for x in (7.8, 9.8):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=10, radius=0.13, depth=1.0, location=(x, 23.2, -0.52))
+        post = bpy.context.object
+        post.name = 'Dock | side gangway support'
+        post.data.materials.append(wood)
 
 
 def make_shore_rocks():
@@ -234,9 +243,24 @@ make_water()
 make_dock()
 make_shore_rocks()
 make_shells()
-make_cay('Palmwake Key', 36, -30, 12, 11, 0.0, mat('Palmwake | pale coral sand', (0.78, 0.70, 0.48)), mat('Palmwake | dark tide rim', (0.30, 0.39, 0.32)), 'palm')
-make_cay('Lantern Cay', -39, -17, 14, 12, -0.12, mat('Lantern | rose-gold sand', (0.72, 0.55, 0.39)), mat('Lantern | slate rim', (0.31, 0.35, 0.34)), 'beacon')
-make_cay('Kelp Garden', 4, 48, 10, 9, -0.18, mat('Kelp | mossy sand', (0.56, 0.63, 0.43)), mat('Kelp | deep green rim', (0.22, 0.34, 0.30)), 'palm')
+make_cay('Palmwake Key', 340, -260, 12, 11, 0.0, mat('Palmwake | pale coral sand', (0.78, 0.70, 0.48)), mat('Palmwake | dark tide rim', (0.30, 0.39, 0.32)), 'palm')
+make_cay('Lantern Cay', -370, -190, 14, 12, -0.12, mat('Lantern | rose-gold sand', (0.72, 0.55, 0.39)), mat('Lantern | slate rim', (0.31, 0.35, 0.34)), 'beacon')
+make_cay('Kelp Garden', 120, 520, 10, 9, -0.18, mat('Kelp | mossy sand', (0.56, 0.63, 0.43)), mat('Kelp | deep green rim', (0.22, 0.34, 0.30)), 'palm')
+
+# Keep each route stop in its own GLB chunk so the browser can stream detail by range.
+region_roots = {}
+for region_name in ('starting island', 'Palmwake Key', 'Lantern Cay', 'Kelp Garden'):
+    root = bpy.data.objects.new(f'Region | {region_name}', None)
+    bpy.context.collection.objects.link(root)
+    region_roots[region_name] = root
+for obj in list(bpy.data.objects):
+    if obj.type != 'MESH':
+        continue
+    region_name = next((name for name in ('Palmwake Key', 'Lantern Cay', 'Kelp Garden') if name in obj.name), 'starting island')
+    world_matrix = obj.matrix_world.copy()
+    obj.parent = region_roots[region_name]
+    obj.matrix_parent_inverse = region_roots[region_name].matrix_world.inverted()
+    obj.matrix_world = world_matrix
 
 # A useful topographic camera and soft studio lighting make the .blend reviewable.
 bpy.ops.object.light_add(type='AREA', location=(-25, -30, 38))
@@ -257,7 +281,7 @@ camera = bpy.context.object
 camera.name = 'Camera | island overview'
 camera.rotation_euler = (0, 0, 0)
 camera.data.type = 'ORTHO'
-camera.data.ortho_scale = 145
+camera.data.ortho_scale = 1150
 bpy.context.scene.camera = camera
 
 scene = bpy.context.scene
@@ -274,7 +298,19 @@ scene.render.resolution_percentage = 80
 scene.camera.data.dof.use_dof = False
 
 bpy.ops.wm.save_as_mainfile(filepath=BLEND_PATH)
-bpy.ops.export_scene.gltf(filepath=GLB_PATH, export_format='GLB', export_apply=True, export_cameras=False, export_lights=False)
+chunk_paths = {
+    'starting island': GLB_PATH,
+    'Palmwake Key': os.path.join(ROOT, 'Saltwind_Palmwake.glb'),
+    'Lantern Cay': os.path.join(ROOT, 'Saltwind_Lantern.glb'),
+    'Kelp Garden': os.path.join(ROOT, 'Saltwind_Kelp.glb'),
+}
+for region_name, root in region_roots.items():
+    bpy.ops.object.select_all(action='DESELECT')
+    root.select_set(True)
+    for child in root.children_recursive:
+        child.select_set(True)
+    bpy.context.view_layer.objects.active = root
+    bpy.ops.export_scene.gltf(filepath=chunk_paths[region_name], export_format='GLB', use_selection=True, export_apply=True, export_cameras=False, export_lights=False, export_extras=True)
 bpy.context.scene.render.engine = 'BLENDER_WORKBENCH'
 bpy.context.scene.display.shading.light = 'STUDIO'
 bpy.context.scene.display.shading.color_type = 'MATERIAL'

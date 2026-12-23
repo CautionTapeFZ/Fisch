@@ -100,6 +100,12 @@ ok  #chart{padding:13px}#chartGrid{grid-template-columns:1fr}#portsList{height:2
 .home-hint{position:absolute;z-index:4;left:50%;bottom:27px;transform:translateX(-50%);width:max-content;max-width:92vw;text-align:center;color:#fff3d7;text-shadow:0 2px 6px #164044;font:11px 'DM Mono',monospace;letter-spacing:.04em}
 .hotbar{position:absolute;z-index:5;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:8px;padding:8px;border:1px solid #fff8dc;border-radius:12px;background:#173b35b8;box-shadow:0 8px 26px #102e3044;backdrop-filter:blur(8px)}.hotbar-slot{position:relative;width:76px;height:64px;display:grid;align-content:center;justify-items:center;gap:3px;border:1px solid #fff6d877;border-radius:8px;background:#fff3dacc;color:#174448}.hotbar-slot.equipped{border:2px solid #d2ed91;background:#f9f5df}.slot-key{position:absolute;top:4px;left:6px;color:#648078;font:9px 'DM Mono',monospace}.slot-item{max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:800}.slot-state{color:#668079;font:8px 'DM Mono',monospace;text-transform:uppercase}.hotbar-slot.empty{background:#244c49a8;color:#d5e2d0}.hotbar-slot.empty .slot-key{color:#c2d1c3}.hotbar-slot:disabled{cursor:default}
 @media(max-width:600px){.landing-brand{top:18px;left:18px}.title-note{top:17%}.play-wrap{top:56%}.play-button{width:94px;height:94px}.hotbar{bottom:16px;gap:5px;padding:6px}.hotbar-slot{width:58px;height:56px}.slot-item{font-size:9px}}
+.rarity-tag{display:inline-block;background:#153f41;border-radius:6px;padding:4px 6px;font-size:10px;font-weight:700}
+.guide-row{padding:8px 0;border-bottom:1px solid #17444825;font-size:11px;line-height:1.55}
+.guide-row div{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.guide-row span{display:block}
+#reelRarity{text-transform:uppercase}
+@media(max-width:520px){.game-content.menu-open .side{grid-template-columns:1fr}.reel-head{font-size:10px}}
 </style></head><body>
 <canvas id="world" aria-label="Three dimensional lake, dock and fishing scene"></canvas><div class="veil"></div><div class="webgl-note" id="webglNote">This lake needs WebGL. Try opening the game in a browser with 3D graphics enabled.</div>
   <main id="landing" class="page landing active">
@@ -126,7 +132,7 @@ ok  #chart{padding:13px}#chartGrid{grid-template-columns:1fr}#portsList{height:2
 <div class="systems-hotbar" id="systemsHotbar"></div>
 <section class="systems-panel" id="systemsPanel" aria-label="Player systems"><div class="systems-head"><div><div class="mono">PLAYER COLLECTION</div><h2 id="systemsTitle">Inventory</h2></div><button class="panel-close" onclick="closeSystems()" aria-label="Close">×</button></div><div class="systems-tabs"><button data-system-tab="inventory" class="active">Inventory</button><button data-system-tab="index">Fish Index</button><button data-system-tab="skills">Skill Tree</button></div><div class="systems-view active" id="inventoryView"><div id="inventoryGrid" class="inventory-grid"></div></div><div class="systems-view" id="indexView"><div class="index-grid" id="fishIndex"></div></div><div class="systems-view" id="skillsView"><div class="skill-grid" id="skillTree"></div></div></section>
 <div class="view" id="view"><div class="status mono" id="status">EXPLORE THE SHORE · <span>READY</span></div><div class="walk-hint">WASD Move · Arrows / drag Look · Shift Sprint · Space Jump · E Interact · F Cast / Reel · R Stow · Esc Home</div><div class="level-hud" id="levelHud">LEVEL 1 · 0 / 100 XP</div><div class="zone-badge" id="zoneBadge">MOSSY COVE<small>SAFE WATERS</small></div><div class="crosshair"></div><div class="water-indicator" id="waterIndicator"><span class="ping-dot"></span>OCEAN</div><div class="water-indicator" id="questIndicator"><span class="ping-dot"></span><span id="questLabel">CAVE KEY</span></div><div class="touch-controls"><button data-move="KeyW" aria-label="Move forward">↑</button><button data-move="KeyA" aria-label="Move left">←</button><button data-move="KeyS" aria-label="Move backward">↓</button><button data-move="KeyD" aria-label="Move right">→</button></div><div class="hotbar" id="hotbar" aria-label="Inventory hotbar"><button class="hotbar-slot rod-slot equipped" type="button" onclick="toggleRod()" onpointerdown="event.stopPropagation()" aria-label="Stow rod"><span class="slot-key">1</span><span class="slot-item" id="rodSlotItem">Old Faithful</span><span class="slot-state" id="rodSlotState">Equipped · R</span></button><button class="hotbar-slot empty" type="button" disabled><span class="slot-key">2</span><span class="slot-item">Empty</span></button><button class="hotbar-slot empty" type="button" disabled><span class="slot-key">3</span><span class="slot-item">Empty</span></button><button class="hotbar-slot empty" type="button" disabled><span class="slot-key">4</span><span class="slot-item">Empty</span></button><button class="hotbar-slot empty" type="button" disabled><span class="slot-key">5</span><span class="slot-item">Empty</span></button></div><div class="meter" id="meter">
-  <div class="reel-head"><span>KEEP THE FISH IN THE BAR</span><span id="reelPercent"></span></div>
+  <div class="reel-head"><span><b id="reelRarity"></b> &middot; KEEP FISH IN BAR</span><span id="reelPercent"></span></div>
   <div class="reel-track">
     <div id="catchZone"></div>
     <svg id="reelFish" viewBox="0 0 40 30" aria-label="Fish">
@@ -137,8 +143,9 @@ ok  #chart{padding:13px}#chartGrid{grid-template-columns:1fr}#portsList{height:2
   </div>
   <div class="reel-progress"><div id="meterFill"></div></div>
   <div class="reel-help">Hold F or press here to move right. Release to move left.</div>
-</div><div class="tip" id="tip">Walk to the water’s edge, then press <strong>F</strong> to cast</div></div><aside class="side"><div class="side-head"><button class="close-log" onclick="this.closest('.game-content').classList.remove('menu-open')">Close ×</button><div class="weather">☀ &nbsp;Clear skies</div></div><div class="score-card"><div><div class="label mono">Today’s total</div><strong><span id="total">0</span> <small>cm</small></strong></div><div class="score-coins">◉ <span id="coins">35</span> COINS</div></div><div class="level-card"><strong id="levelTitle">Level 1</strong><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div><div class="quest-line" id="questText">Talk to Milo on the dock</div></div><div><div class="section-head mono">Just caught <span class="fish-count" id="catchCount">00</span></div><div class="catch-list" id="catchList"><div class="empty-row">Your first fish is out there…</div></div></div><div><div class="section-head mono">Lake regulars <span class="fish-count">3 TYPES</span></div><div class="catch-list"><div class="catch-row"><div class="fish-icon">🐟</div><div class="catch-info"><div class="catch-name">Bluegill</div><div class="catch-size">Small, curious</div></div><span class="mono" style="font-size:8px;color:#9aad94">COMMON</span></div><div class="catch-row"><div class="fish-icon">🐠</div><div class="catch-info"><div class="catch-name">Golden perch</div><div class="catch-size">Bright and quick</div></div><span class="mono" style="font-size:8px;color:#c49c58">UNCOMMON</span></div><div class="catch-row"><div class="fish-icon">🐡</div><div class="catch-info"><div class="catch-name">Old puff</div><div class="catch-size">A real surprise</div></div><span class="mono" style="font-size:8px;color:#6e8d81">RARE</span></div></div></div><div class="legend"><span class="key">WASD</span> Walk around &nbsp;·&nbsp; <span class="key">SPACE</span> Jump &nbsp;·&nbsp; <span class="key">F</span> Fish</div></aside></div></div></main>
+</div><div class="tip" id="tip">Walk to the water’s edge, then press <strong>F</strong> to cast</div></div><aside class="side"><div class="side-head"><button class="close-log" onclick="this.closest('.game-content').classList.remove('menu-open')">Close ×</button><div class="weather">☀ &nbsp;Clear skies</div></div><div class="score-card"><div><div class="label mono">Today’s total</div><strong><span id="total">0</span> <small>cm</small></strong></div><div class="score-coins">◉ <span id="coins">35</span> COINS</div></div><div class="level-card"><strong id="levelTitle">Level 1</strong><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div><div class="quest-line" id="questText">Talk to Milo on the dock</div></div><div><div class="section-head mono">Just caught <span class="fish-count" id="catchCount">00</span></div><div class="catch-list" id="catchList"><div class="empty-row">Your first fish is out there…</div></div></div><div><div class="section-head mono">Fish guide <span class="fish-count">14 TYPES</span></div><div id="fishGuide"></div></div><div class="legend"><span class="key">WASD</span> Walk around &nbsp;·&nbsp; <span class="key">SPACE</span> Jump &nbsp;·&nbsp; <span class="key">F</span> Fish</div></aside></div></div></main>
 <main id="credits" class="page credits"><section class="credits-box"><div class="brand"><span class="brand-mark">↗</span> stillwater</div><h2>A little peace<br>and quiet.</h2><p>Made for slow mornings, long casts, and the one that almost got away. Thanks for spending a moment at Mossy Cove.</p><div class="credit-line">A tiny fishing game · Made with a little lake magic</div><button class="start-button" onclick="showPage('game')">Back to the water <span>→</span></button><br><button class="nav-link" style="margin-top:14px;padding:6px 0" onclick="showPage('landing')">Return to the beginning</button></section></main><div class="shop-overlay" id="shopOverlay" aria-hidden="true"><section class="shop-card"><div class="shop-head"><div><div class="mono" style="color:#668079">MOSSY COVE OUTFITTERS</div><h2>Marina's Rod Shop</h2></div><button class="shop-close" id="shopClose" aria-label="Close shop">×</button></div><p class="shop-copy">Welcome to Mossy Cove! I stock four rods and the key to the hidden lake.</p><div class="shop-wallet">YOUR COINS · <span id="shopCoins">35</span></div><div class="rod-options" id="rodOptions"></div></section></div><div class="toast" id="toast"></div>
+<script src='bobber-studio.js'></script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
 const canvas=document.querySelector('#world'),renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
@@ -1631,7 +1638,7 @@ function rodRarity(spec){
 }
 function rodStats(spec){
   return [spec.range+' m cast',Math.round((spec.size-1)*100)+'% bigger fish',
-    ((1-spec.wait)*100).toFixed(1)+'% less wait',(rodRarity(spec)*100).toFixed(1)+'% rare'].join(' / ');
+    ((1-spec.wait)*100).toFixed(1)+'% less wait',(rodRarity(spec)*100).toFixed(1)+'% Rare+'].join(' / ');
 }
 function renderShop(){document.getElementById('coins').textContent=coins;document.getElementById('shopCoins').textContent=coins;if(currentCounter?.kind==='boats')return displayBoats();if(currentCounter?.kind==='tackle')return displayTackle();
 if(!currentCounter)return;
@@ -1730,11 +1737,32 @@ meter.addEventListener('pointerdown',event=>{
   chase.pointer=event.pointerId;
 });
 meter.addEventListener('lostpointercapture',()=>{if(chase)chase.pointer=null});
+function hookFish(){
+  const spec=rodSpecs.find(r=>r.id===currentRod);
+  const odds=fishOdds(spec);
+  let tier=0,roll=Math.random();
+  while(tier<odds.length-1 && roll>=odds[tier]){
+    roll-=odds[tier++];
+  }
+  const rarity=rarities[tier];
+  const [icon,name,min,max]=fishingPools[activeWater][tier];
+  const length=min+Math.floor(Math.random()*(max-min+1));
+  const size=Math.round(length*spec.size*(1+(level-1)*.03));
+  const variation=(rarity.maxSpeed-rarity.minSpeed)/2;
+  const baseSpeed=rarity.minSpeed+variation*(length-min)/(max-min);
+  return {catch:[icon,name,size,rarity],baseSpeed,variation};
+}
 function bite(){
   if(state!=='waiting')return;
   state='biting';
   fish.visible=true;
-  chase={fish:.5,bar:.5,speed:0,target:Math.random()<.5?.18:.82,progress:.32,age:0,pointer:null};
+  const hooked=hookFish(),rarity=hooked.catch[3];
+  const label=document.getElementById('reelRarity');
+  label.textContent=rarity.name;
+  label.style.color=rarity.color;
+  fishIcon.querySelector('path').setAttribute('fill',rarity.color);
+  fishBody.material.color.set(rarity.color);
+  chase={hooked,fish:.5,bar:.5,speed:0,target:Math.random()<.5?.18:.82,progress:.32,age:0,pointer:null};
   document.getElementById('gameContent').classList.remove('menu-open');
   view.classList.add('reeling');
   updateReeling(0);
@@ -1747,7 +1775,7 @@ function updateReeling(dt){
     c.target=c.target>.5 ? .07+Math.random()*.32:.61+Math.random()*.32;
     c.speed=0;
   }
-  if(!c.speed)c.speed=.22+Math.random()*.19;
+  if(!c.speed)c.speed=c.hooked.baseSpeed+Math.random()*c.hooked.variation;
   const direction=Math.sign(c.target-c.fish);
   c.fish+=direction*Math.min(Math.abs(c.target-c.fish),dt*c.speed);
   const held=keys.has('KeyF')||c.pointer!==null;
@@ -1775,6 +1803,7 @@ function resetLine(){
   view.classList.remove('reeling');
 }
 function reel(){
+  const f=chase.hooked.catch;
   resetLine();
   const spec=rodSpecs.find(r=>r.id===currentRod);
   const rarityRoll=Math.random()+skills.luck.level*.03+rodRarity(spec)*.25;
@@ -1887,7 +1916,7 @@ document.addEventListener('keydown',e=>{
     if(e.code==='KeyN'&&!e.repeat)chart.close();
     return;
   }
-  if(document.getElementById('guide').open)return;
+  if(studio.dialog.open||document.getElementById('guide').open)return;
   if(document.getElementById('shopOverlay').classList.contains('open')){
     if(e.code==='Escape')closeShop();
     return;
@@ -1943,6 +1972,10 @@ if(secretRod){
   return;
 }
 const counter=nearbyCounter();
+if(counter?.kind==='bobbers'){
+  if(state!=='idle'){toast('Finish fishing before changing bobbers.');return}
+  keys.clear();dragging=false;studio.open();return;
+}
 if(counter){openShop(counter);return}
 const miloDistance=Math.hypot(person.position.x-questGuy.position.x,person.position.z-questGuy.position.z);if(miloDistance<6.5){if(!questStarted){questStarted=true;updateProgress();toast('Milo: Catch 3 fish in the ocean and I’ll pay you 100 coins.')}else if(questClaimed)toast('Milo: Good fishing out there!');else if(questOceanCatches>=3){questClaimed=true;coins+=100;xp+=100;updateProgress();renderShop();toast('Quest complete! Milo gave you 100 coins and 100 XP.')}else toast('Milo: '+questOceanCatches+' of 3 ocean fish so far.');return}const keyDistance=Math.hypot(person.position.x-shopPosition.x,person.position.z-shopPosition.z),doorDistance=Math.hypot(person.position.x,person.position.z-caveDoorZ);if(!hasKey&&keyDistance<3.5){toast('The cave key costs 500 coins. Buy it at the dock shop.')}else if(doorDistance<6){if(hasKey){hasKey=false;lakeUnlocked=true;caveDoor.visible=false;toast('The cave door opens. The hidden lake is yours to fish.')}else toast('The cave door is locked. Buy the key at the dock shop.')}else toast('Buy the key at the dock shop, then unlock the cave door.');return}if(document.getElementById('shopOverlay').classList.contains('open'))return;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyF','KeyR','Digit1'].includes(e.code))e.preventDefault();if(e.code==='KeyR'&&!e.repeat)toggleRod();else if(e.code==='Digit1'&&!e.repeat){if(rodStashed)toggleRod()}else if(e.code==='KeyF'){
   if(state==='biting')keys.add('KeyF');
