@@ -70,8 +70,15 @@ function createJerryQuest(port,species){
   const armor=document.getElementById('armor');
   const lives=document.getElementById('lives');
   const timer=document.getElementById('strikeTime');
-  let phase='ready',hits,hearts,elapsed,center,width,position,pause;
+  let phase='ready',hits,hearts,elapsed,center,width,position,pause,castKeyCode='KeyF',castKeyLabel='F';
   let onVictory,onRetreat;
+  function updateCastPrompt(){
+    if(!dialog.open)return;
+    if(phase==='attack')action.textContent='Strike · '+castKeyLabel;
+    else if(phase==='won')action.textContent='Hook Jerry · '+castKeyLabel;
+    else if(phase==='lost')action.textContent='Try again · '+castKeyLabel;
+    else if(phase==='ready')action.textContent='Begin battle · '+castKeyLabel;
+  }
 
   function guide(){
     const hint=landed?'Pet · Not for sale':!complete()
@@ -94,7 +101,7 @@ function createJerryQuest(port,species){
     target.style.left=(center-width/2)*100+'%';
     target.style.width=width*100+'%';
     message.textContent='Strike when the white marker crosses the gold band.';
-    action.textContent='Strike · F';
+    action.textContent='Strike · '+castKeyLabel;
     action.disabled=false;
     tick(0);
   }
@@ -127,13 +134,13 @@ function createJerryQuest(port,species){
       guide();
       phase='won';
       lane.hidden=true;
-      message.textContent='Shell shattered! Jerry is on your line. Hold F to move right and release to move left.';
-      action.textContent='Hook Jerry · F';
+      message.textContent='Shell shattered! Jerry is on your line. Hold '+castKeyLabel+' to move right and release to move left.';
+      action.textContent='Hook Jerry · '+castKeyLabel;
     }else if(hearts===0){
       phase='lost';
       lane.hidden=true;
       message.textContent='The Warden broke your line. Your collection is safe.';
-      action.textContent='Try again · F';
+      action.textContent='Try again · '+castKeyLabel;
     }else{
       phase='recover';
       pause=.65;
@@ -181,14 +188,19 @@ function createJerryQuest(port,species){
       dialog.classList.remove('hurt');
       armor.textContent='Shell 4 / 4';
       lives.textContent='Hearts 3 / 3';
-      message.textContent='Break four shell plates before you lose three hearts. Press F in the gold band. A miss or a timeout costs a heart.';
-      action.textContent='Begin battle · F';
+      message.textContent='Break four shell plates before you lose three hearts. Press '+castKeyLabel+' in the gold band. A miss or a timeout costs a heart.';
+      action.textContent='Begin battle · '+castKeyLabel;
       dialog.showModal();
       action.focus();
     },
-    handleKey(e){
+    setCastKey(code,label){
+      castKeyCode=code;
+      castKeyLabel=label;
+      updateCastPrompt();
+    },
+    handleKey(e,code=castKeyCode){
       if(!dialog.open)return false;
-      if(e.code==='KeyF'){
+      if(e.code===code){
         e.preventDefault();
         if(!e.repeat)act();
       }
