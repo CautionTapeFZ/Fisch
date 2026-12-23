@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#aad8ce"><title>Stillwater — a little fishing game</title>
@@ -622,10 +622,11 @@
     <div class="inventory-hotbar-label">QUICKBAR · SELECT A SLOT, THEN AN ITEM</div>
     <div id="inventoryHotbar" class="inventory-hotbar"></div>
   </div>
-  <div class="systems-view" id="indexView"><details><summary>Catch odds <span id="speciesCount"></span></summary><section class="secret-card">
-  <div class="warden-stats"><b>Jerry</b><span class="mono">SECRET</span></div>
+  <div class="systems-view" id="indexView"><details><summary>Catch odds ? <span id="speciesCount"></span></summary><section class="secret-card">
+  <div class="warden-stats"><b>Jerry</b><span class="mono" id="jerryRarity"></span></div>
   <div id="jerryPortrait"></div>
   <strong>Male halfmoon betta</strong>
+  <div>Rarest tier · Only one per save</div>
   <div id="jerryProgress"></div>
   <p id="jerryHint"></p>
   <button id="jerryPort" title="Set course for the last island"></button>
@@ -1915,7 +1916,7 @@ function launchBoat(id){
   toast(spec.name+' launched. W forward, A/D turn, N chart, E land.');
 }
 // Each pool follows the same tier order. The last five shares divide the rod's Rare+ chance.
-const rarities=[
+const poolRarities=[
   {name:'Common',    color:'#c4d8cc',minSpeed:.20,maxSpeed:.26,bonus:1},
   {name:'Uncommon',  color:'#87e494',minSpeed:.28,maxSpeed:.34,bonus:1},
   {name:'Rare',      color:'#7bc8ff',minSpeed:.36,maxSpeed:.40,bonus:1,   share:.65},
@@ -1949,6 +1950,13 @@ const jerryPort=destinations.at(-1);
 const jerryIslandLabel='island '+(jerryPort.tier+1)+' · '+jerryPort.name;
 document.getElementById('jerryIsland').textContent=jerryIslandLabel;
 const jerry=createJerryQuest(jerryPort,Object.values(fishingPools).flat().map(entry=>entry[1]));
+// Rarest last. Only the lower tiers participate in normal catch rolls.
+const rarities=[...poolRarities,jerry.rarity];
+function isJerry(item){return item?.kind==='fish'&&item.name==='Jerry'}
+// Older saves stored Jerry as Secret, including copies assigned to the hotbar.
+for(const item of [...inventory,...hotbar]){
+  if(isJerry(item))item.rarity=jerry.rarity.name;
+}
 const bettaTexture=new THREE.TextureLoader().load(jerry.image);
 bettaTexture.colorSpace=THREE.SRGBColorSpace;
 const betta=new THREE.Sprite(new THREE.SpriteMaterial({map:bettaTexture,transparent:true,depthWrite:false}));
@@ -1962,7 +1970,7 @@ function atJerryIsland(){
 }
 function fishOdds(spec){
   const rare=rodRarity(spec);
-  return [(1-rare)*.63,(1-rare)*.37,...rarities.slice(2).map(r=>rare*r.share)];
+  return [(1-rare)*.63,(1-rare)*.37,...poolRarities.slice(2).map(r=>rare*r.share)];
 }
 function renderFishGuide(){
   jerry.guide();
@@ -1971,7 +1979,7 @@ function renderFishGuide(){
     return '<span class="'+(caught?'found':'')+'">'+(caught?'✓ ':'○ ')+water+' · '+name+'</span>';
   }
   const chances=fishOdds(rodSpecs.find(r=>r.id===currentRod));
-  document.getElementById('fishGuide').innerHTML=rarities.map((r,i)=>{
+  document.getElementById('fishGuide').innerHTML=poolRarities.map((r,i)=>{
     const pct=Number((chances[i]*100).toFixed(3));
     return `<div class="guide-row">
       <div><b class="rarity-tag" style="color:${r.color}">${r.name}</b> <strong>${pct}%</strong></div>
@@ -2308,8 +2316,13 @@ function cast(){
       return;
     }
     bobberPoint.y=(activeWater==='ocean'?seaLevel:freshLevel)+.1;
+    secretCast=activeWater==='ocean'&&atJerryIsland()&&jerry.complete()&&!inventory.some(isJerry);
+    if(secretCast&&!inventory.includes(null)){
+      resetLine();
+      toast('Free an inventory slot before hooking Jerry.');
+      return;
+    }
     gameAudio.cast();
-    secretCast=activeWater==='ocean'&&atJerryIsland()&&jerry.complete();
     if(secretCast&&!jerry.defeated){
       keys.clear();
       stopDragging();
@@ -2354,7 +2367,7 @@ function hookFish(){
   while(tier<odds.length-1 && roll>=odds[tier]){
     roll-=odds[tier++];
   }
-  const rarity=rarities[tier];
+  const rarity=poolRarities[tier];
   const [icon,name,min,max]=fishingPools[activeWater][tier];
   const length=min+Math.floor(Math.random()*(max-min+1));
   const size=Math.round(length*spec.size*(1+(level-1)*.03));
@@ -2376,7 +2389,7 @@ function bite(){
   fishIcon.setAttribute('aria-label',secretCast?'Jerry, male halfmoon betta':'Fish');
   const hooked=secretCast?jerry.hook():hookFish(),rarity=hooked.catch[3];
   const label=document.getElementById('reelRarity');
-  label.textContent=secretCast?'Secret · Jerry':rarity.name;
+  label.textContent=secretCast?rarity.name+' · Jerry':rarity.name;
   label.style.color=rarity.color;
   fishIcon.querySelector('path').setAttribute('fill',rarity.color);
   fishBody.material.color.set(rarity.color);
@@ -2441,7 +2454,7 @@ function reel(){
   document.getElementById('total').textContent=total;
   document.getElementById('status').innerHTML='NICE CATCH · <span>'+f[1].toUpperCase()+'</span>';
   if(rarity===jerry.rarity){
-    setTip(f[0].replace('<img ','<img class="trophy" ')+'<strong>Welcome home, Jerry!</strong> · Secret halfmoon betta');
+    setTip(f[0].replace('<img ','<img class="trophy" ')+'<strong>Welcome home, Jerry!</strong> · '+rarity.name+' halfmoon betta');
   }else if(!wasComplete&&jerry.complete()){
     setTip('All 14 species caught! Cast from <strong>'+jerryIslandLabel+'</strong> to fight the Tide Warden.');
   }else setTip('A lovely <strong>'+f[2]+' cm '+f[1]+'</strong> · Cast again when you’re ready');

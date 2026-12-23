@@ -59,7 +59,7 @@ function createJerryQuest(port,species){
   function save(){
     try{localStorage.setItem(storageKey,JSON.stringify({collected:[...collected],defeated,landed}))}catch{}
   }
-  const rarity={name:'Secret',color:'#ff91e2',bonus:10};
+  const rarity={name:'One Of A Kind',color:'#ff91e2',bonus:10};
   const dialog=document.getElementById('warden');
   const action=document.getElementById('strike');
   const leave=document.getElementById('withdraw');
@@ -89,6 +89,7 @@ function createJerryQuest(port,species){
     document.getElementById('jerryHint').textContent=hint;
     document.getElementById('jerryProgress').textContent=collected.size+' / '+species.length+' species · '+(defeated?'Warden defeated':'Warden unbeaten');
   }
+  document.getElementById('jerryRarity').textContent=rarity.name;
   document.getElementById('jerryPortrait').innerHTML=portrait;
   document.getElementById('jerryPort').textContent='Island '+(port.tier+1)+' · '+port.name;
   document.getElementById('duelPort').textContent=port.name+' · Boss battle';
