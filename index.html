@@ -2700,7 +2700,7 @@ function miss(){
 let toastTimeout;function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>e.classList.remove('show'),1800)}
 const view=document.querySelector('#view');
 view.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();dragging=true;view.classList.add('dragging');lastPointerX=e.clientX;lastPointerY=e.clientY;view.setPointerCapture(e.pointerId)});
-view.addEventListener('pointermove',e=>{if(!dragging)return;lookAround(-(e.clientX-lastPointerX)*.006);cameraPitch=Math.max(3.7,Math.min(8.5,cameraPitch+(e.clientY-lastPointerY)*.025));lastPointerX=e.clientX;lastPointerY=e.clientY});
+view.addEventListener('pointermove',e=>{if(!dragging)return;lookAround(-(e.clientX-lastPointerX)*.006);cameraPitch=Math.max(1.45,Math.min(8.5,cameraPitch+(e.clientY-lastPointerY)*.025));lastPointerX=e.clientX;lastPointerY=e.clientY});
 function stopDragging(){dragging=false;view.classList.remove('dragging')}
 view.addEventListener('pointerup',stopDragging);view.addEventListener('pointercancel',stopDragging);view.addEventListener('lostpointercapture',stopDragging);
 const touchActionByCode={KeyW:'moveForward',KeyA:'moveLeft',KeyS:'moveBackward',KeyD:'moveRight'};
@@ -3050,11 +3050,11 @@ function animate(){
     p.harbor.visible=Math.hypot(person.position.x-p.x,person.position.z-p.z)<scene.fog.far+30;
   }
   if(turn)lookAround(turn*dt*2);
-  cameraPitch = Math.max(3.7, Math.min(8.5, cameraPitch + tilt * dt * 5));
+  cameraPitch = Math.max(1.45, Math.min(8.5, cameraPitch + tilt * dt * 5));
   const forward=Number(keys.has(keybinds.moveForward))-Number(!inBoat&&keys.has(keybinds.moveBackward)),side=(keys.has(keybinds.moveRight)?1:0)-(keys.has(keybinds.moveLeft)?1:0);if(dead)keys.clear();else moveFisher(dt,t,forward,side);
 questSprite.quaternion.copy(camera.quaternion);
 const distance=inBoat?(activeBoat.userData.style==='wind'?13:10.8):7;
-const behind=new THREE.Vector3(-Math.sin(cameraYaw)*distance,inBoat?cameraPitch+3.15:cameraPitch,Math.cos(cameraYaw)*distance);const follow=person.position.clone().add(behind);if(introTransition>0){introTransition=Math.max(0,introTransition-dt/1.8);camPos.lerp(follow,1-Math.pow(introTransition,2));}else camPos.lerp(follow,inBoat?1-Math.exp(-12*dt):.12);camera.position.copy(camPos);camera.lookAt(person.position.x,person.position.y+(inBoat ? .98:1.45),person.position.z);updateNpcLabels();sky.position.copy(camera.position);const pingNdc=new THREE.Vector3(0,.65,164).project(camera),ping=document.getElementById('waterIndicator'),vw=view.clientWidth,vh=view.clientHeight;let pingX=pingNdc.x,pingY=pingNdc.y;if(pingNdc.z>1){pingX=-pingX;pingY=-pingY}const edge=50;ping.style.left=Math.max(edge,Math.min(vw-edge,(pingX*.5+.5)*vw))+'px';ping.style.top=Math.max(edge,Math.min(vh-edge,(.5-pingY*.5)*vh))+'px';const quest=document.getElementById('questIndicator');updateCourse();
+const behind=new THREE.Vector3(-Math.sin(cameraYaw)*distance,inBoat ? cameraPitch+3.15 : cameraPitch,Math.cos(cameraYaw)*distance);const follow=person.position.clone().add(behind);if(introTransition>0){introTransition=Math.max(0,introTransition-dt/1.8);camPos.lerp(follow,1-Math.pow(introTransition,2));}else camPos.lerp(follow,inBoat?1-Math.exp(-12*dt):.12);camera.position.copy(camPos);camera.lookAt(person.position.x,person.position.y+(inBoat ? THREE.MathUtils.lerp(4.6,.98,Math.min(1,(cameraPitch-1.45)/2.25)) : 1.45),person.position.z);updateNpcLabels();sky.position.copy(camera.position);const pingNdc=new THREE.Vector3(0,.65,164).project(camera),ping=document.getElementById('waterIndicator'),vw=view.clientWidth,vh=view.clientHeight;let pingX=pingNdc.x,pingY=pingNdc.y;if(pingNdc.z>1){pingX=-pingX;pingY=-pingY}const edge=50;ping.style.left=Math.max(edge,Math.min(vw-edge,(pingX*.5+.5)*vw))+'px';ping.style.top=Math.max(edge,Math.min(vh-edge,(.5-pingY*.5)*vh))+'px';const quest=document.getElementById('questIndicator');updateCourse();
 ping.hidden=!!destination||inBoat||shoreDistance(person.position.x,person.position.z)>1.42;
 ping.style.display=ping.hidden?'none':'';
 const counter=inBoat?null:nearbyCounter();
