@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#aad8ce"><title>Stillwater — a little fishing game</title>
@@ -161,6 +161,7 @@ window.startGame=function(){
   setTimeout(enterGame,620);
 };
 </script>
+<script src='bobber-studio.js'></script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
 const canvas=document.querySelector('#world'),renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.shadowMap.enabled=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
@@ -990,7 +991,21 @@ function createFisher(){
     return {walkArms,walkLegs};
 }
 const rodStart=new THREE.Vector3(.37,1.0,-.64),rodEndLocal=new THREE.Vector3(.78,4.32,-4.43),rod=new THREE.Group();rod.position.copy(rodStart);person.add(rod);const questGuy=new THREE.Group();questGuy.position.set(2,.34,117);scene.add(questGuy);ball(questGuy,0,1.05,0,.4,.72,.34,mat('#477b68'));ball(questGuy,0,1.83,0,.34,.38,.32,mat('#c98d67'));ball(questGuy,0,2.13,0,.38,.13,.35,mat('#4a4b3c'));for(const x of [-.22,.22])ball(questGuy,x,.42,0,.17,.45,.2,pants);const guyArm=ball(questGuy,.4,1.2,-.03,.13,.48,.14,skin);guyArm.rotation.z=-.4;const questCanvas=document.createElement('canvas');questCanvas.width=128;questCanvas.height=128;const questCtx=questCanvas.getContext('2d');questCtx.fillStyle='#e4a746';questCtx.beginPath();questCtx.arc(64,64,56,0,Math.PI*2);questCtx.fill();questCtx.fillStyle='#fff9dc';questCtx.font='bold 88px sans-serif';questCtx.textAlign='center';questCtx.textBaseline='middle';questCtx.fillText('!',64,61);const questSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(questCanvas),transparent:true,depthWrite:false}));questSprite.position.set(0,3.25,0);questSprite.scale.set(.8,.8,1);questGuy.add(questSprite);person.rotation.y=-Math.PI;
-const bobber=ball(scene,0,.1,0,.13,.23,.13,red);const bobTop=ball(scene,0,.27,0,.14,.07,.14,white);const lineGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);const line=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:'#fff6d8'}));line.frustumCulled=false;scene.add(line);const fish=new THREE.Group();const fishBody=ball(fish,0,0,0,.57,.24,.22,mat('#e8ae59'));const tail=new THREE.Mesh(new THREE.ConeGeometry(.25,.42,3),mat('#d17c51'));tail.rotation.z=Math.PI/2;tail.position.x=-.66;fish.add(tail);ball(fish,.34,.08,.18,.045,.045,.035,mat('#172f2a'));fish.position.set(2.25,-.3,0);scene.add(fish);fish.visible=false;
+const bobber=ball(scene,0,.1,0,.13,.23,.13,red);const bobTop=ball(scene,0,.27,0,.14,.07,.14,white);
+const studio=createBobberStudio(bobber,bobTop);
+const bea=merchant.clone();
+bea.position.set(-2.9,.34,116);
+scene.add(bea);
+box(bea,0,.58,.8,1.9,1.16,.6,wood);
+box(bea,0,1.2,.8,2,.1,.7,plank);
+box(bea,0,2.94,0,2.95,.6,.08,stallSign('BOBBERS','#823f59'));
+for(const [i,color] of ['#ffa345','#6ed6cd','#ff839c'].entries()){
+  ball(bea,.23+i*.26,1.44,.89,.115,.2,.115,mat(color));
+  ball(bea,.23+i*.26,1.59,.89,.12,.06,.12,white);
+}
+shopSolidRects.push([-3.9,-1.9,115.7,117.1]);
+counters.push({kind:'bobbers',port:ports.find(p=>p.main),x:-2.9,z:117.3});
+const lineGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);const line=new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:'#fff6d8'}));line.frustumCulled=false;scene.add(line);const fish=new THREE.Group();const fishBody=ball(fish,0,0,0,.57,.24,.22,mat('#e8ae59'));const tail=new THREE.Mesh(new THREE.ConeGeometry(.25,.42,3),mat('#d17c51'));tail.rotation.z=Math.PI/2;tail.position.x=-.66;fish.add(tail);ball(fish,.34,.08,.18,.045,.045,.035,mat('#172f2a'));fish.position.set(2.25,-.3,0);scene.add(fish);fish.visible=false;
 const rippleMat=new THREE.MeshBasicMaterial({color:'#e4fff0',transparent:true,opacity:.55,side:THREE.DoubleSide});const ripples=[];for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.RingGeometry(.35+i*.23,.38+i*.23,48),rippleMat.clone());r.rotation.x=-Math.PI/2;r.position.set(0,.005+i*.001,0);scene.add(r);ripples.push(r)}
 
 const reeds=new THREE.InstancedMesh(new THREE.CylinderGeometry(.014,.044,1,5),mat('#638346'),720);
@@ -1435,7 +1450,7 @@ document.addEventListener('keydown',e=>{
     if(e.code==='KeyN'&&!e.repeat)chart.close();
     return;
   }
-  if(document.getElementById('guide').open)return;
+  if(studio.dialog.open||document.getElementById('guide').open)return;
   if(document.getElementById('shopOverlay').classList.contains('open')){
     if(e.code==='Escape')closeShop();
     return;
@@ -1467,6 +1482,10 @@ if(e.code==='KeyE'&&!e.repeat&&scenePage==='game'){if(inBoat){
   }
   if(Math.hypot(person.position.x,person.position.z-124)<40){returnBoat();person.position.set(Math.max(-10,Math.min(10,person.position.x)),.34,121.3);toast('Back on the dock.')}else if(isleDistance(person.position.x,person.position.z)<mushroomRadius+8){const a=Math.atan2(person.position.z-mushroomCenter.y,person.position.x-mushroomCenter.x);returnBoat();person.position.set(mushroomCenter.x+Math.cos(a)*(isleRadius(a)-3),.34,mushroomCenter.y+Math.sin(a)*(isleRadius(a)-3));toast('Welcome to Mushroom Isle.')}else toast('Sail close to a Saltwind beach, Mushroom Isle or the main dock to disembark.');return}
 const counter=nearbyCounter();
+if(counter?.kind==='bobbers'){
+  if(state!=='idle'){toast('Finish fishing before changing bobbers.');return}
+  keys.clear();dragging=false;studio.open();return;
+}
 if(counter){openShop(counter);return}
 const miloDistance=Math.hypot(person.position.x-questGuy.position.x,person.position.z-questGuy.position.z);if(miloDistance<6.5){if(!questStarted){questStarted=true;updateProgress();toast('Milo: Catch 3 fish in the ocean and I’ll pay you 100 coins.')}else if(questClaimed)toast('Milo: Good fishing out there!');else if(questOceanCatches>=3){questClaimed=true;coins+=100;xp+=100;updateProgress();renderShop();toast('Quest complete! Milo gave you 100 coins and 100 XP.')}else toast('Milo: '+questOceanCatches+' of 3 ocean fish so far.');return}const keyDistance=Math.hypot(person.position.x-shopPosition.x,person.position.z-shopPosition.z),doorDistance=Math.hypot(person.position.x,person.position.z-caveDoorZ);if(!hasKey&&keyDistance<3.5){toast('The cave key costs 500 coins. Buy it at the dock shop.')}else if(doorDistance<6){if(hasKey){hasKey=false;lakeUnlocked=true;caveDoor.visible=false;toast('The cave door opens. The hidden lake is yours to fish.')}else toast('The cave door is locked. Buy the key at the dock shop.')}else toast('Buy the key at the dock shop, then unlock the cave door.');return}if(document.getElementById('shopOverlay').classList.contains('open'))return;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyF','KeyR','Digit1'].includes(e.code))e.preventDefault();if(e.code==='KeyR'&&!e.repeat)toggleRod();else if(e.code==='Digit1'&&!e.repeat){if(rodStashed)toggleRod()}else if(e.code==='KeyF'){
   if(state==='biting')keys.add('KeyF');
@@ -1603,7 +1622,7 @@ if(counter){
   quest.style.display='block';
   quest.style.left='50%';
   quest.style.top='24%';
-  document.getElementById('questLabel').textContent='E / '+counter.port.name+' / '+(counter.kind==='boats'?'Boat Shop':'Rod Shop');
+  document.getElementById('questLabel').textContent='E / '+counter.port.name+' / '+(counter.kind==='bobbers'?'Bea / Create Bobber':counter.kind==='boats'?'Boat Shop':'Rod Shop');
 }else if(!lakeUnlocked&&!inBoat&&!destination&&shoreDistance(person.position.x,person.position.z)<1.42){
   quest.style.display='block';
   const questPoint=hasKey?new THREE.Vector3(0,3,caveDoorZ):new THREE.Vector3(shopPosition.x,4.55,shopPosition.z+2.8),questNdc=questPoint.project(camera);let qx=questNdc.x,qy=questNdc.y;if(questNdc.z>1){qx=-qx;qy=-qy}document.getElementById('questLabel').textContent=hasKey?(Math.hypot(person.position.x,person.position.z-caveDoorZ)<7?'CAVE DOOR · E':'CAVE DOOR'):(Math.hypot(person.position.x-shopPosition.x,person.position.z-shopPosition.z)<8?'ROD SHOP':'CAVE KEY · SHOP');quest.style.left=Math.max(edge,Math.min(vw-edge,(qx*.5+.5)*vw))+'px';quest.style.top=Math.max(edge,Math.min(vh-edge,(.5-qy*.5)*vh))+'px'}else quest.style.display='none';document.getElementById('status').innerHTML=state==='idle'?`SHORE · <span>${fishingDistance()<4.1?'READY TO FISH':'KEEP EXPLORING'}</span>`:state==='biting'?'REELING · <span>TRACK THE FISH</span>':'LINE IN THE WATER · <span>WAITING</span>'}else if(scenePage==='credits'){camPos.lerp(creditCamera,.025);camera.position.copy(camPos);camera.lookAt(0,2,-5)}else{const orbit=t*.105,orbitRadius=400;camera.position.set(Math.cos(orbit)*orbitRadius,430+Math.sin(orbit*.7)*10,Math.sin(orbit)*orbitRadius);camera.lookAt(0,4,0)}sky.position.copy(camera.position);clouds.forEach(c=>c.cloud.position.x=c.baseX+Math.sin(t*.025+c.phase)*3);waterTime.value=t;
@@ -1623,5 +1642,5 @@ rod.visible=!rodStashed;
 const showTackle=!rodStashed&&state!=='idle';
 line.visible=bobber.visible=bobTop.visible=showTackle;
 ripples.forEach(r=>r.visible=showTackle);
-const rodTip=person.localToWorld(rodEndLocal.clone());if(state==='idle'){bobberPoint.copy(person.position).add(new THREE.Vector3(Math.sin(playerYaw),0,-Math.cos(playerYaw)).multiplyScalar(rodSpecs.find(r=>r.id===currentRod).range));bobberPoint.y=(coast(bobberPoint.x,bobberPoint.z)<0?seaLevel:freshLevel)+.1}bobber.position.set(bobberPoint.x,bobberPoint.y+Math.sin(t*2.1)*.045+(state==='biting'?Math.sin(t*15)*.12:0),bobberPoint.z);bobTop.position.set(bobber.position.x,bobber.position.y+.17,bobber.position.z);const positions=lineGeo.attributes.position;positions.setXYZ(0,rodTip.x,rodTip.y,rodTip.z);positions.setXYZ(1,bobber.position.x,bobber.position.y,bobber.position.z);positions.needsUpdate=true;fish.position.set(bobberPoint.x,bobberPoint.y-.4+Math.sin(t*2.3)*.13,bobberPoint.z);fish.rotation.y=Math.PI+Math.sin(t*3)*.3;ripples.forEach((r,i)=>{r.position.set(bobberPoint.x,bobberPoint.y-.055+i*.001,bobberPoint.z);const phase=(t*.32+i/3)%1;r.scale.setScalar(.6+phase*1.1);r.material.opacity=(1-phase)*.42});renderer.render(scene,camera)}animate();
+const rodTip=person.localToWorld(rodEndLocal.clone());if(state==='idle'){bobberPoint.copy(person.position).add(new THREE.Vector3(Math.sin(playerYaw),0,-Math.cos(playerYaw)).multiplyScalar(rodSpecs.find(r=>r.id===currentRod).range));bobberPoint.y=(coast(bobberPoint.x,bobberPoint.z)<0?seaLevel:freshLevel)+.1}bobber.position.set(bobberPoint.x,bobberPoint.y+Math.sin(t*2.1)*.045+(state==='biting'?Math.sin(t*15)*.12:0),bobberPoint.z);bobTop.position.set(bobber.position.x,bobber.position.y+bobber.scale.y-.06,bobber.position.z);const positions=lineGeo.attributes.position;positions.setXYZ(0,rodTip.x,rodTip.y,rodTip.z);positions.setXYZ(1,bobber.position.x,bobber.position.y,bobber.position.z);positions.needsUpdate=true;fish.position.set(bobberPoint.x,bobberPoint.y-.4+Math.sin(t*2.3)*.13,bobberPoint.z);fish.rotation.y=Math.PI+Math.sin(t*3)*.3;ripples.forEach((r,i)=>{r.position.set(bobberPoint.x,bobberPoint.y-.055+i*.001,bobberPoint.z);const phase=(t*.32+i/3)%1;r.scale.setScalar(.6+phase*1.1);r.material.opacity=(1-phase)*.42});renderer.render(scene,camera)}animate();
 </script></body></html>
