@@ -36,25 +36,41 @@
     .landing.leaving{animation:shore-leave .62s cubic-bezier(.4,0,.8,.3) forwards;pointer-events:none}@keyframes shore-leave{to{transform:scale(1.07);opacity:0;filter:blur(5px)}}
     @media(max-width:650px){.landing .topbar{padding:0 19px}.landing .nav{gap:7px}.landing .nav button{padding:8px 10px}.title-note{top:20%}.title-note h1{font-size:48px}.play-wrap{top:57%}.play-button{width:96px;height:96px}.beach-sign{left:20px;bottom:22px;font-size:9px}}
     @media(prefers-reduced-motion:reduce){.bobber{animation:none}.landing.leaving{animation-duration:.2s}}
-    .survival-hud{position:absolute;z-index:3;top:22px;left:22px;width:min(255px,calc(100vw - 44px));display:grid;gap:9px;pointer-events:none}
-    .survival-card{padding:11px 13px 12px;border:1px solid #fff8dc;border-radius:11px;background:#f3eddaeF;color:#204b49;box-shadow:0 5px 0 #173d4244,0 12px 32px #072c3440}
+    .survival-hud{position:absolute;z-index:3;top:20px;left:22px;width:min(244px,calc(100vw - 44px));display:grid;gap:14px;pointer-events:none}
+    .survival-card{padding:2px 0 0;border:0;border-radius:0;background:transparent;color:#fff4d8;text-shadow:0 2px 5px #102d2c;box-shadow:none}
     .survival-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.survival-head strong{font-size:11px;letter-spacing:.02em}.meter-track{height:10px;overflow:hidden;border-radius:20px;background:#c8c6ae;box-shadow:inset 0 1px 2px #173c3c35}.condition-fill{height:100%;width:100%;border-radius:inherit;transition:width .12s linear,filter .2s}.health-fill{background:linear-gradient(90deg,#d75f50,#ec8660)}.stamina-fill{background:linear-gradient(90deg,#dfaa50,#f1d078)}.survival-card.low .condition-fill{filter:saturate(1.3) brightness(.92)}.status-note{min-height:13px;margin-top:6px;color:#678078;font-size:9px;letter-spacing:.02em}
 .landing{padding:0;min-height:100vh}.landing .topbar{display:flex;z-index:6;background:none;border:none}.nav button,.journal,.close-log{border:0;padding:9px 14px;border-radius:18px;font-weight:700}
-.survival-hud{width:178px;top:16px;left:16px}.journal,.walk-hint,.side{background:#fff3daed;color:#174448;box-shadow:0 4px 0 #173d4244}
+.survival-hud{width:218px;top:22px;left:22px}.journal,.walk-hint,.side{background:#fff3daed;color:#174448;box-shadow:0 4px 0 #173d4244}
 .journal{position:absolute;top:16px;right:16px;z-index:4}.close-log{background:#17645d;color:white}
 .walk-hint,.tip{bottom:120px}
 #view:has(.tip.visible) .walk-hint{display:none}
 .walk-hint{display:block;top:auto;right:auto;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
 .tip{max-width:94vw;white-space:normal;text-align:center;width:max-content}.meter{bottom:108px}
 .side{border:2px solid #fff6df}.score-card{background:#17645d;color:#fff3da}
-@media(max-width:740px),(pointer:coarse){.walk-hint{display:none}.meter{bottom:52px}.survival-hud{width:134px;left:9px;top:9px}.survival-card{padding:7px}.status-note{display:none}.touch-controls{display:grid}}
-.level-hud{position:absolute;top:62px;right:16px;background:#174448;color:#fff3da;padding:8px;border-radius:9px;font:11px monospace}
+@media(max-width:740px),(pointer:coarse){.walk-hint{display:none}.tip{bottom:94px}.meter{bottom:52px}.survival-hud{width:150px;left:12px;top:14px;gap:9px}.survival-card{padding:2px 0}.status-note{display:none}.touch-controls{display:grid}}
+.level-hud{position:absolute;top:88px;right:22px;background:#174448;color:#fff3da;padding:8px 10px;border-radius:9px;font:11px monospace;box-shadow:0 3px 10px #102d2c55}
 .level-card{padding:12px 0}.xp-track{height:6px;background:#ddd6c6;margin:7px 0}.xp-fill{height:100%;background:#dc744b}.quest-line{font-size:12px}
 .owned-rods{display:block;width:100%;padding:8px;margin-top:4px;border:1px solid #b8cbb5;background:#fffdf2;border-radius:8px;color:#174448}
 .rod-options label{font-size:12px;font-weight:700}
-@media(max-width:500px){.shop-card{padding:14px}.rod-option{gap:7px;padding:8px}.rod-swatch{display:none}.rod-option button{padding:8px}}
+@media(max-width:500px){.shop-card{padding:14px}.rod-option{gap:7px;padding:8px}.rod-swatch{display:none}.rod-option button{padding:8px}.touch-controls{bottom:112px}.hotbar{bottom:9px}.tip{bottom:84px}}
 
-#chartOpen{position:absolute;right:16px;top:102px;z-index:4;background:#fff3da;color:#174448;padding:8px 14px;border:0;border-radius:18px;box-shadow:0 3px #173d4233;font-weight:700}
+.utility-rail{position:absolute;z-index:4;right:16px;top:16px;width:82px;display:flex;flex-direction:column;gap:10px;align-items:stretch}.utility-button{width:100%;min-height:76px;display:grid;justify-items:center;align-content:center;gap:3px;border:1px solid #fff4d866;border-radius:12px;padding:6px 4px;background:#174448c9;color:#fff4d8;text-shadow:0 2px 5px #102d2c;font-size:11px;font-weight:700;box-shadow:0 3px 10px #102d2c55}.utility-button svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #102d2c)}.utility-button kbd{font:10px 'DM Mono',monospace;opacity:.82}.utility-button:hover{color:#d1ed91}.utility-rail .level-hud{position:static;width:100%;padding:10px 5px;text-align:center;font-size:11px}
+@media(max-width:500px){.utility-rail{right:10px;top:12px;width:72px;gap:8px}.utility-button{min-height:68px;padding:6px 4px;font-size:10px}.utility-button svg{width:32px;height:32px}.utility-rail .level-hud{padding:8px 4px;font-size:10px}}
+@media(max-height:360px){.utility-rail{right:5px;top:5px;gap:3px}.utility-button{grid-template-columns:24px minmax(0,1fr);grid-template-rows:1fr;gap:3px;min-height:34px;padding:3px 4px;font-size:9px}.utility-button svg{width:24px;height:24px}.utility-button span{white-space:nowrap}.utility-button kbd{display:none}.utility-rail .level-hud{padding:5px 3px;font-size:9px}}
+.survival-hud{top:auto;left:50%;bottom:108px;transform:translateX(-50%);width:min(380px,calc(100vw - 28px));grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.survival-card{min-width:0}
+.status-note{color:#fff4d8}
+.compass{position:absolute;z-index:4;top:14px;left:14px;width:78px;padding:7px 6px 6px;border:1px solid #fff4d866;border-radius:14px;background:#174448c9;color:#fff4d8;text-align:center;box-shadow:0 3px 10px #102d2c55;pointer-events:none}
+.compass svg{display:block;width:60px;height:60px;margin:auto;fill:none;stroke:#fff4d8;stroke-width:1.5}
+.compass-face{fill:#fff4d8;font:700 8px 'DM Mono',monospace;text-anchor:middle;dominant-baseline:middle;stroke:none}
+.compass-ring{fill:#174448;stroke:#fff4d899}
+.compass-tick{stroke:#fff4d8;stroke-width:1.5}
+.compass-needle-north{fill:#ef9367;stroke:#ffe3b4}
+.compass-needle-south{fill:#dce7cf;stroke:#ffe3b4}
+.compass-heading{display:block;margin-top:3px;font:9px 'DM Mono',monospace;white-space:nowrap}
+@media(max-width:740px),(pointer:coarse){.survival-hud{left:auto;right:12px;bottom:92px;transform:none;width:min(360px,calc(100vw - 140px));gap:8px}.survival-card{padding:2px 0}.survival-head{font-size:9px;margin-bottom:4px}.survival-head strong{font-size:10px}.meter-track{height:8px}.status-note{display:none}.compass{top:12px;left:12px;width:70px;padding:5px}.compass svg{width:54px;height:54px}.compass-heading{font-size:8px}}
+@media(max-height:360px){.survival-hud{right:5px;bottom:88px;width:min(300px,calc(100vw - 90px));gap:5px}.survival-head{font-size:8px;margin-bottom:3px}.survival-head strong{font-size:9px}.meter-track{height:6px}.compass{top:5px;left:5px;width:58px;padding:3px}.compass svg{width:44px;height:44px}.compass-heading{font-size:7px}}
+.settings-dialog{width:min(520px,calc(100vw - 28px));padding:24px;background:#fff7e5;color:#173f40;border:2px solid #fff4d8;border-radius:18px;box-shadow:0 20px 70px #0b292b88}.settings-dialog::backdrop{background:#0a282ebd;backdrop-filter:blur(4px)}.settings-head{display:flex;align-items:center;justify-content:space-between}.settings-head h2{margin:0;font:600 29px Fraunces,serif}.settings-copy{margin:6px 0 18px;color:#638078;font-size:13px}.control-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.control-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid #d9e2d2;color:#395e55;font-size:12px}.control-row kbd{padding:4px 7px;border-radius:5px;background:#e4ecd9;color:#174448;font:10px 'DM Mono',monospace;white-space:nowrap}.settings-done{margin-top:16px}
 #course{position:absolute;z-index:3;top:72px;left:50%;transform:translateX(-50%);padding:10px 14px;background:#0f3e40ed;border:1px solid #cbe7cc;border-radius:14px;font-size:13px;color:#fff6da;pointer-events:none;text-align:center}
 #chart{background:#fff7e5;color:#173f40;border:0;border-radius:20px;width:min(94vw,838px);padding:22px;max-height:92vh}
 #chart::backdrop{background:#0a282ed6}
@@ -139,7 +155,7 @@
   <div class="landing-brand"><span class="brand-mark">✳</span> stillwater</div><button class="home-guide" onclick="document.getElementById('guide').showModal()">How to play</button>
   <div class="title-note"><div class="eyeline">A little place to get away</div><h1>Stillwater</h1><p>Take a breath. Cast a line.</p></div>
   <div class="play-wrap"><button class="play-button" id="startButton" aria-label="Play" onclick="startGame()"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M16 9.8c0-1.6 1.8-2.5 3.1-1.6l21 14.2c1.2.8 1.2 2.5 0 3.3l-21 14.2c-1.3.9-3.1 0-3.1-1.6V9.8Z"/></svg></button><div class="play-caption">Start your day</div></div>
-  <div class="home-hint">WASD to wander · Space to jump · F to cast</div>
+  <div class="home-hint">A quiet shore. A line waiting.</div>
 </main>
 <dialog id="guide" class="survival-card" style="max-width:min(390px,90vw);padding:24px">
 <h2>How to play</h2><p>Walk with WASD. Hold Shift to sprint and press Space to jump. Press R to stow or equip your rod, or use hotbar slot 1. Use the arrow keys or drag to look around.</p>
@@ -148,15 +164,16 @@
 <p>Press E at an island counter. Each island sells different rods. Sail farther from Mossy Cove for better gear. Press E at a boat shop to launch a free skiff or buy a faster boat. Hold W to go forward and A or D to turn. Press E near a pier to land and return the boat. Talk to Milo at Mossy Cove for a fishing quest. Buy the cave key for 500 coins and press E at the cave door. Swim back to land before your stamina and health run out.</p>
 <form method="dialog"><button class="close-log">Got it</button></form></dialog>
 <main id="game" class="page game"><div class="game-shell"><header class="topbar"><div class="top-left"><button class="back-btn" onclick="showPage('landing')">← Leave lake</button><div class="brand" style="font-size:14px">stillwater</div><div class="location mono">Mossy Cove · 8:42 AM</div></div><button class="nav-link" onclick="showPage('credits')">About</button></header><div class="game-content" id="gameContent">    <div class="survival-hud" aria-label="Player condition"><div id="healthCard" class="survival-card"><div class="survival-head"><span>Health</span><strong><b id="healthValue">100</b> / 100</strong></div><div class="meter-track"><div id="healthFill" class="condition-fill health-fill"></div></div><div id="healthNote" class="status-note">Feeling good</div></div><div id="staminaCard" class="survival-card"><div class="survival-head"><span>Stamina</span><strong><b id="staminaValue">100</b> / 100</strong></div><div class="meter-track"><div id="staminaFill" class="condition-fill stamina-fill"></div></div><div id="staminaNote" class="status-note">Ready to wander</div></div></div>
-<button id="chartOpen">Sea chart · N</button>
+<div class="utility-rail"><button id="chartOpen" class="utility-button" aria-label="Open sea chart"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 35 10v20l-15 6L5 30V10zM5 10l15 6 15-6M20 16v20"/><path d="m20 8 2 5-2 2-2-2z"/></svg><span>Sea chart</span><kbd>N</kbd></button><button class="utility-button" onclick="document.getElementById('gameContent').classList.add('menu-open')" aria-label="Open backpack"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 13V9a8 8 0 0 1 16 0v4M10 13h20a4 4 0 0 1 4 4v16H6V17a4 4 0 0 1 4-4Z"/><path d="M13 13v20m14-20v20M15 24h10v9H15zM16 19h8"/></svg><span>Backpack</span><kbd>M</kbd></button><button class="utility-button" id="settingsOpen" aria-label="Open settings"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M16 5h8l1.2 4.1 3.4 2 4-.9 4 7-2.9 3v4l2.9 3-4 7-4-.9-3.4 2L24 40h-8l-1.2-4.1-3.4-2-4 .9-4-7 2.9-3v-4l-2.9-3 4-7 4 .9 3.4-2z" transform="translate(2 -2) scale(.9)"/><circle cx="20" cy="20" r="5"/></svg><span>Settings</span><kbd>Esc</kbd></button><div class="level-hud" id="levelHud">LEVEL 1 · 0 / 100 XP</div></div>
+<div class="compass" aria-label="Compass"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="compass-ring" cx="40" cy="40" r="34"/><path class="compass-tick" d="M40 8v5M72 40h-5M40 72v-5M8 40h5"/><text class="compass-face" x="40" y="20">N</text><text class="compass-face" x="60" y="40">E</text><text class="compass-face" x="40" y="60">S</text><text class="compass-face" x="20" y="40">W</text><g id="compassNeedle" transform="rotate(0 40 40)"><path class="compass-needle-north" d="M40 23 46 42 40 39 34 42Z"/><path class="compass-needle-south" d="m40 57-6-19 6 3 6-3Z"/></g><circle cx="40" cy="40" r="2" fill="#fff4d8"/></svg><span class="compass-heading" id="compassHeading">N · 000°</span></div>
 <div id="course" hidden></div>
 <dialog id="chart" aria-labelledby="chartTitle">
   <header><h2 id="chartTitle">Sea chart</h2><form method="dialog"><button class="close-log">Close ×</button></form></header>
   <div id="chartGrid"><div id="seaMap"></div><div id="portsList"><div></div></div></div>
   <footer><span>The orange arrow marks your position. Select a pier for directions. Numbers show rod tiers. Distances are from Mossy Cove.</span><button id="clearCourse" class="close-log">Clear route</button></footer>
 </dialog>
-<button class="journal" onclick="document.getElementById('gameContent').classList.add('menu-open')">Your haul · M</button>
-<div class="view" id="view"><div class="status mono" id="status">EXPLORE THE SHORE · <span>READY</span></div><div class="walk-hint">WASD Move · Arrows / drag Look · Shift Sprint · Space Jump · E Interact · F Cast / Reel · R Stow · Esc Home</div><div class="level-hud" id="levelHud">LEVEL 1 · 0 / 100 XP</div><div class="crosshair"></div><div class="water-indicator" id="waterIndicator"><span class="ping-dot"></span>OCEAN</div><div class="water-indicator" id="questIndicator"><span class="ping-dot"></span><span id="questLabel">CAVE KEY</span></div><div class="touch-controls"><button data-move="KeyW" aria-label="Move forward">↑</button><button data-move="KeyA" aria-label="Move left">←</button><button data-move="KeyS" aria-label="Move backward">↓</button><button data-move="KeyD" aria-label="Move right">→</button></div><div class="hotbar" id="hotbar" aria-label="Inventory hotbar"><button class="hotbar-slot rod-slot equipped" type="button" onclick="toggleRod()" onpointerdown="event.stopPropagation()" aria-label="Stow rod"><span class="slot-key">1</span><span class="slot-item" id="rodSlotItem">Old Faithful</span><span class="slot-state" id="rodSlotState">Equipped · R</span></button><button class="hotbar-slot empty" type="button" disabled><span class="slot-key">2</span><span class="slot-item">Empty</span></button><button class="hotbar-slot empty" type="button" disabled><span class="slot-key">3</span><span class="slot-item">Empty</span></button><button class="hotbar-slot empty" type="button" disabled><span class="slot-key">4</span><span class="slot-item">Empty</span></button><button class="hotbar-slot empty" type="button" disabled><span class="slot-key">5</span><span class="slot-item">Empty</span></button></div><div class="meter" id="meter">
+<dialog id="settings" class="settings-dialog" aria-labelledby="settingsTitle"><div class="settings-head"><h2 id="settingsTitle">Trail notes</h2><form method="dialog"><button class="close-log">Close ×</button></form></div><p class="settings-copy">Your keys for the shore, the water, and the trail.</p><div class="control-list"><div class="control-row"><span>Move</span><kbd>W A S D</kbd></div><div class="control-row"><span>Look around</span><kbd>Arrows / drag</kbd></div><div class="control-row"><span>Sprint</span><kbd>Shift</kbd></div><div class="control-row"><span>Jump</span><kbd>Space</kbd></div><div class="control-row"><span>Talk / interact</span><kbd>E</kbd></div><div class="control-row"><span>Cast / reel</span><kbd>F</kbd></div><div class="control-row"><span>Stow / equip rod</span><kbd>R / 1</kbd></div><div class="control-row"><span>Sea chart</span><kbd>N</kbd></div><div class="control-row"><span>Backpack</span><kbd>M</kbd></div><div class="control-row"><span>Return home</span><kbd>Esc</kbd></div></div><form method="dialog"><button class="close-log settings-done">Back to the shore</button></form></dialog>
+<div class="view" id="view"><div class="status mono" id="status">EXPLORE THE SHORE · <span>READY</span></div><div class="walk-hint">WASD Move · Arrows / drag Look · Shift Sprint · Space Jump · E Interact · F Cast / Reel · R Stow · Esc Home</div><div class="crosshair"></div><div class="water-indicator" id="waterIndicator"><span class="ping-dot"></span>OCEAN</div><div class="water-indicator" id="questIndicator"><span class="ping-dot"></span><span id="questLabel">CAVE KEY</span></div><div class="touch-controls"><button data-move="KeyW" aria-label="Move forward">↑</button><button data-move="KeyA" aria-label="Move left">←</button><button data-move="KeyS" aria-label="Move backward">↓</button><button data-move="KeyD" aria-label="Move right">→</button></div><div class="hotbar" id="hotbar" aria-label="Inventory hotbar"><button class="hotbar-slot rod-slot equipped" type="button" onclick="toggleRod()" onpointerdown="event.stopPropagation()" aria-label="Stow rod"><span class="slot-key">1</span><span class="slot-item" id="rodSlotItem">Old Faithful</span><span class="slot-state" id="rodSlotState">Equipped · R</span></button><button class="hotbar-slot empty" type="button" disabled><span class="slot-key">2</span><span class="slot-item">Empty</span></button><button class="hotbar-slot empty" type="button" disabled><span class="slot-key">3</span><span class="slot-item">Empty</span></button><button class="hotbar-slot empty" type="button" disabled><span class="slot-key">4</span><span class="slot-item">Empty</span></button><button class="hotbar-slot empty" type="button" disabled><span class="slot-key">5</span><span class="slot-item">Empty</span></button></div><div class="meter" id="meter">
   <div class="reel-head"><span><b id="reelRarity"></b> &middot; KEEP FISH IN BAR</span><span id="reelPercent"></span></div>
   <div class="reel-track">
     <div id="catchZone"></div>
@@ -655,6 +672,23 @@ function createBoat(x,z,color,style='skiff'){
       rail([side*.97,deck+.36,-1.87],[side*1.06,deck+.36,1.64],.055,teak);
       box(boat,side*.98,deck+.37,-1.57,.23,.07,.84,trim);
     }
+    const propeller=new THREE.Group();
+    propeller.position.set(0,.16,-length-.12);
+    const propMetal=mat('#aebdb3',.32),propDark=mat('#374c48',.5);
+    const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.34,10),propMetal);
+    shaft.rotation.x=Math.PI/2;shaft.position.z=-.16;propeller.add(shaft);
+    const hub=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),propMetal);hub.position.z=-.34;propeller.add(hub);
+    for(let blade=0;blade<3;blade++){
+      const angle=blade*Math.PI*2/3,fin=new THREE.Mesh(new THREE.BoxGeometry(.15,.35,.055),propDark);
+      fin.position.set(Math.cos(angle)*.19,Math.sin(angle)*.19,-.34);fin.rotation.z=angle+.35;propeller.add(fin);
+    }
+    boat.add(propeller);boat.userData.propeller=propeller;
+    const wake=new THREE.Group();wake.position.set(0,-.09,-length-.48);
+    for(let ripple=0;ripple<3;ripple++){
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(.24+ripple*.15,.035,6,18),new THREE.MeshBasicMaterial({color:'#d8f6ec',transparent:true,opacity:0,depthWrite:false}));
+      ring.rotation.x=Math.PI/2;ring.position.z=-ripple*.38;ring.userData.phase=ripple/3;wake.add(ring);
+    }
+    boat.add(wake);boat.userData.wake=wake;
   }else{
     const screen=box(boat,0,deck+1.46,1.42,luxury?2.24:1.34,.59,.055,glass);
     screen.rotation.x=-.35;
@@ -699,6 +733,8 @@ function createBoat(x,z,color,style='skiff'){
   }
   boat.userData.deck=deck;
   boat.userData.style=style;
+  boat.userData.velocity=new THREE.Vector3();
+  boat.userData.forwardSpeed=0;
   boat.position.set(x,-.38,z);
   scene.add(boat);
   return boat;
@@ -1160,7 +1196,7 @@ function updateHotbar(){
   if(!slot||!item||!status)return;
   const spec=rodSpecs.find(r=>r.id===currentRod);
   item.textContent=spec?spec.name:'Rod';
-  status.textContent=rodStashed?'Stowed · R':'Equipped · R';
+  status.textContent=rodStashed?'Stowed':'Equipped';
   slot.classList.toggle('equipped',!rodStashed);
   slot.setAttribute('aria-label',rodStashed?'Equip rod':'Stow rod');
 }
@@ -1522,8 +1558,17 @@ function openChart(){
   portsList.querySelector('.active')?.scrollIntoView({block:'nearest'});
 }
 document.getElementById('chartOpen').onclick=openChart;
+document.getElementById('settingsOpen').onclick=()=>{keys.clear();stopDragging();document.getElementById('settings').showModal()};
 document.getElementById('clearCourse').onclick=()=>aimFor(null);
+const compassNeedle=document.getElementById('compassNeedle'),compassHeading=document.getElementById('compassHeading');
+function updateCompass(){
+  const degrees=(Math.round(cameraYaw*180/Math.PI)%360+360)%360;
+  const directions=['N','NE','E','SE','S','SW','W','NW'];
+  compassNeedle.setAttribute('transform','rotate('+degrees+' 40 40)');
+  compassHeading.textContent=directions[Math.round(degrees/45)%8]+' · '+String(degrees).padStart(3,'0')+'°';
+}
 function updateCourse(){
+  updateCompass();
   course.hidden=!destination;
   if(!destination)return;
   const p=destination,dx=p.x-person.position.x,dz=(p.main?145:p.z+p.dir*9)-person.position.z;
@@ -1537,8 +1582,13 @@ function updateCourse(){
   if(course.textContent!==label)course.textContent=label;
 }
 document.addEventListener('keydown',e=>{
+<<<<<<< HEAD
   if(jerry.handleKey(e))return;
   if(secretCast&&['Space','KeyE'].includes(e.code)){e.preventDefault();return}
+=======
+  const settings=document.getElementById('settings');
+  if(settings.open){if(e.key==='Escape')settings.close();return}
+>>>>>>> 0ed348e6b908d876752f3b7b7cc06d5297ef7132
   if(chart.open){
     if(e.code==='KeyN'&&!e.repeat)chart.close();
     return;
@@ -1607,19 +1657,31 @@ function isleDistance(x,z){
   return Math.hypot(dx,dz)-isleRadius(Math.atan2(dz,dx))+mushroomRadius;
 }
 function moveFisher(dt,t,forward,side){
+<<<<<<< HEAD
   if(secretCast)forward=side=0;
+=======
+  let boatMoving=false;
+>>>>>>> 0ed348e6b908d876752f3b7b7cc06d5297ef7132
   if(inBoat){
-    playerYaw+=side*dt*1.85;
-    side=0;
-    forward=Math.max(0,forward);
+    const boat=activeBoat,velocity=boat.userData.velocity,maxSpeed=boat.userData.speed||9;
+    const speedRatio=Math.min(1,velocity.length()/maxSpeed);
+    playerYaw+=side*dt*(.48+speedRatio*1.35);
+    const heading=new THREE.Vector3(Math.sin(playerYaw),0,-Math.cos(playerYaw));
+    const forwardSpeed=velocity.dot(heading),lateral=new THREE.Vector3().copy(velocity).addScaledVector(heading,-forwardSpeed);
+    const nextForward=Math.max(0,Math.min(maxSpeed,forwardSpeed+forward*7.5*dt));
+    lateral.multiplyScalar(Math.exp(-1.65*dt));
+    const nextForwardWithDrag=forward?nextForward:nextForward*Math.exp(-.22*dt);
+    velocity.copy(heading).multiplyScalar(nextForwardWithDrag).add(lateral);
+    boat.userData.forwardSpeed=nextForwardWithDrag;
+    moveVector.copy(velocity).multiplyScalar(dt);
+    boatMoving=velocity.length()>.08;
+    forward=0;side=0;
   }
-  const walking=Boolean(forward||side);
+  const walking=inBoat?boatMoving:Boolean(forward||side);
   const sprint=walking&&!swimming&&!exhausted&&(keys.has('ShiftLeft')||keys.has('ShiftRight'));
   const pos=person.position;
-  const speed=inBoat?(activeBoat.userData.speed||9):swimming?3.8:sprint?10.2:5.6;
-  const movementYaw=inBoat?playerYaw:cameraYaw;
-  moveVector.set(Math.sin(movementYaw)*forward+Math.cos(movementYaw)*side,0,
-    -Math.cos(movementYaw)*forward+Math.sin(movementYaw)*side).normalize().multiplyScalar(speed*dt);
+  if(!inBoat){const speed=swimming?3.8:sprint?10.2:5.6;moveVector.set(Math.sin(cameraYaw)*forward+Math.cos(cameraYaw)*side,0,
+    -Math.cos(cameraYaw)*forward+Math.sin(cameraYaw)*side).normalize().multiplyScalar(speed*dt)}
   const x=pos.x+moveVector.x,z=pos.z+moveVector.z;
   const locked=!lakeUnlocked && z>-135 && (bankDistance(pools[0],x,z)<0 ||
     (z<caveDoorZ+2 && Math.abs(x)<caveWidth-2));
@@ -1634,7 +1696,7 @@ function moveFisher(dt,t,forward,side){
       pos.z=z;
       if(!inBoat&&moveVector.lengthSq()>0){playerYaw=Math.atan2(moveVector.x,-moveVector.z);person.rotation.y=-playerYaw;}
       streamChunks();
-    }
+    }else if(inBoat)activeBoat.userData.velocity.set(0,0,0);
   }
 
   if(inBoat){
@@ -1642,6 +1704,9 @@ function moveFisher(dt,t,forward,side){
     swimming=false;
     activeBoat.position.set(pos.x,-.38+Math.sin(t*1.7)*.07,pos.z);
     activeBoat.rotation.y=Math.PI-playerYaw;
+    const boatSpeed=activeBoat.userData.velocity.length(),wake=activeBoat.userData.wake;
+    if(activeBoat.userData.propeller)activeBoat.userData.propeller.rotation.z=t*(8+boatSpeed*2);
+    if(wake)wake.children.forEach((ring,i)=>{const pulse=(t*1.8+i*.34)%1;ring.position.z=-i*.38-pulse*.72;ring.scale.setScalar(.78+pulse*.9);ring.material.opacity=Math.min(.38,boatSpeed*.035)*(1-pulse)});
     person.rotation.y=-playerYaw;
     pos.y=activeBoat.position.y+activeBoat.userData.deck+.16;
     walkLegs.forEach(leg=>leg.rotation.x=0);
@@ -1676,7 +1741,7 @@ function moveFisher(dt,t,forward,side){
   pos.y=swimming?(lake?freshLevel-1:seaLevel-1)+.045*Math.sin(t*3):Math.max(-.48,ground)+.17+jumpHeight+Math.abs(stride)*.04;
   walkLegs.forEach((leg,i)=>leg.rotation.x=(i?1:-1)*(swimming ? .38*Math.sin(t*5):jumpHeight ? .55:stride*.58));
   walkArms[0].rotation.x=rodStashed||swimming?(swimming?Math.sin(t*4):stride*.4):-.88;
-  walkArms[0].rotation.z=swimming?.55:jumpHeight?.18:0;
+  walkArms[0].rotation.z=swimming?.55:jumpHeight?-.18:0;
   walkArms[1].rotation.x=swimming?Math.sin(t*4):stride*.4;
   walkArms[1].rotation.z=swimming?.55:jumpHeight?.18:0;
   updateGauge('health',health,swimming&&stamina===0?'Get back to shore!':health<100?'Recover on land':'Feeling good');
