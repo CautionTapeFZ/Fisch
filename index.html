@@ -290,6 +290,25 @@
 #gameVolume{min-width:48px;flex:1;width:100%;accent-color:#17645d}
 #gameMute{min-width:76px}
 #settings{max-height:92dvh;overflow:auto}
+/* Keep the corner HUD above the hotbar when space is tight. */
+.game-content{--hud-bottom:18px}
+.survival-hud{top:auto;left:16px;right:auto;bottom:var(--hud-bottom);transform:none;width:min(210px,48vw);grid-template-columns:1fr;gap:8px}
+.walk-hint,.touch-controls{top:auto;left:auto;right:16px;bottom:var(--hud-bottom);transform:none}
+.walk-hint{width:230px;white-space:normal;line-height:1.65}
+.touch-controls{height:70px;grid-template-rows:repeat(2,1fr)}
+@media(max-width:1100px){
+  .game-content{--hud-bottom:108px}
+  .tip{bottom:230px}
+}
+@media(max-width:740px),(pointer:coarse){
+  .survival-hud{left:10px;width:min(160px,calc(100vw - 142px))}
+  .touch-controls{right:10px}
+}
+@media(max-width:700px){
+  .game-content{--hud-bottom:90px}
+  .tip{bottom:174px}
+  #course{top:72px;bottom:auto}
+}
 </style></head><body>
 <canvas id="world" aria-label="Three dimensional lake, dock and fishing scene"></canvas><div class="veil"></div><div class="webgl-note" id="webglNote">This lake needs WebGL. Try opening the game in a browser with 3D graphics enabled.</div>
   <main id="landing" class="page landing active">
