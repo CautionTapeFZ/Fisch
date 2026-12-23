@@ -1,5 +1,5 @@
 // The opening uses the same betta portrait as the fish guide and the catch bar.
-function createOpening(portrait){
+function createOpening(portrait,onPierChange=()=>{}){
   const dialog=document.getElementById('opening');
   const stage=dialog.querySelector('.memory-art');
   const caption=dialog.querySelector('.memory-text');
@@ -122,6 +122,7 @@ function createOpening(portrait){
 
   let page=0,elapsed=0,paused=false,previous=0,frame,finish;
   function draw(){
+    onPierChange(page>0);
     const dusk=page===3;
     const box=matchMedia('(max-width:660px)').matches?'185 0 630 480':'0 0 1000 480';
     stage.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" aria-hidden="true">

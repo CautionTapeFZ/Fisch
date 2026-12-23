@@ -305,6 +305,10 @@
   .systems-panel{top:420px;bottom:100px}
   .game-content:has(.systems-panel.open) .system-buttons{visibility:hidden}
 }
+.sound-controls{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700;background:#e3eddd;padding:10px 12px;border-radius:12px;margin:12px 0}
+#gameVolume{min-width:48px;flex:1;width:100%;accent-color:#17645d}
+#gameMute{min-width:76px}
+#settings{max-height:92dvh;overflow:auto}
 </style></head><body>
 <canvas id="world" aria-label="Three dimensional lake, dock and fishing scene"></canvas><div class="veil"></div><div class="webgl-note" id="webglNote">This lake needs WebGL. Try opening the game in a browser with 3D graphics enabled.</div>
   <main id="landing" class="page landing active">
@@ -332,7 +336,13 @@
   <div id="chartGrid"><div id="seaMap"></div><div id="portsList"><div></div></div></div>
   <footer><span>The orange arrow marks your position. Select a pier for directions. Numbers show rod tiers. Distances are from Mossy Cove.</span><button id="clearCourse" class="close-log">Clear route</button></footer>
 </dialog>
-<dialog id="settings" class="settings-dialog" aria-labelledby="settingsTitle"><div class="settings-head"><h2 id="settingsTitle">Trail notes</h2><form method="dialog"><button class="close-log">Close ×</button></form></div><p class="settings-copy">Your keys for the shore, the water, and the trail.</p><div class="control-list"><div class="control-row"><span>Move</span><kbd>W A S D</kbd></div><div class="control-row"><span>Look around</span><kbd>Arrows / drag</kbd></div><div class="control-row"><span>Sprint</span><kbd>Shift</kbd></div><div class="control-row"><span>Jump</span><kbd>Space</kbd></div><div class="control-row"><span>Talk / interact</span><kbd>E</kbd></div><div class="control-row"><span>Cast / reel</span><kbd>F</kbd></div><div class="control-row"><span>Stow / equip rod</span><kbd>R / 1</kbd></div><div class="control-row"><span>Sea chart</span><kbd>N</kbd></div><div class="control-row"><span>Backpack</span><kbd>M</kbd></div><div class="control-row"><span>Return home</span><kbd>Esc</kbd></div></div><form method="dialog"><button class="close-log settings-done">Back to the shore</button></form></dialog>
+<dialog id="settings" class="settings-dialog" aria-labelledby="settingsTitle"><div class="settings-head"><h2 id="settingsTitle">Trail notes</h2><form method="dialog"><button class="close-log">Close ×</button></form></div><p class="settings-copy">Your keys for the shore, the water, and the trail.</p>
+<div class="sound-controls">
+  <label for="gameVolume">Game sound</label>
+  <input id="gameVolume" type="range" min="0" max="100" value="70">
+  <button id="gameMute" type="button" class="close-log">Mute</button>
+</div>
+<div class="control-list"><div class="control-row"><span>Move</span><kbd>W A S D</kbd></div><div class="control-row"><span>Look around</span><kbd>Arrows / drag</kbd></div><div class="control-row"><span>Sprint</span><kbd>Shift</kbd></div><div class="control-row"><span>Jump</span><kbd>Space</kbd></div><div class="control-row"><span>Talk / interact</span><kbd>E</kbd></div><div class="control-row"><span>Cast / reel</span><kbd>F</kbd></div><div class="control-row"><span>Stow / equip rod</span><kbd>R / 1</kbd></div><div class="control-row"><span>Sea chart</span><kbd>N</kbd></div><div class="control-row"><span>Backpack</span><kbd>M</kbd></div><div class="control-row"><span>Return home</span><kbd>Esc</kbd></div></div><form method="dialog"><button class="close-log settings-done">Back to the shore</button></form></dialog>
 <button class="journal" onclick="document.getElementById('gameContent').classList.add('menu-open')">Your haul · M</button>
 <div class="system-buttons"><button onclick="openSystems('inventory')"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23d1ed91' d='M4 5h16v16H4z'/%3E%3Cpath fill='%232d6a52' d='M8 3h8v4H8zM7 10h10v2H7zm0 4h10v2H7z'/%3E%3C/svg%3E">Inventory · I</button><button onclick="openSystems('index')"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2362a973' d='M2 12c5-7 12-7 18 0-6 7-13 7-18 0z'/%3E%3Cpath fill='%23fffdf2' d='m20 12 4-4v8z'/%3E%3Ccircle cx='8' cy='11' r='1' fill='%23173b35'/%3E%3C/svg%3E">Fish Index · B</button><button onclick="openSystems('skills')"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23dfa84b' d='m12 1 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z'/%3E%3C/svg%3E">Skills · T</button></div>
 <div class="systems-hotbar" id="systemsHotbar"></div>
@@ -443,8 +453,10 @@ window.startGame=function(){
   </div>
 </dialog>
 <script src="jerry.js"></script>
+<script src="game-audio.js"></script>
 <script src="opening.js"></script>
-<script>const opening=createOpening(halfmoonBetta());</script>
+<script>const gameAudio=createGameAudio();
+const opening=createOpening(halfmoonBetta(),atPier=>gameAudio.setActive(atPier));</script>
 <script src="bobber-studio.js"></script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
@@ -1443,13 +1455,19 @@ document.getElementById('systemsHotbar').addEventListener('click',event=>{
   const button=event.target.closest('[data-hotbar]');if(!button)return;activeHotbar=Number(button.dataset.hotbar);if(activeHotbar===0&&hotbar[0]?.kind==='rod')toggleRod();renderSystems();
 });
 const pages=['landing','game','credits'];window.showPage=function(name){
+  if(name==='landing'){
+    startRequested=false;
+    document.getElementById('startButton').disabled=false;
+    document.getElementById('landing').classList.remove('leaving');
+  }
   if(name!=='game'&&state!=='idle')resetLine();
 pages.forEach(p=>document.getElementById(p).classList.toggle('active',p===name));scenePage=name;
+  gameAudio.setActive(name==='game');
 scene.background.set(name==='landing'?'#185578':'#a8d6d0');sky.visible=name!=='landing';
 camera.far=name==='landing'?1000:260;camera.updateProjectionMatrix();
 keys.clear();
 if(name==='game')camPos.copy(person.position).add(new THREE.Vector3(-Math.sin(playerYaw)*7,cameraPitch,Math.cos(playerYaw)*7));
-if(name==='credits')camPos.copy(creditCamera);else if(name==='landing')camPos.copy(homeCamera);if(name==='game'&&state==='idle')setTip('Press <strong>N</strong> for the sea chart. Visit the blue boat shop to launch a skiff.')};let tipTimer;function setTip(s){const tip=document.getElementById('tip');tip.innerHTML=s;tip.classList.add('visible');clearTimeout(tipTimer);if(state==='idle')tipTimer=setTimeout(()=>tip.classList.remove('visible'),2600)}
+if(name==='credits')camPos.copy(creditCamera);if(name==='game'&&state==='idle')setTip('Press <strong>N</strong> for the sea chart. Visit the blue boat shop to launch a skiff.')};let tipTimer;function setTip(s){const tip=document.getElementById('tip');tip.innerHTML=s;tip.classList.add('visible');clearTimeout(tipTimer);if(state==='idle')tipTimer=setTimeout(()=>tip.classList.remove('visible'),2600)}
 function makeReworkedRodModel(length,color){
   const model=new THREE.Group(),axis=new THREE.Vector3(.08,.52,-.85).normalize(),up=new THREE.Vector3(0,1,0);
   const blank=mat(color,.28),cork=mat('#b98250',.82),corkDark=mat('#785037',.88),steel=mat('#d6d4bd',.25),reelBody=mat('#263e3a',.32),reelAccent=mat('#d8aa54',.24);
@@ -1855,6 +1873,7 @@ function pierBobberPoint(range){
 function groundSurfaceAt(x,z){if(dockAt(x,z))return .33;const beach=coast(x,z),bank=nearestBank(x,z);return beach>=0&&bank>=0?landHeight(x,z,beach,bank):null}
 function advanceCast(dt){if(!castAnimation)return;const flight=castAnimation;flight.elapsed=Math.min(flight.elapsed+dt,flight.duration);const progress=flight.elapsed/flight.duration,x=THREE.MathUtils.lerp(flight.start.x,flight.end.x,progress),z=THREE.MathUtils.lerp(flight.start.z,flight.end.z,progress),y=THREE.MathUtils.lerp(flight.start.y,flight.end.y,progress)+Math.sin(Math.PI*progress)*flight.apex,surface=groundSurfaceAt(x,z);idleHook.position.set(x,surface===null?y:Math.max(y,surface+.16),z);if(progress>=1)castAnimation=null}
 function cast(){if(scenePage!=='game')return;if(rodStashed){toast('Equip your rod with R or 1 first.');return}if(state==='idle'){if(!inBoat&&(swimming||jumpHeight>0)){toast('Stand on shore or on the pier to cast.');return}if(fishingDistance()>4.1){toast('Head to the water’s edge to fish.');setTip('Move closer to the water, then press <strong>SPACE</strong> to cast');return}const castStart=person.localToWorld(rodStart.clone().add(new THREE.Vector3(0,.12,0)));state='waiting';playerForward.set(Math.sin(playerYaw),0,-Math.cos(playerYaw));const onPier=dockAt(person.position.x,person.position.z);const pierPoint=onPier?pierBobberPoint(rodSpecs.find(r=>r.id===currentRod).range):null;bobberPoint.copy(pierPoint||person.position.clone().addScaledVector(playerForward,rodSpecs.find(r=>r.id===currentRod).range));const outsideIsland=onPier||(coast(bobberPoint.x,bobberPoint.z)<0&&!dockAt(bobberPoint.x,bobberPoint.z)),lakeTarget=!onPier&&nearestBank(bobberPoint.x,bobberPoint.z,true)<0;if(outsideIsland)activeWater='ocean';else if(lakeTarget)activeWater='lake';else{state='idle';toast('Face the water in a pond, the ocean or the unlocked cave lake.');setTip('Turn toward the water, then press <strong>SPACE</strong> to cast');return}bobberPoint.y=(activeWater==='ocean'?seaLevel:freshLevel)+.1;
+  gameAudio.cast();
 secretCast=activeWater==='ocean'&&atJerryIsland()&&jerry.complete();
 if(secretCast&&!jerry.defeated){
   keys.clear();
@@ -1905,6 +1924,7 @@ function bite(){
     resetLine();
     return;
   }
+  gameAudio.bite();
   fish.visible=true;
   for(const part of fish.children)part.visible=part===betta?secretCast:!secretCast;
   fishIcon.classList.toggle('secret',secretCast);
@@ -2305,6 +2325,7 @@ function safeQuestIndicatorY(targetY,viewHeight){
   return upperEdge<=lowerEdge?Math.max(upperEdge,Math.min(lowerEdge,targetY)):viewHeight/2;
 }
 const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);if(opening.open||scenePage==='landing')return;const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;scene.fog=scenePage==='game'?gameplayFog:null;document.getElementById('lowHealthVignette').style.opacity=dead?0.82:scenePage==='game'?Math.max(0,(38-health)/38)*.7:0;if(scenePage==='game'){
+  gameAudio.updateSurf(t,oceanDistance);
   jerry.tick(dt);
   advanceCast(dt);
   if(state==='biting')updateReeling(dt);
