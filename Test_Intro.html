@@ -68,6 +68,18 @@
     #game .bottom-hud{left:18px;bottom:18px;transform:none;width:auto}
     #game .hint{background:#e8d2a2d9;border:1px solid #fff1cb;border-radius:30px;box-shadow:0 4px 16px #143e4044;color:#244f4b;padding:10px 15px}
     #game .hint kbd{background:#28665e;border-radius:4px}
+    .meter{display:none;position:absolute;left:50%;transform:translateX(-50%);width:min(480px,92vw);padding:14px 18px;background:#103e40f5;color:#fff4d8;border:2px solid #ffebbe;border-radius:16px;box-shadow:0 8px 25px #16373466;touch-action:none;user-select:none;cursor:pointer}
+    .reel-head{display:flex;justify-content:space-between;font:700 12px 'DM Sans',sans-serif;letter-spacing:.06em}
+    .reel-track{height:42px;position:relative;margin:10px 0;background:repeating-linear-gradient(90deg,#ffffff16 0 1px,transparent 1px 5%),#082c35;box-shadow:inset 0 2px 6px #031f28;border-radius:9px}
+    #catchZone{position:absolute;top:2px;bottom:2px;transform:translateX(-50%);border-radius:8px;border:2px solid #ffdc9e;background:#dc945958}
+    .meter.tracking #catchZone{background:#80d9a8a1;border-color:#bef9ad}
+    #reelFish{position:absolute;top:50%;transform:translate(-50%,-50%);width:min(8%,34px);filter:drop-shadow(0 2px 2px #002e38)}
+    .reel-progress{height:7px;background:#082c35;border-radius:5px;overflow:hidden}
+    #meterFill{height:100%;background:#ffaf6e}.tracking #meterFill{background:#b4ee95}
+    .reel-help{margin-top:9px;font-size:12px;text-align:center}
+    #game.reeling .bottom-hud{display:none}
+    #game.reeling .meter{display:block;z-index:6;bottom:clamp(16px,8vh,80px)}
+    @media(max-width:500px){.reel-head{font-size:10px}}
   </style>
 </head>
 <body>
@@ -92,8 +104,21 @@
   <main id="game" class="page game active"><div id="gameViewport" class="viewport"><div id="loading" class="loading off">A quiet shore</div><div id="warpOverlay" class="warp-overlay" aria-hidden="true"></div></div>
     <div class="survival-hud" aria-label="Player condition"><div id="healthCard" class="survival-card"><div class="survival-head"><span>Health</span><strong><b id="healthValue">100</b> / 100</strong></div><div class="meter-track"><div id="healthFill" class="meter-fill health-fill"></div></div><div id="healthNote" class="status-note">Feeling good</div></div><div id="staminaCard" class="survival-card"><div class="survival-head"><span>Stamina</span><strong><b id="staminaValue">100</b> / 100</strong></div><div class="meter-track"><div id="staminaFill" class="meter-fill stamina-fill"></div></div><div id="staminaNote" class="status-note">Ready to wander</div></div></div><aside class="voyage-card" aria-live="polite"><strong id="voyageTitle">Island objective</strong><div id="voyageText">Catch 3 fish here to chart your first waypoint.</div></aside><header class="game-top"><div class="game-brand"><span class="brand-mark">✳</span> saltwind</div><div class="game-actions"><button class="icon-btn" id="helpBtn" aria-label="Controls">?</button><button class="icon-btn" id="homeBtn" aria-label="Return to landing">⌂</button></div></header>
     <div class="hud"><div class="hud-card"><div class="hud-label">Your little journal</div><div class="hud-value">Day 01 · Morning</div></div><div class="hud-card"><div class="hud-label">The weather</div><div class="hud-value">☀ &nbsp;Soft sunshine</div></div></div>
-    <div class="inventory"><div class="inventory-title">Today's catch</div><div class="fish-row"><span class="fish-icon">🐟</span><span><b id="fishCount">0</b> little fish</span></div></div><div class="location">The old fishing cove</div><div class="bottom-hud"><div class="hint"><kbd>W A S D</kbd> move / steer &nbsp; <kbd>E</kbd> boat &nbsp; <kbd>F</kbd> fish &nbsp; <kbd>SHIFT</kbd> sprint</div><div id="toast" class="toast"></div></div>
-    <div id="modalBackdrop" class="modal-backdrop"><div class="modal"><button id="closeModal" class="modal-close" aria-label="Close">×</button><h2>A slower kind of day.</h2><p>Explore with <b>W A S D</b>. Catch three fish on an island with <b>F</b> to chart your next waypoint. Walk down to the dock and press <b>E</b> to board the skiff; use <b>W A S D</b> to steer. Press <b>E</b> near an island to step ashore. Drag to look around.</p><button id="gotIt" class="primary">Got it, thanks</button></div></div>
+    <div class="inventory"><div class="inventory-title">Today's catch</div><div class="fish-row"><span class="fish-icon">🐟</span><span><b id="fishCount">0</b> little fish</span></div></div><div class="location">The old fishing cove</div><div class="bottom-hud"><div class="hint"><kbd>W A S D</kbd> move / steer &nbsp; <kbd>E</kbd> boat &nbsp; <kbd>F</kbd> cast / reel &nbsp; <kbd>SHIFT</kbd> sprint</div><div id="toast" class="toast"></div></div>
+    <div class="meter" id="meter">
+      <div class="reel-head"><span><b id="reelRarity"></b> &middot; KEEP FISH IN BAR</span><span id="reelPercent"></span></div>
+      <div class="reel-track">
+        <div id="catchZone"></div>
+        <svg id="reelFish" viewBox="0 0 40 30" aria-label="Fish">
+          <path fill="#ffae52" stroke="#57331c" stroke-width="1.4" d="M11 15 2 6Q5 15 2 24L11 19Q26 32 39 15Q31 6 23 6L15 2L16 8Z"/>
+          <path fill="#fff3cf" d="M13 18Q25 22 37 15Q27 29 13 18"/>
+          <circle cx="30" cy="13" r="3.4" fill="white"/><circle cx="31" cy="13" r="2" fill="#103e40"/>
+        </svg>
+      </div>
+      <div class="reel-progress"><div id="meterFill"></div></div>
+      <div class="reel-help">Hold F or press here to move right. Release to move left.</div>
+    </div>
+    <div id="modalBackdrop" class="modal-backdrop"><div class="modal"><button id="closeModal" class="modal-close" aria-label="Close">×</button><h2>A slower kind of day.</h2><p>Explore with <b>W A S D</b>. Face the water near shore and press <b>F</b> to cast. When a fish bites, hold <b>F</b> to move right and release to move left. Keep the fish inside the bar until it fills. Catch three fish on an island to chart your next waypoint. Walk down to the dock and press <b>E</b> to board the skiff; use <b>W A S D</b> to steer. Press <b>E</b> near an island to step ashore. Drag to look around.</p><button id="gotIt" class="primary">Got it, thanks</button></div></div>
   </main>
   <script type="module">
     import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
@@ -159,7 +184,7 @@
     // Compact skiff mesh and bench, parked at the end of the home island dock.
     const boat=new THREE.Group(),boatTrimMat=mat('#e6b875'),boatDarkMat=mat('#554638');const hullTop=[[-.72,0,2.15],[-1,0,.9],[-.96,0,-1.1],[-.62,0,-2.25],[.62,0,-2.25],[.96,0,-1.1],[1,0,.9],[.72,0,2.15]],hullBottom=hullTop.map(([x,,z])=>[x*.66,-.38,z*.82]),hullVertices=[...hullTop.flat(),...hullBottom.flat(),0,-.37,0],hullFaces=[];for(let i=0;i<8;i++){const n=(i+1)%8;hullFaces.push(i,n,8+i,n,8+n,8+i,16,8+i,8+n)}const hullGeometry=new THREE.BufferGeometry();hullGeometry.setAttribute('position',new THREE.Float32BufferAttribute(hullVertices,3));hullGeometry.setIndex(hullFaces);hullGeometry.computeVertexNormals();const hullMesh=new THREE.Mesh(hullGeometry,new THREE.MeshStandardMaterial({color:'#bd6849',roughness:.77,side:THREE.DoubleSide}));hullMesh.castShadow=true;hullMesh.receiveShadow=true;boat.add(hullMesh);addBox(boat,0,-.11,-.22,1.15,.13,2.7,boatTrimMat);for(const seatZ of[-1.28,0,1.28])addBox(boat,0,.29,seatZ,1.35,.14,.24,boatDarkMat);addBox(boat,0,.14,.62,1.55,.16,.22,boatTrimMat);addBox(boat,0,.14,-.95,1.3,.16,.22,boatTrimMat);boat.scale.set(1.45,1.15,1.5);boat.position.set(12.8,.08,-23.4);boat.castShadow=true;scene.add(boat);
 
-    const keys={w:false,a:false,s:false,d:false,shift:false};let yaw=0,pitch=.25,fish=0,casting=false,lastCast=0,introStart=0,introEnd=0,jumpVelocity=0,onGround=true,stamina=100,health=100,aboard=false,boatHeading=0,boatSpeed=0;const staminaFill=document.getElementById("staminaFill"),healthFill=document.getElementById("healthFill"),staminaValue=document.getElementById("staminaValue"),healthValue=document.getElementById("healthValue"),staminaNote=document.getElementById("staminaNote"),healthNote=document.getElementById("healthNote"),staminaCard=document.getElementById("staminaCard"),healthCard=document.getElementById("healthCard"),voyageTitle=document.getElementById('voyageTitle'),voyageText=document.getElementById('voyageText');
+    const keys={f:false,w:false,a:false,s:false,d:false,shift:false};let yaw=0,pitch=.25,fish=0,introStart=0,introEnd=0,jumpVelocity=0,onGround=true,stamina=100,health=100,aboard=false,boatHeading=0,boatSpeed=0;const staminaFill=document.getElementById("staminaFill"),healthFill=document.getElementById("healthFill"),staminaValue=document.getElementById("staminaValue"),healthValue=document.getElementById("healthValue"),staminaNote=document.getElementById("staminaNote"),healthNote=document.getElementById("healthNote"),staminaCard=document.getElementById("staminaCard"),healthCard=document.getElementById("healthCard"),voyageTitle=document.getElementById('voyageTitle'),voyageText=document.getElementById('voyageText');
     const objectiveNext={'starting island':'Palmwake Key','Palmwake Key':'Lantern Cay','Lantern Cay':'Kelp Garden'};let completedObjectives=new Set();let discoveredWaypoints=new Set(['starting island']);try{completedObjectives=new Set(JSON.parse(localStorage.getItem('saltwind-objectives')||'[]'));discoveredWaypoints=new Set(['starting island',...JSON.parse(localStorage.getItem('saltwind-waypoints')||'[]')])}catch{}const islandFish=Object.fromEntries(islandRegions.map(region=>[region.id,0]));const routeBeacons=new Map();
     for(let i=0;i<48;i++){const streak=document.createElement('i');streak.className='wind-streak';streak.style.setProperty('--angle',`${i*360/48+(Math.random()*8-4)}deg`);streak.style.setProperty('--length',`${90+Math.random()*260}px`);streak.style.setProperty('--travel',`${100+Math.random()*260}px`);streak.style.setProperty('--delay',`${Math.random()*.18}s`);warp.append(streak)}
     function beginDrop(){document.getElementById('landing').classList.add('leaving');setTimeout(()=>{showPage('game');introStart=performance.now();introEnd=introStart+1550;camera.position.set(player.position.x+24,player.position.y+28,player.position.z+39);warp.classList.remove('playing');void warp.offsetWidth;warp.classList.add('playing');setTimeout(()=>warp.classList.remove('playing'),1750)},420)}
@@ -170,14 +195,197 @@
     function showToast(message){const toast=document.getElementById('toast');toast.textContent=message;toast.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.remove('show'),2200)}
     function createWaypointBeacon(region){if(routeBeacons.has(region.id))return;const beacon=new THREE.Group(),glow=new THREE.MeshBasicMaterial({color:'#ffb977'}),beam=new THREE.Mesh(new THREE.CylinderGeometry(.055,.12,27,7),new THREE.MeshBasicMaterial({color:'#ffb977',transparent:true,opacity:.56})),orb=new THREE.Mesh(new THREE.SphereGeometry(1.05,12,9),glow),ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.1,7,28),glow);beam.position.y=14;orb.position.y=27.5;ring.rotation.x=Math.PI/2;ring.position.y=1.5;beacon.add(beam,orb,ring);beacon.position.set(region.x,0,region.z);scene.add(beacon);routeBeacons.set(region.id,beacon)}
     function saveVoyage(){localStorage.setItem('saltwind-objectives',JSON.stringify([...completedObjectives]));localStorage.setItem('saltwind-waypoints',JSON.stringify([...discoveredWaypoints]))}
-    function recordCatch(island){fish++;document.getElementById('fishCount').textContent=fish;if(completedObjectives.has(island.id))return;const caught=islandFish[island.id]=(islandFish[island.id]||0)+1;if(caught>=3){completedObjectives.add(island.id);const next=objectiveNext[island.id];if(next){discoveredWaypoints.add(next);const destination=islandRegions.find(item=>item.id===next);createWaypointBeacon(destination);showToast(`Island objective complete — ${next} charted`)}else showToast('Island objective complete — you charted the whole chain');saveVoyage()}else showToast(['A little silver sprat!','A striped rockfish!','A bright blue mackerel!'][Math.floor(Math.random()*3)])}
+    function recordCatch(island,hooked){
+      fish++;
+      document.getElementById('fishCount').textContent=fish;
+      showToast(hooked.rarity.name+' catch! '+hooked.name+' · '+hooked.length+' cm');
+      if(!island||completedObjectives.has(island.id))return;
+      const caught=islandFish[island.id]=(islandFish[island.id]||0)+1;if(caught>=3){completedObjectives.add(island.id);const next=objectiveNext[island.id];if(next){discoveredWaypoints.add(next);const destination=islandRegions.find(item=>item.id===next);createWaypointBeacon(destination);showToast(`Island objective complete — ${next} charted`)}else showToast('Island objective complete — you charted the whole chain');saveVoyage()}
+    }
     for(const id of discoveredWaypoints){if(id==='starting island')continue;const region=islandRegions.find(item=>item.id===id);if(region)createWaypointBeacon(region)}
-    function updateVoyage(island,playerX,playerZ,boatMode){if(island&&!completedObjectives.has(island.id)){voyageTitle.textContent=`${island.id} objective`;voyageText.textContent=`Catch fish here: ${islandFish[island.id]||0}/3 · press F to cast.`;return}const fromId=island?.id||lastIslandName,nextId=objectiveNext[fromId],target=nextId&&discoveredWaypoints.has(nextId)?islandRegions.find(item=>item.id===nextId):null;if(target){const distance=Math.round(Math.hypot(target.x-playerX,target.z-playerZ)),bearing=(Math.atan2(target.x-playerX,-(target.z-playerZ))*180/Math.PI+360)%360,directions=['N','NE','E','SE','S','SW','W','NW'],heading=directions[Math.round(bearing/45)%8];voyageTitle.textContent=boatMode?'Skiff underway':'Charted waypoint';voyageText.innerHTML=`<em>${target.id}</em> · ${heading} · ${distance} m${boatMode?' ahead':' away'}${boatMode?'':' · press E at the dock to board.'}`}else if(completedObjectives.has(fromId)){voyageTitle.textContent='Island chain charted';voyageText.textContent='This island has no undiscovered waypoint.'}else{voyageTitle.textContent='Island objective';voyageText.textContent='Catch 3 fish on the island to reveal its next waypoint.'}}
-    function fishCast(){if(aboard){showToast('Step ashore before fishing.');return}const island=regionAt(player.position.x,player.position.z);if(!island){showToast('Find a shore before casting.');return}if(casting||performance.now()<introEnd||performance.now()-lastCast<1700)return;casting=true;lastCast=performance.now();showToast('The line drifts softly out…');const fx=-Math.sin(player.rotation.y),fz=-Math.cos(player.rotation.y),line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(player.position.x,.9,player.position.z),new THREE.Vector3(player.position.x+fx*8,.2,player.position.z+fz*8)]),new THREE.LineBasicMaterial({color:'#f5e8c6'}));scene.add(line);setTimeout(()=>{scene.remove(line);casting=false;if(Math.random()>.16)recordCatch(island);else showToast('Just a curious nibble. Try again?')},1600)}
+    function updateVoyage(island,playerX,playerZ,boatMode){
+      if(cast){
+        voyageTitle.textContent=chase?'Reeling':'Line in the water';
+        voyageText.textContent=chase?'Keep the fish inside the bar.':'Waiting for a bite…';
+        return;
+      }
+      if(!boatMode&&dockAt(playerX,playerZ))island=islandRegions[0];
+      if(island&&!completedObjectives.has(island.id)){voyageTitle.textContent=`${island.id} objective`;voyageText.textContent=`Catch fish here: ${islandFish[island.id]||0}/3 · press F to cast.`;return}const fromId=island?.id||lastIslandName,nextId=objectiveNext[fromId],target=nextId&&discoveredWaypoints.has(nextId)?islandRegions.find(item=>item.id===nextId):null;if(target){const distance=Math.round(Math.hypot(target.x-playerX,target.z-playerZ)),bearing=(Math.atan2(target.x-playerX,-(target.z-playerZ))*180/Math.PI+360)%360,directions=['N','NE','E','SE','S','SW','W','NW'],heading=directions[Math.round(bearing/45)%8];voyageTitle.textContent=boatMode?'Skiff underway':'Charted waypoint';voyageText.innerHTML=`<em>${target.id}</em> · ${heading} · ${distance} m${boatMode?' ahead':' away'}${boatMode?'':' · press E at the dock to board.'}`}else if(completedObjectives.has(fromId)){voyageTitle.textContent='Island chain charted';voyageText.textContent='This island has no undiscovered waypoint.'}else{voyageTitle.textContent='Island objective';voyageText.textContent='Catch 3 fish on the island to reveal its next waypoint.'}}
+    // Main.html starter rod and ocean catch table.
+    const rarities=[
+      {name:'Common',    color:'#c4d8cc',minSpeed:.20,maxSpeed:.26,bonus:1},
+      {name:'Uncommon',  color:'#87e494',minSpeed:.28,maxSpeed:.34,bonus:1},
+      {name:'Rare',      color:'#7bc8ff',minSpeed:.36,maxSpeed:.40,bonus:1,   share:.65},
+      {name:'Epic',      color:'#d5a4ff',minSpeed:.41,maxSpeed:.43,bonus:1.25,share:.22},
+      {name:'Legendary', color:'#ffd15e',minSpeed:.44,maxSpeed:.46,bonus:1.5, share:.09},
+      {name:'Mythic',    color:'#ff87ac',minSpeed:.47,maxSpeed:.49,bonus:2,   share:.035},
+      {name:'Secret',    color:'#69fff1',minSpeed:.50,maxSpeed:.515,bonus:3,  share:.005}
+    ];
+    const oceanFish=[
+        ["🐟","Silver salmon",38,79],
+        ["🐠","Bluefin tuna",65,140],
+        ["🦈","Reef shark",90,199],
+        ["🐟","Swordfish",140,225],
+        ["🐠","Golden marlin",200,285],
+        ["🐉","Storm serpent",280,385],
+        ["🐋","Abyssal leviathan",390,540]
+      ];
+    const rare=.09;
+    const odds=[(1-rare)*.63,(1-rare)*.37,...rarities.slice(2).map(r=>rare*r.share)];
+    const game=document.getElementById('game');
+    const tackle=new THREE.Group();
+    scene.add(tackle);
+    tackle.visible=false;
+    const bobber=new THREE.Group();
+    tackle.add(bobber);
+    addBall(bobber,0,0,0,.13,.23,.13,mat('#e05242'));
+    addBall(bobber,0,.17,0,.14,.07,.14,mat('#fffbeb'));
+    const rodTip=new THREE.Vector3();
+    const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([rodTip,bobber.position]),new THREE.LineBasicMaterial({color:'#fff6d8'}));
+    line.frustumCulled=false;
+    tackle.add(line);
+    let cast=null;
+    const meter=document.getElementById('meter');
+    const zone=document.getElementById('catchZone');
+    const fishIcon=document.getElementById('reelFish');
+    const progressFill=document.getElementById('meterFill');
+    const percent=document.getElementById('reelPercent');
+    const zoneWidth=.28;
+    zone.style.width=zoneWidth*100+'%';
+    let chase=null;
+    meter.addEventListener('pointerdown',event=>{
+      event.stopPropagation();
+      if(!chase)return;
+      meter.setPointerCapture(event.pointerId);
+      chase.pointer=event.pointerId;
+    });
+    meter.addEventListener('lostpointercapture',()=>{if(chase)chase.pointer=null});
+
+    function fishCast(){
+      if(cast||performance.now()<introEnd)return;
+      const {x,z}=aboard?boat.position:player.position;
+      const island=aboard?null:regionAt(x,z)||(dockAt(x,z)?islandRegions[0]:null);
+      if(!aboard&&(!island||!onGround)){
+        showToast('Stand on shore or on the pier to cast.');
+        return;
+      }
+      // Walking faces local +Z. The skiff travels along local -Z.
+      const heading=aboard?boatHeading+Math.PI:player.rotation.y;
+      const dx=Math.sin(heading),dz=Math.cos(heading);
+      if((!aboard&&regionAt(x+4.1*dx,z+4.1*dz))||regionAt(x+5*dx,z+5*dz)||dockAt(x+5*dx,z+5*dz)){
+        showToast('Move to the water’s edge and face the sea to cast.');
+        return;
+      }
+      bobber.position.set(x+5*dx,sea.position.y+.1,z+5*dz);
+      tackle.visible=true;
+      cast={island};
+      setTimeout(bite,1800+Math.random()*3600);
+      showToast('The line drifts softly out…');
+    }
+
+    function hookFish(){
+      let tier=0,roll=Math.random();
+      while(tier<odds.length-1&&roll>=odds[tier])roll-=odds[tier++];
+      const rarity=rarities[tier];
+      const [,name,min,max]=oceanFish[tier];
+      const length=min+Math.floor(Math.random()*(max-min+1));
+      const variation=(rarity.maxSpeed-rarity.minSpeed)/2;
+      const baseSpeed=rarity.minSpeed+variation*(length-min)/(max-min);
+      return {rarity,name,length,baseSpeed,variation};
+    }
+
+    function bite(){
+      const hooked=hookFish(),rarity=hooked.rarity;
+      const label=document.getElementById('reelRarity');
+      label.textContent=rarity.name;
+      label.style.color=rarity.color;
+      fishIcon.querySelector('path').setAttribute('fill',rarity.color);
+      chase={hooked,fish:.5,bar:.5,speed:0,target:Math.random()<.5?.18:.82,progress:.32,age:0,pointer:null};
+      game.classList.add('reeling');
+      updateReeling(0);
+    }
+
+    function updateReeling(dt){
+      const c=chase;
+      c.age+=dt;
+      // Alternate destinations with varied distances and swimming speeds.
+      if(Math.abs(c.target-c.fish)<.015){
+        c.target=c.target>.5 ? .07+Math.random()*.32:.61+Math.random()*.32;
+        c.speed=0;
+      }
+      if(!c.speed)c.speed=c.hooked.baseSpeed+Math.random()*c.hooked.variation;
+      const direction=Math.sign(c.target-c.fish);
+      c.fish+=direction*Math.min(Math.abs(c.target-c.fish),dt*c.speed);
+      const held=keys.f||c.pointer!==null;
+      if(held||c.age>.45){
+        c.bar=THREE.MathUtils.clamp(c.bar+(held?1:-1)*dt*.52,zoneWidth/2,1-zoneWidth/2);
+      }
+      const inside=Math.abs(c.fish-c.bar)<=zoneWidth/2-.04;
+      if(c.age>.45)c.progress=THREE.MathUtils.clamp(c.progress+dt*(inside ? .19:-.115),0,1);
+      zone.style.left=c.bar*100+'%';
+      fishIcon.style.left=c.fish*100+'%';
+      fishIcon.style.transform='translate(-50%,-50%) scaleX('+direction+')';
+      meter.classList.toggle('tracking',inside);
+      progressFill.style.width=c.progress*100+'%';
+      percent.textContent=Math.floor(c.progress*100)+'%';
+      if(c.progress>=1||c.progress<=0)finishCast(c.progress>=1);
+    }
+
+    function finishCast(success){
+      const {island}=cast;
+      const {hooked}=chase;
+      cast=chase=null;
+      keys.f=false;
+      tackle.visible=false;
+      game.classList.remove('reeling');
+      if(success)recordCatch(island,hooked);
+      else showToast('The fish slipped away. Press F to cast again.');
+    }
+
+    function updateFishing(dt,time){
+      if(!cast)return;
+      if(chase)updateReeling(dt);
+      rod.localToWorld(rodTip.set(0,1.075,0));
+      bobber.position.y=sea.position.y+.1+Math.sin(time*2.1)*.045+(chase?Math.sin(time*15)*.12:0);
+      const points=line.geometry.attributes.position;
+      points.setXYZ(0,rodTip.x,rodTip.y,rodTip.z);
+      points.setXYZ(1,bobber.position.x,bobber.position.y,bobber.position.z);
+      points.needsUpdate=true;
+    }
     function toggleBoat(){if(aboard){let landing;if(dockAt(boat.position.x,boat.position.z)||Math.hypot(boat.position.x-12.8,boat.position.z+23.4)<4.5)landing={x:5.8,z:-24.5,y:dockSurfaceAt(5.8,-24.5)+.17};else for(const region of islandRegions){const dx=boat.position.x-region.x,dz=boat.position.z-region.z,q=region.id==='starting island'?Math.hypot(dx,dz)/20.05:Math.hypot(dx/region.rx,dz/region.rz);if(q<=1.18){const safeQ=Math.min(.88,q),scale=region.id==='starting island'?safeQ*20.05/Math.max(.001,Math.hypot(dx,dz)):safeQ/Math.max(.001,q);landing={x:region.x+dx*scale,z:region.z+dz*scale};landing.y=groundHeightAt(landing.x,landing.z)+.17;break}}if(!landing){showToast('Sail closer to an island to step ashore.');return}scene.attach(player);player.scale.set(1,1,1);player.rotation.set(0,Math.PI,0);player.position.set(landing.x,landing.y,landing.z);player.visible=true;aboard=false;boatSpeed=0;onGround=true;jumpVelocity=0;showToast('Back on shore.')}else if(Math.hypot(player.position.x-boat.position.x,player.position.z-boat.position.z)<5.2){aboard=true;boat.attach(player);player.scale.set(1/boat.scale.x,1/boat.scale.y,1/boat.scale.z);player.position.set(0,-.25,.25);player.rotation.set(0,Math.PI,0);player.visible=true;boatHeading=yaw;boat.rotation.y=boatHeading;showToast('Skiff ready — take a seat and steer with WASD.')}else showToast('Walk down the gangway to board the skiff.')}
-    window.addEventListener('keydown',event=>{const key=event.key.toLowerCase();if(key==='shift'){keys.shift=true;event.preventDefault()}if(key in keys){keys[key]=true;event.preventDefault()}if(key==='e'){toggleBoat();event.preventDefault()}if(key==='f'){fishCast();event.preventDefault()}if(event.code==='Space'){event.preventDefault();if(!aboard&&onGround&&(regionAt(player.position.x,player.position.z)||dockAt(player.position.x,player.position.z))){jumpVelocity=7.2;onGround=false}}if(event.key==='Escape')modal.classList.remove('open')});window.addEventListener('keyup',event=>{const key=event.key.toLowerCase();if(key in keys)keys[key]=false;if(key==='shift')keys.shift=false});
+    window.addEventListener('keydown',event=>{
+      if(event.key==='Escape')modal.classList.remove('open');
+      if(modal.classList.contains('open')||!game.classList.contains('active'))return;
+      const key=event.key.toLowerCase();
+      if(event.code==='KeyF'||key==='f'){
+        event.preventDefault();
+        if(event.repeat)return;
+        keys.f=true;
+        fishCast();
+      }else if(key in keys){
+        keys[key]=true;
+        event.preventDefault();
+      }else if(key==='e'){
+        event.preventDefault();
+        if(!cast&&!event.repeat)toggleBoat();
+      }else if(event.code==='Space'){
+        event.preventDefault();
+        if(!aboard&&onGround&&(regionAt(player.position.x,player.position.z)||dockAt(player.position.x,player.position.z))){
+          jumpVelocity=7.2;
+          onGround=false;
+        }
+      }
+    });
+    window.addEventListener('keyup',event=>{
+      const key=event.code==='KeyF'?'f':event.key.toLowerCase();
+      if(key in keys)keys[key]=false;
+    });
+    window.addEventListener('blur',()=>{
+      for(const key of Object.keys(keys))keys[key]=false;
+      if(chase)chase.pointer=null;
+    });
     player.position.z=6;player.rotation.y=Math.PI;player.position.y=groundHeightAt(0,6)+.17;camera.position.set(0,7.4,23);camera.lookAt(0,1,6);
-    let lastIslandName='starting island',voyageRefresh=0,shadowRefresh=0,streamRefresh=0;const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),time=clock.elapsedTime;scene.userData.waterUniforms.uTime.value=time;const actor=aboard?boat.position:player.position,island=regionAt(actor.x,actor.z),onDock=!aboard&&dockAt(actor.x,actor.z),inWater=!aboard&&!island&&!onDock,forward=Number(keys.w)-Number(keys.s),side=Number(keys.d)-Number(keys.a),walking=Boolean(forward||side),sprinting=keys.shift&&walking&&stamina>0;if(aboard){boatHeading+=(Number(keys.a)-Number(keys.d))*dt*1.05;const topSpeed=keys.shift?33:23,targetSpeed=(Number(keys.w)-Number(keys.s))*topSpeed;boatSpeed=THREE.MathUtils.damp(boatSpeed,targetSpeed,2.3,dt);const nx=boat.position.x-Math.sin(boatHeading)*boatSpeed*dt,nz=boat.position.z-Math.cos(boatHeading)*boatSpeed*dt;if(Math.abs(nx)<850&&Math.abs(nz)<850&&!boatShoreAt(nx,nz)&&!dockAt(nx,nz)){boat.position.x=nx;boat.position.z=nz}boat.rotation.y=boatHeading;boat.position.y=.08+Math.sin(time*2.4)*.025}else if(walking){const length=Math.hypot(forward,side),f=forward/length,s=side/length,dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*dt*(sprinting?10.2:6.4),dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*dt*(sprinting?10.2:6.4);let x=player.position.x+dx,z=player.position.z+dz;const anchor=island||islandRegions.find(item=>item.id===lastIslandName)||islandRegions[0],limit=125,ax=x-anchor.x,az=z-anchor.z,radius=Math.hypot(ax,az);if(radius>limit){x=anchor.x+ax*limit/radius;z=anchor.z+az*limit/radius}player.position.x=x;player.position.z=z;player.rotation.y=Math.atan2(dx,dz)}const activeIsland=regionAt(actor.x,actor.z);if(inWater){stamina=Math.max(0,stamina-22*dt);if(stamina===0)health=Math.max(0,health-12*dt)}else if(sprinting&&!aboard&&!onDock){stamina=Math.max(0,stamina-14*dt)}else stamina=Math.min(100,stamina+11*dt);if(activeIsland&&activeIsland.id!==lastIslandName){showToast(`Arrived at ${activeIsland.id}`);lastIslandName=activeIsland.id}else if(activeIsland)lastIslandName=activeIsland.id;staminaFill.style.width=`${stamina}%`;healthFill.style.width=`${health}%`;staminaValue.textContent=Math.ceil(stamina);healthValue.textContent=Math.ceil(health);staminaCard.classList.toggle('low',stamina<25);healthCard.classList.toggle('low',health<30);staminaNote.textContent=inWater?(stamina===0?'Exhausted in the water':'Swimming — find shore'):(aboard?'Resting aboard the skiff':sprinting?'Sprint!':'Ready to wander');healthNote.textContent=health===0?'You need a rest':(inWater&&stamina===0?'The cold water is hurting you':'Feeling good');const stride=walking?Math.sin(time*10):0;player.rotation.x=0;walkLegs.forEach((leg,i)=>{leg.rotation.x=aboard?-1.08:inWater?Math.sin(time*3.4+i*Math.PI)*.34:(onGround?stride*(i===0?1:-1)*.58:-.55);leg.rotation.z=inWater?Math.sin(time*3.4+i*Math.PI)*.12:0});walkArms.forEach((arm,i)=>{arm.rotation.x=aboard?-.1:inWater?-.28+Math.sin(time*2.4+i*Math.PI)*.2:(onGround?stride*(i===0?-1:1)*.34:Math.sin(time*8+i)*.12);arm.rotation.z=aboard?(i===0?-.14:.14):inWater?(i===0?-.9:.9)+Math.sin(time*2.4+i*Math.PI)*.12:(onGround?(i===0?-.12:.12)+(walking?Math.cos(time*10)*.08:Math.sin(time*1.6)*.025):(i===0?-.65:.65))});const groundY=inWater?-.95:(onDock?dockSurfaceAt(player.position.x,player.position.z)+.17:groundHeightAt(player.position.x,player.position.z)+.17);if(!aboard){if(!onGround){jumpVelocity-=18*dt;player.position.y+=jumpVelocity*dt;if(player.position.y<=groundY){player.position.y=groundY;jumpVelocity=0;onGround=true}}else{const targetY=groundY+(inWater?Math.sin(time*2.5)*.025:(walking?Math.abs(Math.sin(time*10))*.045:Math.sin(time*1.5)*.012));player.position.y=inWater?THREE.MathUtils.lerp(player.position.y,targetY,Math.min(1,dt*3)):targetY}}const focus=aboard?boat.position:player.position;skyFollow.position.set(focus.x,0,focus.z);for(const cloud of skyClouds){cloud.position.x+=dt*2.2;if(cloud.position.x>390)cloud.position.x=-390}const birdCenter=activeIsland||islandRegions.reduce((nearest,item)=>Math.hypot(item.x-focus.x,item.z-focus.z)<Math.hypot(nearest.x-focus.x,nearest.z-focus.z)?item:nearest,islandRegions[0]);for(const bird of gulls){const angle=time*.16+bird.phase;bird.group.position.set(birdCenter.x+Math.cos(angle)*bird.radius,birdCenter.base+13+Math.sin(time*2.2+bird.phase)*1.2,birdCenter.z+Math.sin(angle)*bird.radius);bird.group.rotation.y=angle+Math.PI/2;bird.group.rotation.z=Math.sin(time*2.7+bird.phase)*.08}if(time-shadowRefresh>.3){gameSun.position.set(focus.x-30,focus.y+48,focus.z-24);gameSun.target.position.set(focus.x,focus.y,focus.z);gameSun.target.updateMatrixWorld();shadowRefresh=time}if(time-streamRefresh>1){streamIslandDetails(focus.x,focus.z);streamRefresh=time}if(time-voyageRefresh>.25){updateVoyage(activeIsland,focus.x,focus.z,aboard);voyageRefresh=time}for(const beacon of routeBeacons.values())beacon.children[1].position.y=27.5+Math.sin(time*2.2)*.8;const target=aboard?new THREE.Vector3(boat.position.x+Math.sin(boatHeading)*24,boat.position.y+10,boat.position.z+Math.cos(boatHeading)*24):new THREE.Vector3(player.position.x+Math.sin(yaw)*17,player.position.y+5.8+pitch*1.5,player.position.z+Math.cos(yaw)*17);camera.position.lerp(target,.09);camera.lookAt(focus.x,focus.y+(aboard?1:1),focus.z);gameRenderer.render(scene,camera)}animate();
+    let lastIslandName='starting island',voyageRefresh=0,shadowRefresh=0,streamRefresh=0;const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),time=clock.elapsedTime;scene.userData.waterUniforms.uTime.value=time;const actor=aboard?boat.position:player.position,island=regionAt(actor.x,actor.z),onDock=!aboard&&dockAt(actor.x,actor.z),inWater=!aboard&&!island&&!onDock,forward=Number(keys.w)-Number(keys.s),side=Number(keys.d)-Number(keys.a),walking=Boolean(forward||side),sprinting=keys.shift&&walking&&stamina>0;if(aboard){boatHeading+=(Number(keys.a)-Number(keys.d))*dt*1.05;const topSpeed=keys.shift?33:23,targetSpeed=(Number(keys.w)-Number(keys.s))*topSpeed;boatSpeed=THREE.MathUtils.damp(boatSpeed,targetSpeed,2.3,dt);const nx=boat.position.x-Math.sin(boatHeading)*boatSpeed*dt,nz=boat.position.z-Math.cos(boatHeading)*boatSpeed*dt;if(Math.abs(nx)<850&&Math.abs(nz)<850&&!boatShoreAt(nx,nz)&&!dockAt(nx,nz)){boat.position.x=nx;boat.position.z=nz}boat.rotation.y=boatHeading;boat.position.y=.08+Math.sin(time*2.4)*.025}else if(walking){const length=Math.hypot(forward,side),f=forward/length,s=side/length,dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*dt*(sprinting?10.2:6.4),dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*dt*(sprinting?10.2:6.4);let x=player.position.x+dx,z=player.position.z+dz;const anchor=island||islandRegions.find(item=>item.id===lastIslandName)||islandRegions[0],limit=125,ax=x-anchor.x,az=z-anchor.z,radius=Math.hypot(ax,az);if(radius>limit){x=anchor.x+ax*limit/radius;z=anchor.z+az*limit/radius}player.position.x=x;player.position.z=z;player.rotation.y=Math.atan2(dx,dz)}const activeIsland=regionAt(actor.x,actor.z);if(inWater){stamina=Math.max(0,stamina-22*dt);if(stamina===0)health=Math.max(0,health-12*dt)}else if(sprinting&&!aboard&&!onDock){stamina=Math.max(0,stamina-14*dt)}else stamina=Math.min(100,stamina+11*dt);if(activeIsland&&activeIsland.id!==lastIslandName){showToast(`Arrived at ${activeIsland.id}`);lastIslandName=activeIsland.id}else if(activeIsland)lastIslandName=activeIsland.id;staminaFill.style.width=`${stamina}%`;healthFill.style.width=`${health}%`;staminaValue.textContent=Math.ceil(stamina);healthValue.textContent=Math.ceil(health);staminaCard.classList.toggle('low',stamina<25);healthCard.classList.toggle('low',health<30);staminaNote.textContent=inWater?(stamina===0?'Exhausted in the water':'Swimming — find shore'):(aboard?'Resting aboard the skiff':sprinting?'Sprint!':'Ready to wander');healthNote.textContent=health===0?'You need a rest':(inWater&&stamina===0?'The cold water is hurting you':'Feeling good');const stride=walking?Math.sin(time*10):0;player.rotation.x=0;walkLegs.forEach((leg,i)=>{leg.rotation.x=aboard?-1.08:inWater?Math.sin(time*3.4+i*Math.PI)*.34:(onGround?stride*(i===0?1:-1)*.58:-.55);leg.rotation.z=inWater?Math.sin(time*3.4+i*Math.PI)*.12:0});walkArms.forEach((arm,i)=>{arm.rotation.x=aboard?-.1:inWater?-.28+Math.sin(time*2.4+i*Math.PI)*.2:(onGround?stride*(i===0?-1:1)*.34:Math.sin(time*8+i)*.12);arm.rotation.z=aboard?(i===0?-.14:.14):inWater?(i===0?-.9:.9)+Math.sin(time*2.4+i*Math.PI)*.12:(onGround?(i===0?-.12:.12)+(walking?Math.cos(time*10)*.08:Math.sin(time*1.6)*.025):(i===0?-.65:.65))});const groundY=inWater?-.95:(onDock?dockSurfaceAt(player.position.x,player.position.z)+.17:groundHeightAt(player.position.x,player.position.z)+.17);if(!aboard){if(!onGround){jumpVelocity-=18*dt;player.position.y+=jumpVelocity*dt;if(player.position.y<=groundY){player.position.y=groundY;jumpVelocity=0;onGround=true}}else{const targetY=groundY+(inWater?Math.sin(time*2.5)*.025:(walking?Math.abs(Math.sin(time*10))*.045:Math.sin(time*1.5)*.012));player.position.y=inWater?THREE.MathUtils.lerp(player.position.y,targetY,Math.min(1,dt*3)):targetY}}const focus=aboard?boat.position:player.position;skyFollow.position.set(focus.x,0,focus.z);for(const cloud of skyClouds){cloud.position.x+=dt*2.2;if(cloud.position.x>390)cloud.position.x=-390}const birdCenter=activeIsland||islandRegions.reduce((nearest,item)=>Math.hypot(item.x-focus.x,item.z-focus.z)<Math.hypot(nearest.x-focus.x,nearest.z-focus.z)?item:nearest,islandRegions[0]);for(const bird of gulls){const angle=time*.16+bird.phase;bird.group.position.set(birdCenter.x+Math.cos(angle)*bird.radius,birdCenter.base+13+Math.sin(time*2.2+bird.phase)*1.2,birdCenter.z+Math.sin(angle)*bird.radius);bird.group.rotation.y=angle+Math.PI/2;bird.group.rotation.z=Math.sin(time*2.7+bird.phase)*.08}if(time-shadowRefresh>.3){gameSun.position.set(focus.x-30,focus.y+48,focus.z-24);gameSun.target.position.set(focus.x,focus.y,focus.z);gameSun.target.updateMatrixWorld();shadowRefresh=time}if(time-streamRefresh>1){streamIslandDetails(focus.x,focus.z);streamRefresh=time}if(time-voyageRefresh>.25){updateVoyage(activeIsland,focus.x,focus.z,aboard);voyageRefresh=time}for(const beacon of routeBeacons.values())beacon.children[1].position.y=27.5+Math.sin(time*2.2)*.8;const target=aboard?new THREE.Vector3(boat.position.x+Math.sin(boatHeading)*24,boat.position.y+10,boat.position.z+Math.cos(boatHeading)*24):new THREE.Vector3(player.position.x+Math.sin(yaw)*17,player.position.y+5.8+pitch*1.5,player.position.z+Math.cos(yaw)*17);camera.position.lerp(target,.09);camera.lookAt(focus.x,focus.y+(aboard?1:1),focus.z);updateFishing(dt,time);gameRenderer.render(scene,camera)}animate();
   </script>
 </body>
 </html>
