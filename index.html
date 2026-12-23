@@ -1718,7 +1718,8 @@ function updateReeling(dt){
   c.fish+=direction*Math.min(Math.abs(c.target-c.fish),dt*c.speed);
   const held=keys.has('KeyF')||c.pointer!==null;
   // Ease into turns without reducing the speed needed to track fast fish.
-  const targetVelocity=held ? .52 : c.age>.45 ? -.52 : 0;
+  const barSpeed=.65;
+  const targetVelocity=held ? barSpeed : c.age>.45 ? -barSpeed : 0;
   c.barVelocity=THREE.MathUtils.damp(c.barVelocity,targetVelocity,10,dt);
   const nextBar=c.bar+c.barVelocity*dt;
   c.bar=THREE.MathUtils.clamp(nextBar,zoneWidth/2,1-zoneWidth/2);
