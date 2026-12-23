@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#aad8ce"><title>Stillwater — a little fishing game</title>
@@ -309,6 +309,235 @@
 #gameVolume{min-width:48px;flex:1;width:100%;accent-color:#17645d}
 #gameMute{min-width:76px}
 #settings{max-height:92dvh;overflow:auto}
+.systems-panel{position:fixed;z-index:20;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(1100px,calc(100vw - 32px));height:min(860px,calc(100dvh - 32px));padding:24px;border:1px solid #8cc9b588;border-radius:20px;background:linear-gradient(145deg,#102f35f5,#123f43f5 62%,#143a3cf5);color:#eaf3d9;box-shadow:0 28px 100px #06191dcc;backdrop-filter:blur(16px);overflow:hidden}
+.systems-panel.open{display:flex;flex-direction:column}
+.systems-head{flex:none;padding-bottom:14px;border-bottom:1px solid #d5e9d51c}
+.systems-head .mono{color:#91c7ac;font-size:10px;letter-spacing:.18em}
+.systems-head h2{margin:5px 0 0;color:#f4efd8;font:600 clamp(25px,3vw,36px)/1 Fraunces,serif;letter-spacing:-.03em}
+.panel-close{width:38px;height:38px;border:1px solid #c7dfc544;border-radius:50%;background:#ffffff0b;color:#eaf3d9;font-size:24px}
+.panel-close:hover{background:#ffffff1a}
+.systems-tabs{flex:none;display:flex;gap:7px;margin:12px 0 14px;padding:4px;border:1px solid #b1d0bb22;border-radius:11px;background:#081f25a6}
+.systems-tabs button{min-width:108px;padding:9px 14px;border:1px solid transparent;border-radius:8px;background:transparent;color:#a8c8b7;font-size:12px;font-weight:700}
+.systems-tabs button[aria-pressed=true]{border-color:#bce4ab66;background:linear-gradient(120deg,#275c52,#1b4946);color:#f5f0d7;box-shadow:inset 0 1px #ffffff18}
+.systems-view{display:none;overflow:hidden;min-height:0}
+.systems-view.active{display:flex;flex:1;flex-direction:column;gap:10px}
+#inventoryView .score-card{flex:none;margin:0;padding:12px 16px;border:1px solid #aad5b52b;border-radius:11px;background:linear-gradient(100deg,#184f50,#1a5d53);color:#f0f1d8}
+#inventoryView .score-card .label{color:#b4d7bb}
+#inventoryView .score-card strong{font:600 24px Fraunces,serif}
+#inventoryView .score-card small{color:#a9d2b9}
+.score-coins{color:#f0d489}
+.level-card{flex:none;display:grid;grid-template-columns:auto minmax(70px,1fr) auto;align-items:center;gap:12px;padding:3px 4px;color:#e4eedb}
+.level-card>strong{font:600 15px Fraunces,serif}
+.xp-track{height:6px;border-radius:8px;background:#061d24;overflow:hidden}
+.xp-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#61ba9d,#e6d48f)}
+.quest-line{color:#9fc3b1;font-size:11px;text-align:right}
+.inventory-heading,.index-heading{flex:none;display:flex;justify-content:space-between;color:#9fc7b0;font:10px 'DM Mono',monospace;letter-spacing:.16em}
+.inventory-grid{flex:1;min-height:0;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:7px}
+.inventory-slot{position:relative;display:flex;min-width:0;min-height:0;aspect-ratio:auto;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;border:1px solid #9fc2ad36;border-radius:9px;background:linear-gradient(145deg,#1d4445,#15363b);color:#e8f0d9;text-align:center;box-shadow:inset 0 1px #ffffff12;overflow:hidden}
+.inventory-slot:hover{border-color:#b7d98f;background:linear-gradient(145deg,#29544c,#1b4143)}
+.inventory-slot.empty{color:#668881}
+.inventory-picture{width:min(42px,65%);height:min(42px,65%);opacity:.9}
+.inventory-slot span{width:100%;font-size:10px;line-height:1.1;white-space:nowrap;text-overflow:ellipsis}
+.inventory-slot i{position:absolute;top:5px;right:6px;color:#8ab0a0;font:9px 'DM Mono',monospace}
+.inventory-pager,.index-pager{flex:none;display:flex;align-items:center;justify-content:center;gap:10px}
+.inventory-pager button,.index-pager button{width:34px;height:30px;border:1px solid #9fc2ad44;border-radius:7px;background:#1a4143;color:#e9f1d9;font-size:19px}
+.inventory-pager button:disabled,.index-pager button:disabled{opacity:.35}
+.inventory-hotbar-label{flex:none;color:#9fc7b0;font:10px 'DM Mono',monospace;letter-spacing:.12em}
+.inventory-hotbar{flex:none;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;min-width:0}
+.inventory-hotbar .hotbar-slot{width:auto;height:68px;min-height:0;padding:5px;border:1px solid #9fc2ad44;border-radius:9px;background:#102e35;color:#eaf3d9;box-shadow:inset 0 1px #ffffff10}
+.inventory-hotbar .hotbar-slot.active{border:2px solid #e8c67b;background:#1a4847;box-shadow:0 0 0 2px #e8c67b22}
+.inventory-hotbar .hotbar-key{top:4px;left:5px;color:#9bc1ae}
+.inventory-hotbar .hotbar-picture{width:25px;height:25px;margin:8px auto 0}
+.inventory-hotbar .hotbar-name{position:static;display:block;width:100%;font-size:9px!important;line-height:1.1!important;color:#bed3bd;text-align:center}
+.index-heading{margin-top:1px}
+.index-grid{flex:1;min-height:0;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);align-content:stretch;gap:7px}
+.fish-index-card{display:flex;min-width:0;align-items:center;gap:9px;padding:9px 11px;border:0;border-bottom:1px solid #a6cbbc2b;border-radius:0;background:linear-gradient(90deg,#1d4344a8,transparent);color:#e7f0dc;font-size:11px}
+.fish-index-card.discovered{border-left:3px solid var(--rarity)}
+.fish-index-card.unknown{opacity:.62}
+.fish-index-card strong{min-width:0;display:flex;align-items:center;gap:7px;font-size:11px;line-height:1.15}
+.fish-index-card .mono{margin:0 0 0 auto!important;color:var(--rarity)!important;font-size:8px;white-space:nowrap}
+.fish-index-picture{flex:none;width:25px;height:25px;filter:drop-shadow(0 2px 3px #0007)}
+#indexView details{flex:none;border:1px solid #a6cbbc2b;border-radius:9px;background:#0d272e}
+#indexView summary{padding:9px 12px;color:#e6eed8;font-size:12px;font-weight:700;cursor:pointer}
+#indexView summary span{float:right;color:#9dc8b2;font:10px 'DM Mono',monospace}
+#indexView details[open]{display:flex;flex:1;min-height:0;flex-direction:column;gap:6px;overflow:hidden}
+#indexView details[open]>summary{flex:none}
+#indexView details[open]>.secret-card{flex:0 0 170px;min-height:0;overflow:hidden}
+#indexView details[open] #jerryPortrait{height:42px;overflow:hidden}
+#indexView details[open] #jerryPortrait img{max-height:42px}
+#indexView details[open] #fishGuide{flex:1;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:4px;overflow:hidden}
+#indexView:has(details[open]) .index-heading,#indexView:has(details[open]) #fishIndex,#indexView:has(details[open]) .index-pager{display:none}
+#indexView details[open] .secret-card{padding:8px;font-size:10px}
+#indexView details[open] #jerryPortrait img{max-height:68px}
+#indexView details[open] #jerryHint{margin:3px 0 6px}
+#indexView details[open] #jerryPort{padding:6px 9px}
+#fishGuide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px}
+#fishGuide .guide-row{padding:5px 7px;border:1px solid #a6cbbc22;border-radius:6px;background:#173d3f;font-size:9px;line-height:1.25}
+#fishGuide .guide-row div{margin-bottom:3px}
+#fishGuide .rarity-tag{padding:3px 5px;font-size:8px}
+.skill-grid{flex:1;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto repeat(2,minmax(0,1fr));gap:10px}
+.skill-grid>.mono{align-self:center;color:#e9ce8a;font-size:11px}
+.skill-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;align-content:stretch;align-items:center;gap:5px 12px;min-width:0;padding:14px 16px 14px 20px;border:1px solid #84bda544;border-radius:10px;background:linear-gradient(115deg,#1a4a4b,#14373d 70%);color:#e9f0db;box-shadow:inset 0 1px #ffffff10}
+.skill-card:before{position:absolute;left:8px;top:14px;bottom:14px;width:3px;border-radius:3px;background:linear-gradient(#e9cf8a,#70c4a6);content:""}
+.skill-card>strong{font:600 17px Fraunces,serif}
+.skill-card>div:nth-of-type(1){grid-column:1;color:#a9c7b6;font-size:11px!important}
+.skill-card>div:nth-of-type(2){grid-column:1;color:#e6cd8d;font-size:9px}
+.skill-card button{grid-column:2;grid-row:1/4;max-width:118px;padding:9px 11px;border:1px solid #d6c78455;border-radius:7px;background:#d6bd75;color:#173b35;font-size:10px;font-weight:800}
+.skill-card button:disabled{border-color:#718d7655;background:#29484a;color:#90aaa0}
+.game-content:has(.systems-panel.open) .system-buttons,.game-content:has(.systems-panel.open) .systems-hotbar{display:none}
+
+.settings-dialog{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:20px;border:1px solid #f4e7c955;background:#11383d;color:#eef1db;overflow:hidden}
+#settings[open]{display:flex;flex-direction:column}
+#settings[open]{overflow:hidden}
+.settings-dialog::backdrop{background:#061a20d9;backdrop-filter:blur(6px)}
+.settings-head{flex:none}
+.settings-head h2{color:#f1edda;font-size:27px}
+.settings-copy{flex:none;margin:5px 0 7px;color:#a8c9b8;font-size:12px}
+.sound-controls{flex:none;min-height:38px;margin:5px 0 8px;padding:6px 10px;background:#19474a;color:#e9efdb}
+.control-list{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.control-row{min-width:0;min-height:34px;padding:5px 8px;border:1px solid #93bda52b;border-radius:7px;background:#153f43;color:#d9e8d8;font-size:10px}
+.control-row kbd,.keybind-button{padding:4px 6px;border:1px solid #ddcd8b55;border-radius:5px;background:#d8c77e;color:#173b35;font:10px 'DM Mono',monospace}
+#keybindNotice{flex:none;min-height:18px;color:#e8cb86;font-size:11px}
+#resetKeybinds,.settings-done{min-height:34px;margin-top:5px;padding:8px 12px}
+.settings-dialog form{flex:none}
+
+#chart{width:min(1040px,calc(100vw - 24px));height:min(860px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);padding:18px;overflow:hidden;border:1px solid #eddfa888;background:#10383f;color:#eaf1dd}
+#chart[open]{display:flex;flex-direction:column;overflow:hidden}
+#chart::backdrop{background:#061a20dc;backdrop-filter:blur(6px)}
+#chart h2{color:#f2ecd6}
+#chart header,#chart footer{flex:none}
+#chart footer{flex-wrap:wrap;color:#b2ccba}
+#chartGrid{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 280px;gap:12px;margin:12px 0}
+#seaMap{min-width:0;min-height:0;aspect-ratio:1;align-self:center}
+#portsList{min-width:0;min-height:0;overflow:hidden}
+#portsList>div{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(32px,1fr);align-content:stretch;gap:4px;padding:0;overflow:hidden}
+#portsList button{min-width:0;min-height:0;justify-content:flex-start;gap:4px;padding:5px 4px;border:1px solid #dddfce;border-radius:6px;background:#f8f3df;color:#244b49;font-size:10px;line-height:1.15;overflow:hidden}
+#portsList b{flex:none;width:19px;padding:3px 0;font-size:9px}
+#portsList button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#portsList small{font-size:8px}
+
+#guide{width:min(940px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:20px;overflow:hidden;border:1px solid #eddfa888;background:#10383f;color:#eaf1dd}
+#guide[open]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+#guide h2,#guide form{grid-column:1/-1}
+#guide h2{margin:0 0 6px;color:#f2ecd6;font:600 26px Fraunces,serif}
+#guide p{margin:5px 0;padding:9px 11px;border-left:2px solid #6ab49b;background:#164348;color:#c3d6c4;font-size:11px;line-height:1.4}
+#guide kbd{padding:1px 4px;border:1px solid #d6c78455;border-radius:4px;background:#d8c77e;color:#173b35;font:9px 'DM Mono',monospace}
+#guide form{text-align:right}
+#guide::backdrop{background:#061a20d9;backdrop-filter:blur(6px)}
+
+.shop-card{display:flex;flex-direction:column;width:min(620px,100%);max-height:calc(100dvh - 24px);padding:18px;overflow:hidden;background:#10383f;color:#eaf1dd;border:1px solid #eddfa888}
+.shop-head h2{color:#f2ecd6;font-size:25px}
+.shop-copy{flex:none;margin:5px 0 9px;color:#b2ccba;font-size:11px;line-height:1.35}
+.shop-wallet{flex:none;margin:0 0 8px;padding:7px 10px;background:#19474a;color:#d6cd8e}
+#shopMode:not([hidden]){flex:none;margin:0 0 7px}
+#saleReceipt:not(:empty){flex:none;margin:0 0 6px;color:#e9cf8a}
+.rod-options{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.rod-option{min-height:0;flex:1;padding:7px 9px;border-color:#94baa533;border-radius:8px;background:#174145;color:#eaf1dd}
+.rod-option-name{font-size:12px}
+.rod-option-stats{color:#a9c4b4;font-size:9px;line-height:1.35}
+.rod-option button{flex:none;padding:7px 8px;background:#d6bd75;color:#173b35;font-size:9px}
+.rod-swatch{width:31px;height:31px}
+.sale-pager{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;padding:3px;color:#b8d0bc;font:10px 'DM Mono',monospace}
+.sale-pager button{width:28px;height:26px;border:1px solid #93bda544;border-radius:6px;background:#19474a;color:#eaf1dd;font-size:17px}
+.sale-pager button:disabled{opacity:.35}
+.sell-all{flex:none;padding:8px 10px;background:#d6bd75;color:#173b35}
+
+#opening{overflow:hidden}
+.memory-frame{max-height:100%;overflow:hidden}
+.memory-art svg{max-height:55dvh;object-fit:contain}
+.death-screen,.replace-fish-dialog,#warden{overflow:hidden}
+
+@media(max-width:700px){
+  .systems-panel{width:calc(100vw - 16px);height:calc(100dvh - 16px);padding:13px;border-radius:15px}
+  .systems-head{padding-bottom:10px}
+  .systems-tabs{gap:4px;margin:8px 0 10px;padding:3px}
+  .systems-tabs button{flex:1;min-width:0;padding:8px 4px;font-size:10px}
+  .systems-view.active{gap:7px}
+  .level-card{grid-template-columns:auto minmax(30px,1fr);gap:5px 8px}
+  .quest-line{grid-column:1/-1;text-align:left;font-size:9px}
+  .inventory-grid{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:4px}
+  .inventory-slot{gap:2px;padding:3px;border-radius:6px}
+  .inventory-picture{width:min(25px,65%);height:min(25px,65%)}
+  .inventory-slot span{font-size:6px}
+  .inventory-slot i{top:3px;right:4px;font-size:7px}
+  .inventory-hotbar{gap:3px}
+  .inventory-hotbar .hotbar-slot{height:54px;padding:3px}
+  .inventory-hotbar .hotbar-picture{width:20px;height:20px;margin-top:7px}
+  .inventory-hotbar .hotbar-name{font-size:6px!important}
+  .index-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .fish-index-card{gap:5px;padding:5px}
+  .fish-index-card strong{font-size:9px}
+  .fish-index-picture{width:20px;height:20px}
+  .fish-index-card .mono{font-size:7px}
+  #fishGuide{gap:4px}
+  #fishGuide .guide-row{padding:4px;font-size:8px}
+  .skill-grid{gap:6px}
+  .skill-card{gap:4px;padding:9px 8px 9px 14px}
+  .skill-card>strong{font-size:14px}
+  .skill-card>div:nth-of-type(1){font-size:9px!important}
+  .skill-card button{max-width:80px;padding:7px 5px;font-size:8px}
+  .settings-dialog{width:calc(100vw - 16px);padding:12px}
+  .settings-head h2{font-size:22px}
+  .settings-copy{font-size:10px}
+  .sound-controls{gap:7px;font-size:10px}
+  .control-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+  .control-row{min-height:32px;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:2px 5px;font-size:9px}
+  .control-row kbd,.keybind-button{padding:1px 4px;font-size:8px}
+  #chart{width:calc(100vw - 16px);height:calc(100dvh - 16px);padding:12px}
+  #chart h2{font-size:22px}
+  #chartGrid{grid-template-columns:1fr;grid-template-rows:min(28dvh,230px) minmax(0,1fr);gap:8px;margin:8px 0}
+  #seaMap{width:min(100%,28dvh);justify-self:center}
+  #portsList>div{grid-auto-rows:minmax(26px,1fr);gap:3px}
+  #portsList button{font-size:9px}
+  #chart footer{gap:5px;font-size:9px}
+  #chart footer button{font-size:9px;padding:6px 8px}
+  #guide{width:calc(100vw - 16px);padding:12px}
+  #guide[open]{grid-template-columns:1fr;gap:2px}
+  #guide p{padding:5px 7px;font-size:10px;line-height:1.3}
+  .shop-card{padding:13px}
+  .rod-option{gap:7px;padding:6px}
+  .rod-option-stats{font-size:8px}
+  .rod-option button{padding:6px;font-size:8px}
+}
+@media(max-width:700px) and (max-height:600px){
+  .settings-copy{display:none}
+  .sound-controls{min-height:30px;margin:2px 0 4px;padding:4px 6px}
+  .control-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .control-row{min-height:27px;padding:1px 3px;font-size:7px}
+  .control-row>span{font-size:7px;white-space:nowrap}
+  .control-row kbd,.keybind-button{padding:1px 3px;font-size:7px}
+  .systems-panel{padding:9px}
+  .systems-tabs{margin:5px 0 6px}
+  .inventory-hotbar .hotbar-slot{height:44px}
+  .inventory-grid{grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:3px}
+  #indexView details[open]>.secret-card{flex-basis:110px;padding:5px;font-size:9px}
+  #indexView details[open] #jerryPortrait{display:none}
+  #indexView details[open] #jerryHint{margin:2px 0 4px;font-size:8px}
+  #indexView details[open] #jerryPort{padding:4px 6px;font-size:8px}
+  #indexView details[open] #fishGuide{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:2px}
+  #fishGuide .guide-row{padding:2px;font-size:7px;line-height:1.15}
+  #fishGuide .rarity-tag{padding:2px 3px;font-size:7px}
+  #chartGrid{grid-template-rows:min(25dvh,170px) minmax(0,1fr)}
+  #chart footer span{font-size:8px}
+  #guide{padding:8px}
+  #guide h2{font-size:22px}
+  #guide p{margin:2px 0;padding:3px 5px;font-size:9px;line-height:1.2}
+  #guide .close-log{padding:6px 9px;font-size:10px}
+  #portsList>div{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(16px,1fr);gap:2px}
+  #portsList button{gap:2px;padding:2px;font-size:7px;line-height:1}
+  #portsList b{width:15px;padding:1px 0;font-size:7px}
+  #portsList small{display:none}
+}
+@media(max-height:520px){
+  .memory-frame{padding:8px 12px}
+  .memory-top{margin-bottom:6px}
+  .memory-art svg{max-height:32dvh}
+  .memory-progress{margin:8px 0}
+  .memory-footer{min-height:0;gap:6px}
+  .memory-text{min-height:0;font-size:clamp(15px,4vw,18px)}
+  .memory-actions{gap:5px}
+  #opening .memory-next{min-width:0;padding:9px 12px}
+}
 html:has(#catchReveal[open]){overflow:hidden}
 #game.showing-catch .game-shell{visibility:hidden}
 #catchReveal{
@@ -353,7 +582,7 @@ html:has(#catchReveal[open]){overflow:hidden}
   <div class="play-wrap"><button class="play-button" id="startButton" aria-label="Play" onclick="startGame()"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M16 9.8c0-1.6 1.8-2.5 3.1-1.6l21 14.2c1.2.8 1.2 2.5 0 3.3l-21 14.2c-1.3.9-3.1 0-3.1-1.6V9.8Z"/></svg></button><div class="play-caption">Begin your story</div></div>
   <div class="home-hint">A quiet shore. A line waiting.</div>
 </main>
-<dialog id="guide" class="survival-card" style="max-width:min(390px,90vw);padding:24px">
+<dialog id="guide" class="survival-card">
 <h2>How to play</h2><p>Walk with <kbd data-bound-key="moveForward"></kbd>, <kbd data-bound-key="moveLeft"></kbd>, <kbd data-bound-key="moveBackward"></kbd>, and <kbd data-bound-key="moveRight"></kbd>. Hold <kbd data-bound-key="sprint"></kbd> to sprint and press <kbd data-bound-key="jump"></kbd> to jump. Press <kbd data-bound-key="rod"></kbd> to stow or equip your rod, or use hotbar slot <kbd data-bound-key="hotbar1"></kbd>. Use the look keys or drag to look around.</p>
 <p>Press <kbd data-bound-key="chart"></kbd> to open the sea chart and select a pier. Follow the bearing and steer around land. Fish from the pier or visit the ponds northwest of the dock and east of the cabin. Press <kbd data-bound-key="cast"></kbd> to cast. When a fish bites, hold it to move the small bar right and release to move left. Keep the fish inside until the meter fills. Open your inventory with <kbd data-bound-key="inventory"></kbd>.</p>
 <p>To bring your pet Jerry home, catch all 14 other species and land on <span id="jerryIsland">the last island on the sea chart</span>. Cast from its shore or pier and defeat the Tide Warden. Your fish guide tracks your progress.</p>
@@ -414,6 +643,11 @@ html:has(#catchReveal[open]){overflow:hidden}
 <div class="systems-hotbar" id="systemsHotbar"></div>
 <section class="systems-panel" id="systemsPanel" aria-label="Player systems">
   <div class="systems-head"><div><div class="mono">PLAYER COLLECTION</div><h2 id="systemsTitle">Inventory</h2></div><button class="panel-close" onclick="closeSystems()" aria-label="Close">×</button></div>
+  <nav class="systems-tabs" aria-label="Player menus">
+    <button type="button" data-system-menu="inventory" aria-pressed="true">Inventory</button>
+    <button type="button" data-system-menu="index" aria-pressed="false">Fish Index</button>
+    <button type="button" data-system-menu="skills" aria-pressed="false">Skill Tree</button>
+  </nav>
   <div class="systems-view active" id="inventoryView">
     <div class="score-card"><div><div class="label mono">Today’s total</div><strong><span id="total">0</span> <small>cm</small></strong></div><div class="score-coins">◉ <span id="coins">35</span> COINS</div></div>
     <div class="level-card"><strong id="levelTitle">Level 1</strong><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div><div class="quest-line" id="questText">Talk to Milo on the dock</div></div>
@@ -431,7 +665,7 @@ html:has(#catchReveal[open]){overflow:hidden}
   <div id="jerryProgress"></div>
   <p id="jerryHint"></p>
   <button id="jerryPort" title="Set course for the last island"></button>
-</section><div id="fishGuide"></div></details><div class="index-grid" id="fishIndex"></div></div><div class="systems-view" id="skillsView"><div class="skill-grid" id="skillTree"></div></div></section>
+</section><div id="fishGuide"></div></details><div class="index-heading"><span>SPECIES</span><span id="indexPageLabel">PAGE 1 / 12</span></div><div class="index-grid" id="fishIndex"></div><div class="index-pager"><button type="button" data-index-step="-1" aria-label="Previous fish index page">‹</button><button type="button" data-index-step="1" aria-label="Next fish index page">›</button></div></div><div class="systems-view" id="skillsView"><div class="skill-grid" id="skillTree"></div></div></section>
 <div class="view" id="view"><div class="status mono" id="status">EXPLORE THE SHORE · <span>READY</span></div><div class="walk-hint">WASD Move · Arrows / drag Look · Shift Sprint · Space Jump · E Interact · F Cast / Reel · R Stow · Esc Home</div><div class="level-hud" id="levelHud">LEVEL 1 · 0 / 100 XP</div><div class="crosshair"></div><div class="water-indicator" id="waterIndicator"><span class="ping-dot"></span>OCEAN</div><div class="water-indicator" id="questIndicator"><span class="ping-dot"></span><span id="questLabel">CAVE KEY</span></div><div class="touch-controls"><button data-move="KeyW" aria-label="Move forward">↑</button><button data-move="KeyA" aria-label="Move left">←</button><button data-move="KeyS" aria-label="Move backward">↓</button><button data-move="KeyD" aria-label="Move right">→</button></div><div class="meter" id="meter">
   <div class="reel-head"><span><b id="reelRarity"></b> &middot; KEEP FISH IN BAR</span><span id="reelPercent"></span></div>
   <div class="reel-track">
@@ -1514,8 +1748,9 @@ function pictureIcon(kind,color='#62a973'){
 }
 const inventory=Array(100).fill(null),hotbar=Array(10).fill(null);
 hotbar[0]={kind:'rod',id:'starter',name:'Old Faithful'};
-let activeHotbar=0,skillPoints=3,inventoryPage=0;
+let activeHotbar=0,skillPoints=3,inventoryPage=0,indexPage=0;
 const inventoryPageSize=27;
+const indexPageSize=18;
 const discovered=new Set(JSON.parse(localStorage.getItem('stillwaterFishIndex')||'[]'));
 const skills={bigger:{level:0,name:'Heavy Catches',description:'+5% fish size per rank',max:5},reel:{level:0,name:'Quick Reel',description:'+8% reel progress per rank',max:5},luck:{level:0,name:'Treasure Luck',description:'+3% rare-fish chance per rank',max:5},stamina:{level:0,name:'Endurance',description:'+10 stamina recovery per rank',max:5}};
 try{const saved=JSON.parse(localStorage.getItem('stillwaterSystems')||'null');if(saved){for(const slot of saved.inventory||[])if(slot&&slot.slot>=0&&slot.slot<100)inventory[slot.slot]=slot.item;for(let i=0;i<10;i++)if(saved.hotbar?.[i])hotbar[i]=saved.hotbar[i];Object.assign(skills,saved.skills||skills);skillPoints=Number.isFinite(saved.skillPoints)?saved.skillPoints:skillPoints;activeHotbar=Number.isInteger(saved.activeHotbar)&&saved.activeHotbar>=0&&saved.activeHotbar<10?saved.activeHotbar:activeHotbar}}catch{}
@@ -1530,10 +1765,14 @@ function renderSystems(){
   document.getElementById('inventoryGrid').innerHTML=inventory.slice(start,start+inventoryPageSize).map((item,i)=>{const slot=start+i;return`<button class="inventory-slot ${item?'':'empty'}" data-inventory="${slot}" draggable="${item?'true':'false'}" title="${item?.name||'Empty slot'}" aria-label="${item?.name||'Empty inventory slot '+(slot+1)}"><img class="inventory-picture" src="${pictureIcon(item?.kind==='rod'?'rod':item?'fish':'empty',item?.color||'#62a973')}" alt="">${item?`<span>${item.name}</span>`:''}<i>${slot+1}</i></button>`}).join('');
   document.getElementById('inventoryPageLabel').textContent='PAGE '+(inventoryPage+1)+' / '+pageCount;
   document.querySelectorAll('[data-page-step]').forEach(button=>{const step=Number(button.dataset.pageStep);button.disabled=step<0?inventoryPage===0:inventoryPage>=pageCount-1});
-  document.getElementById('fishIndex').innerHTML=fishCatalog.map(fish=>{const found=discovered.has(String(fish.id));const color=['#9bac9e','#62a973','#4e96b8','#9a73bd','#dfa84b','#dc6e72','#69d5d1'][fish.tier];return`<article class="fish-index-card rarity-${fish.className} ${found?'discovered':'unknown'}"><strong><img class="fish-index-picture" src="${pictureIcon('fish',color)}" alt="">${found?fish.name:'Unknown species'}</strong><div class="mono" style="margin-top:5px;color:var(--rarity)">${found?fish.rarity:'#'+String(fish.id+1).padStart(3,'0')}</div></article>`}).join('');
+  const indexStart=indexPage*indexPageSize,indexPageCount=Math.ceil(fishCatalog.length/indexPageSize);
+  document.getElementById('fishIndex').innerHTML=fishCatalog.slice(indexStart,indexStart+indexPageSize).map(fish=>{const found=discovered.has(String(fish.id));const color=['#9bac9e','#62a973','#4e96b8','#9a73bd','#dfa84b','#dc6e72','#69d5d1'][fish.tier];return`<article class="fish-index-card rarity-${fish.className} ${found?'discovered':'unknown'}"><strong><img class="fish-index-picture" src="${pictureIcon('fish',color)}" alt="">${found?fish.name:'Unknown species'}</strong><div class="mono">${found?fish.rarity:'#'+String(fish.id+1).padStart(3,'0')}</div></article>`}).join('');
+  document.getElementById('indexPageLabel').textContent='PAGE '+(indexPage+1)+' / '+indexPageCount;
+  document.querySelectorAll('[data-index-step]').forEach(button=>{const step=Number(button.dataset.indexStep);button.disabled=step<0?indexPage===0:indexPage>=indexPageCount-1});
+  document.getElementById('speciesCount').textContent=discovered.size+' / '+fishCatalog.length+' found';
   document.getElementById('skillTree').innerHTML=`<div class="mono" style="grid-column:1/-1;margin:2px 0">Available points: ${skillPoints}</div>`+Object.entries(skills).map(([id,skill])=>`<article class="skill-card"><strong>${skill.name}</strong><div style="font-size:11px;margin:7px 0">${skill.description}</div><div class="mono">Rank ${skill.level} / ${skill.max}</div><button data-skill="${id}" ${skill.level>=skill.max||skillPoints<1?'disabled':''}>Upgrade · 1 point</button></article>`).join('');
 }
-function showSystemsMenu(menu){const titles={inventory:'Inventory',index:'Fish Index',skills:'Skill Tree'};document.getElementById('systemsTitle').textContent=titles[menu];for(const [name,view] of [['inventory','inventoryView'],['index','indexView'],['skills','skillsView']])document.getElementById(view).classList.toggle('active',name===menu)}
+function showSystemsMenu(menu){const titles={inventory:'Inventory',index:'Fish Index',skills:'Skill Tree'};document.getElementById('systemsTitle').textContent=titles[menu];for(const [name,view] of [['inventory','inventoryView'],['index','indexView'],['skills','skillsView']])document.getElementById(view).classList.toggle('active',name===menu);document.querySelectorAll('[data-system-menu]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.systemMenu===menu)))}
 function openSystems(menu='inventory'){document.getElementById('systemsPanel').classList.add('open');if(keys)keys.clear();showSystemsMenu(menu);renderSystems()}
 function closeSystems(){document.getElementById('systemsPanel').classList.remove('open')}
 window.openSystems=openSystems;window.closeSystems=closeSystems;
@@ -1547,8 +1786,12 @@ function assignInventoryItem(inventorySlot,hotbarSlot){
   toast('Assigned '+item.name+' to hotbar slot '+(hotbarSlot===9?'0':hotbarSlot+1)+'.');
 }
 document.getElementById('systemsPanel').addEventListener('click',event=>{
+  const menuButton=event.target.closest('[data-system-menu]');
+  if(menuButton){showSystemsMenu(menuButton.dataset.systemMenu);renderSystems();return}
   const pageButton=event.target.closest('[data-page-step]');
   if(pageButton){inventoryPage=Math.max(0,Math.min(Math.ceil(inventory.length/inventoryPageSize)-1,inventoryPage+Number(pageButton.dataset.pageStep)));renderSystems();return}
+  const indexButton=event.target.closest('[data-index-step]');
+  if(indexButton){indexPage=Math.max(0,Math.min(Math.ceil(fishCatalog.length/indexPageSize)-1,indexPage+Number(indexButton.dataset.indexStep)));renderSystems();return}
   if(event.target.dataset.skill){const skill=skills[event.target.dataset.skill];if(skill&&skill.level<skill.max&&skillPoints>0){skillPoints--;skill.level++;saveSystems();renderSystems()}}
   const inventoryButton=event.target.closest('[data-inventory]');
   if(inventoryButton)assignInventoryItem(Number(inventoryButton.dataset.inventory),activeHotbar);
@@ -1824,9 +2067,12 @@ const buyRods=document.getElementById('buyRods');
 const sellFish=document.getElementById('sellFish');
 const saleReceipt=document.getElementById('saleReceipt');
 let selling=false;
+let fishSalesPage=0;
+const fishSalesPageSize=4;
 function chooseShopMode(sell){
   if(currentCounter?.kind!=='rods')return;
   selling=sell;
+  fishSalesPage=0;
   saleReceipt.textContent='';
   renderShop();
 }
@@ -1860,7 +2106,9 @@ function renderFishSales(options){
     options.innerHTML='<div class="empty-row">No fish in your inventory. Bring your next catch to any rod shop.</div>';
     return;
   }
-  for(const fish of caught){
+  const pageCount=Math.ceil(caught.length/fishSalesPageSize);
+  fishSalesPage=Math.min(fishSalesPage,pageCount-1);
+  for(const fish of caught.slice(fishSalesPage*fishSalesPageSize,(fishSalesPage+1)*fishSalesPageSize)){
     const [icon,name,size,rarity]=fish;
     const row=document.createElement('div');
     row.className='rod-option';
@@ -1875,6 +2123,26 @@ function renderFishSales(options){
     button.onclick=()=>sellCatch([fish]);
     row.appendChild(button);
     options.appendChild(row);
+  }
+  if(pageCount>1){
+    const pager=document.createElement('div');
+    pager.className='sale-pager';
+    const previous=document.createElement('button');
+    previous.type='button';
+    previous.textContent='‹';
+    previous.setAttribute('aria-label','Previous fish sales page');
+    previous.disabled=fishSalesPage===0;
+    previous.onclick=()=>{fishSalesPage--;renderShop()};
+    const label=document.createElement('span');
+    label.textContent='PAGE '+(fishSalesPage+1)+' / '+pageCount;
+    const next=document.createElement('button');
+    next.type='button';
+    next.textContent='›';
+    next.setAttribute('aria-label','Next fish sales page');
+    next.disabled=fishSalesPage===pageCount-1;
+    next.onclick=()=>{fishSalesPage++;renderShop()};
+    pager.append(previous,label,next);
+    options.appendChild(pager);
   }
   const eligible=caught.filter(canSellFish);
   if(eligible.length>1){
@@ -1931,6 +2199,7 @@ function openShop(counter){
   if(state!=='idle'){toast('Finish fishing before shopping.');return}
   currentCounter=counter;
   selling=false;
+  fishSalesPage=0;
   saleReceipt.textContent='';
   const boats=counter.kind==='boats';
   document.querySelector('.shop-head .mono').textContent=counter.port.name.toUpperCase();
@@ -1940,7 +2209,7 @@ function openShop(counter){
     :'Rod tier '+(counter.port.tier+1)+' of '+ports.length+' / '+
       (counter.port.main?'Home shop':Math.round(counter.port.distance)+' m from Mossy Cove')+
       '. '+(destinations[counter.port.tier]?'Next upgrades at '+destinations[counter.port.tier].name+'.':'These are the strongest rods.');
-  keys.clear();renderShop();document.querySelector('.shop-card').scrollTop=0;document.getElementById('shopOverlay').classList.add('open');document.getElementById('shopOverlay').setAttribute('aria-hidden','false')}function closeShop(){currentCounter=null;document.getElementById('shopOverlay').classList.remove('open');document.getElementById('shopOverlay').setAttribute('aria-hidden','true')}document.getElementById('shopClose').addEventListener('click',closeShop);document.getElementById('shopOverlay').addEventListener('click',e=>{if(e.target.id==='shopOverlay')closeShop()});
+  keys.clear();renderShop();document.getElementById('shopOverlay').classList.add('open');document.getElementById('shopOverlay').setAttribute('aria-hidden','false')}function closeShop(){currentCounter=null;document.getElementById('shopOverlay').classList.remove('open');document.getElementById('shopOverlay').setAttribute('aria-hidden','true')}document.getElementById('shopClose').addEventListener('click',closeShop);document.getElementById('shopOverlay').addEventListener('click',e=>{if(e.target.id==='shopOverlay')closeShop()});
 let inBoat=false,activeBoat=null;
 const movementHint=document.querySelector('.walk-hint');
 const defaultKeybinds={
@@ -2314,9 +2583,11 @@ for(const port of [ports[0],...destinations]){
   pin.title=port.name;
   pin.setAttribute('aria-label',port.name);
   placePin(pin,port.center.x,port.center.z);
-  entry.innerHTML='<b>'+(port.tier+1)+'</b>'+port.name+'<small>'+Math.round(port.distance)+' m</small>';
+  const distance=Math.round(port.distance);
+  entry.innerHTML='<b>'+(port.tier+1)+'</b><span>'+port.name+'</span><small>'+distance+' m</small>';
+  entry.title=port.name+' · '+distance+' m';
+  entry.setAttribute('aria-label',port.name+' · '+distance+' m');
   pin.onclick=entry.onclick=()=>aimFor(port);
-  pin.onmouseenter=()=>entry.scrollIntoView({block:'nearest'});
   seaMap.appendChild(pin);
   portsList.appendChild(entry);
 }
@@ -2331,7 +2602,6 @@ function openChart(){
     Array.from(list.children).forEach((b,i)=>b.classList.toggle('active',i===destination?.tier));
   }
   chart.showModal();
-  portsList.querySelector('.active')?.scrollIntoView({block:'nearest'});
 }
 document.getElementById('chartOpen').onclick=openChart;
 document.getElementById('settingsOpen').onclick=()=>{keys.clear();stopDragging();document.getElementById('settings').showModal()};
