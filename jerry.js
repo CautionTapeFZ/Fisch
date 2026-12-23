@@ -74,7 +74,7 @@ function createJerryQuest(port,species){
   let onVictory,onRetreat;
 
   function guide(){
-    const hint=landed?'Caught · Male halfmoon betta':!complete()
+    const hint=landed?'Pet · Not for sale':!complete()
       ?'Catch every other species in both waters.'
       :defeated?'Warden defeated. Cast from the pier to hook Jerry.'
       :'Cast from the pier to challenge the Tide Warden.';
