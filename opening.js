@@ -6,14 +6,28 @@ function createOpening(portrait,onPierChange=()=>{}){
   const next=dialog.querySelector('.memory-next');
   const back=dialog.querySelector('.memory-back');
   const pause=dialog.querySelector('.memory-pause');
-  const steps=Array.from(dialog.querySelectorAll('.memory-progress i'));
+  const progressTrack=dialog.querySelector('.memory-progress');
+  progressTrack.replaceChildren();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scenes=[
-    ['At home','Jerry was my pet betta. Every morning, I’d tap twice on his bowl. He’d swim right up to my finger.',7],
-    ['Mossy Cove','One afternoon, I took Jerry to the pier. I wanted to show him the biggest bowl in the world.',6.5],
-    ['A sudden gust','The wind caught his bowl. I reached for it, but Jerry tumbled over the edge and into the ocean.',6],
-    ['A promise','I tapped twice on his empty bowl. Far out in the waves, I saw a flash of red and blue. “Hang on, Jerry. I’m bringing you home.”',8]
+    {heading:'Every morning',text:'Every morning began the same way: I tapped twice on your bowl. You knew the sound and swam over. I waited for that little flick of your tail before carrying you with me to the pier. Two taps, a hello, and the promise of another day together.',duration:7,art:'home',animation:'morning'},
+    {heading:'Our trip to the pier',text:'I brought you to the end of the pier so we could watch the waves together. I used to tell you the sea was the biggest bowl in the world. You drifted toward the sunlit glass while I sat beside you and made up stories about where the tide might take us.',duration:7,art:'pier',animation:'pier'},
+    {heading:'As the bowl tumbled',text:'A sudden gust caught the bowl. I reached for you, but it slipped from my hands and tumbled toward the sea. In those few impossible seconds, the pier disappeared; every happy memory rushed back, one after another—beginning with the night I found you.',duration:6,art:'pier',animation:'loss'},
+    {heading:'The night I found you',text:'After a hard rain, I found a chipped glass jar on the steps of our old building. A note, blurred to blue ink, said only: “I can’t keep him. Please let him be loved.” You were so small, yet still turned toward the light. I held that jar all the way upstairs and made a home for you before I knew your name.',duration:7,art:'found',animation:'found-memory'},
+    {heading:'A name, and a home',text:'I carried you home with both hands wrapped around the glass, terrified every crack would matter. You circled once, then turned toward my voice. I named you Jerry—not because it was grand, but because it sounded like someone who might stay. When I woke the next morning, you were still there.',duration:7,art:'home',animation:'home'},
+    {heading:'Two taps',text:'You learned those two taps before I knew you were listening for them. I learned the tiny turn of your tail that meant you had noticed me. It became our quiet hello, the first small promise we kept making to each other every day.',duration:7,art:'home',animation:'morning'},
+    {heading:'The days you kept',text:'On days I didn’t know what to say, I told you anyway: the weather, the tea gone cold, the thing I was afraid to try. You drifted through your water while I found a way to finish the sentence. Somehow, saying it beside you made the hard things feel carryable.',duration:7,art:'home',animation:'quiet'},
+    {heading:'A game of sunlight',text:'A stripe of afternoon sun used to crawl across the wall. You followed it with your fins, and I followed you with my eyes. Sometimes you would turn just as the light reached you, as if you had caught it. For a little while, the whole world was small enough to feel safe.',duration:7,art:'home',animation:'quiet'},
+    {heading:'Waterlight',text:'Your ripples climbed the walls and traveled across the ceiling. I watched the room shimmer and change around us. Even after the water went still, those moving patches of light stayed with me: proof that a little life can make a whole room feel less alone.',duration:7,art:'pier',animation:'dusk'},
+    {heading:'The biggest bowl in the world',text:'I remember another afternoon at the pier: the sea caught the sun and scattered it into a thousand trembling windows. You rose toward the light. I laughed and told you the whole ocean was yours to explore, and for a moment I believed we could go anywhere together.',duration:7,art:'pier',animation:'pier'},
+    {heading:'A promise',text:'Then the memory faded, and the sea was huge and cold again. I tapped twice against the empty bowl. Somewhere out there, a flash of red and blue answered the sun. “Hang on, Jerry,” I whispered, holding on to every ordinary morning. “I’m coming.”',duration:9,art:'pier',animation:'promise'}
   ];
+  const steps=Array.from({length:scenes.length},()=>{
+    const segment=document.createElement('span'),fill=document.createElement('i');
+    segment.append(fill);
+    progressTrack.append(segment);
+    return fill;
+  });
   const repeat=(count,draw)=>Array.from({length:count},(_,i)=>draw(i)).join('');
   const fish=`<image href="${portrait}" x="-53" y="-36" width="106" height="72"/>`;
   const bowl=`<path d="M-46 -114C-92 -80 -76 -22 -34 0H34C76 -22 92 -80 46 -114Z" fill="#f0fffa" fill-opacity=".35" stroke="#fff9dd" stroke-width="3"/>
@@ -62,8 +76,36 @@ function createOpening(portrait,onPierChange=()=>{}){
         <path fill="none" stroke="#b86c4e" stroke-width="4" d="M793 290L830 290M795 318L825 318"/></g>
       <path id="tap" stroke="#fff9cd" fill="none" stroke-width="6" stroke-linecap="round" d="M665 190L655 172M681 191L693 171M670 279L675 299"/>`;
   }
+  function found(memory){
+    return `<rect width="1000" height="480" fill="${memory?'#e1a276':'#3d5368'}"/>
+      <path d="M0 0H1000V258L807 224L620 258L443 224L235 260L0 231Z" fill="${memory?'#f1c18c':'#526b78'}"/>
+      <path d="M0 95H1000M0 137H1000M0 179H1000" stroke="${memory?'#b87555':'#263b50'}" stroke-width="5" opacity=".7"/>
+      <path d="M0 268L1000 244V480H0Z" fill="${memory?'#9d684f':'#263d4c'}"/>
+      <path d="M0 338H1000M0 402H1000" stroke="${memory?'#d59668':'#52606a'}" stroke-width="8" opacity=".65"/>
+      <path d="M0 444Q244 414 463 448T1000 431V480H0Z" fill="${memory?'#bd825b':'#345764'}"/>
+      <ellipse cx="482" cy="442" rx="187" ry="17" fill="#102d3a" opacity=".55"/>
+      <g id="rain" stroke="${memory?'#ffe3ad':'#b7d8e0'}" stroke-width="3" opacity="${memory ? .13 : .72}">
+        ${repeat(42,i=>`<path d="M${i*83%1030} ${i*67%300}l-9 23" stroke-linecap="round"/>`)}
+      </g>
+      <g id="porchLight">
+        <path d="M786 0V145M744 145H828L810 174H762Z" fill="${memory?'#784e42':'#263a48'}"/>
+        <circle cx="786" cy="159" r="38" fill="#ffd58d" opacity="${memory ? .13 : .25}"/>
+        <path d="M773 149H799V166H773Z" fill="#ffe8ad"/>
+      </g>
+      <path d="M601 263H914V280H601Z" fill="${memory?'#e5b27d':'#8c6a58'}"/>
+      <g id="jar" transform="translate(474 411) scale(1.04)">${bowl}
+        <g id="pet"><g transform="translate(0 -52) scale(.75)">${fish}</g></g>
+      </g>
+      <g transform="rotate(-5 740 354)">
+        <rect x="677" y="315" width="159" height="78" rx="4" fill="${memory?'#f4dbad':'#dfd1ad'}" stroke="#755a48" stroke-width="3"/>
+        <path d="M694 332H817M694 343H806" stroke="#887665" stroke-width="2" opacity=".55"/>
+        <text x="757" y="365" text-anchor="middle" fill="#624c47" font-family="Georgia,serif" font-size="16">PLEASE LET HIM</text>
+        <text x="757" y="383" text-anchor="middle" fill="#624c47" font-family="Georgia,serif" font-size="16">BE LOVED</text>
+      </g>
+      <path id="jarGlint" d="M432 305Q414 351 434 374M539 309L547 332" fill="none" stroke="#fff5d6" stroke-width="6" stroke-linecap="round" opacity=".75"/>`;
+  }
   function pier(scene){
-    const falling=scene===2,dusk=scene===3;
+    const falling=scene==='loss',dusk=scene==='dusk'||scene==='promise';
     return `${coast(dusk)}
       <ellipse cx="242" cy="438" rx="330" ry="21" fill="#0b3441" opacity=".45"/>
       ${[65,233,467].map(x=>`<g transform="translate(${x} 306)">
@@ -89,7 +131,7 @@ function createOpening(portrait,onPierChange=()=>{}){
             <circle cx="-16" cy="-188" r="13" fill="#e9a577"/>
             <ellipse cx="32" cy="-198" rx="5" ry="7" fill="#203744"/>
             <ellipse cx="23" cy="-182" rx="9" ry="5" fill="#d98262"/>
-            <path d="M29 -171Q36 ${scene===1?-164:-176} 41 -171" fill="none" stroke="#873f37" stroke-width="3"/>
+            <path d="M29 -171Q36 ${scene==='pier'?-164:-176} 41 -171" fill="none" stroke="#873f37" stroke-width="3"/>
             <path d="M-55 -214Q-64 -266 -18 -274Q38 -288 57 -230Z" fill="#ef7542"/>
             <path d="M-52 -228L49 -243" stroke="#ac4932" stroke-width="12"/>
             <ellipse cx="2" cy="-223" rx="81" ry="12" transform="rotate(-8 2 -223)" fill="#ffa657"/>
@@ -122,8 +164,8 @@ function createOpening(portrait,onPierChange=()=>{}){
 
   let page=0,elapsed=0,paused=false,previous=0,frame,finish;
   function draw(){
-    onPierChange(page>0);
-    const dusk=page===3;
+    const scene=scenes[page],dusk=scene.animation==='dusk'||scene.animation==='promise';
+    onPierChange(scene.art==='pier');
     const box=matchMedia('(max-width:660px)').matches?'185 0 630 480':'0 0 1000 480';
     stage.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" aria-hidden="true">
       <defs>
@@ -136,13 +178,13 @@ function createOpening(portrait,onPierChange=()=>{}){
         <linearGradient id="glassWater" x2="0" y2="1">
           <stop stop-color="#a9f0da"/><stop offset="1" stop-color="#3295b1"/>
         </linearGradient>
-      </defs>${page===0?home():pier(page)}</svg>`;
-    dialog.querySelector('.memory-heading').textContent=scenes[page][0];
-    caption.textContent=scenes[page][1];
-    next.textContent=page===3?'Find Jerry →':'Next →';
+      </defs>${scene.art==='home'?home():scene.art==='found'?found(scene.animation==='found-memory'):pier(scene.animation)}</svg>`;
+    dialog.querySelector('.memory-heading').textContent=scene.heading;
+    caption.textContent=scene.text;
+    next.textContent=page===scenes.length-1?'Find Jerry →':'Next →';
     back.disabled=page===0;
     elapsed=0;
-    frameAt(reduced?[2,2,2.32,2][page]:0);
+    frameAt(0);
   }
 
   function frameAt(t){
@@ -150,13 +192,14 @@ function createOpening(portrait,onPierChange=()=>{}){
     const move=(id,value)=>stage.querySelector('#'+id).setAttribute('transform',value);
     const alpha=(id,value)=>stage.querySelector('#'+id).setAttribute('opacity',clamp(value));
     const tap=Math.max(0,1-Math.abs(t-1)*5,1-Math.abs(t-1.45)*5);
-    if(page===0){
+    const animation=scenes[page].animation;
+    if(animation==='home'||animation==='morning'||animation==='quiet'){
       move('finger',`translate(${24-36*tap} 0)`);
       alpha('tap',tap);
       move('pet',`translate(${-16+30*clamp((t-1.45)/1.2)} ${-54+3*Math.sin(t*2.5)}) scale(.86)`);
-    }else if(page===1){
+    }else if(animation==='pier'){
       move('pet',`translate(${500+5*Math.sin(t)} ${258+2*Math.sin(3*t)}) scale(.65)`);
-    }else if(page===2){
+    }else if(animation==='loss'){
       const tilt=clamp((t-1.1)/.8);
       const angle=90*tilt*tilt*(1-clamp((t-2.18)/1.1));
       move('spill',`rotate(${angle} 34 0)`);
@@ -178,6 +221,10 @@ function createOpening(portrait,onPierChange=()=>{}){
       alpha('spray',1-impact);
       move('splash',`scale(${clamp((t-2.8)/1.6)})`);
       alpha('splash',(4.9-t)*.7);
+    }else if(animation==='found'||animation==='found-memory'){
+      move('pet',`translate(${2*Math.sin(t*2)} ${2*Math.sin(t*2.4)})`);
+      alpha('rain',animation==='found'?Math.max(.12,.72-t*.07):.12);
+      alpha('jarGlint',.56+.2*Math.sin(t*3));
     }else{
       move('sleeve',`rotate(${-12+7*tap} -14 -127)`);
       alpha('echo',tap);
@@ -186,7 +233,7 @@ function createOpening(portrait,onPierChange=()=>{}){
     }
   }
   function progress(){
-    steps.forEach((s,i)=>s.style.transform='scaleX('+(i<page?1:i>page?0:reduced?1:elapsed/scenes[page][2])+')');
+    steps.forEach((s,i)=>s.style.transform='scaleX('+(i<page?1:i>page?0:reduced?1:elapsed/scenes[page].duration)+')');
   }
   function go(index){
     if(!dialog.open)return;
@@ -199,7 +246,7 @@ function createOpening(portrait,onPierChange=()=>{}){
     if(!dialog.open)return;
     if(!paused&&!document.hidden){
       elapsed+=Math.min(.1,(now-previous)/1000);
-      if(elapsed>=scenes[page][2])go(page+1);
+      if(elapsed>=scenes[page].duration)go(page+1);
       else{
         frameAt(elapsed);
         progress();

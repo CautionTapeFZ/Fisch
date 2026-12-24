@@ -614,7 +614,7 @@ html:has(#catchReveal[open]){overflow:hidden}
 <h2>How to play</h2><p>Choose Rest here on dry land to sit and recover. Move to stand up. Look west of island centers for hidden travelers marked !. Interact to accept a fishing quest, then return to the same traveler marked &#9733; for your coins.</p><p>Walk with <kbd data-bound-key="moveForward"></kbd>, <kbd data-bound-key="moveLeft"></kbd>, <kbd data-bound-key="moveBackward"></kbd>, and <kbd data-bound-key="moveRight"></kbd>. Hold <kbd data-bound-key="sprint"></kbd> to sprint and press <kbd data-bound-key="jump"></kbd> to jump. Press <kbd data-bound-key="rod"></kbd> to stow or equip your rod, or use hotbar slot <kbd data-bound-key="hotbar1"></kbd>. Use the look keys or drag to look around.</p>
 <p>Press <kbd data-bound-key="chart"></kbd> to open the sea chart and select a pier. Follow the bearing and steer around land. Fish from the pier or visit the ponds northwest of the dock and east of the cabin. Press <kbd data-bound-key="cast"></kbd> to cast. When a fish bites, hold it to move the small bar right and release to move left. Keep the fish inside until the meter fills. Open your inventory with <kbd data-bound-key="inventory"></kbd>.</p>
 <p>To bring your pet Jerry home, catch every other species and land on <span id="jerryIsland">the last island on the sea chart</span>. Cast from its shore or pier and defeat the Tide Warden. Your fish guide tracks your progress.</p>
-<p>Press <kbd data-bound-key="interact"></kbd> at any rod counter to buy rods or sell your fish. Larger, rarer fish earn more coins. Sail farther from Mossy Cove for better gear. The sea chart shows the Safe Harbor, Outer Shoals, Open Sea, Pirate Waters, and Blackwater zones. Pirate ships begin spawning beyond Safe Harbor, with more ships in farther zones. Press <kbd data-bound-key="interact"></kbd> at a boat shop to launch a free skiff or buy a faster boat. Hold <kbd data-bound-key="moveForward"></kbd> to go forward and <kbd data-bound-key="moveLeft"></kbd> or <kbd data-bound-key="moveRight"></kbd> to turn. Press <kbd data-bound-key="interact"></kbd> near a pier to land and return the boat. Talk to Milo at Mossy Cove for a fishing quest. Buy the cave key for 500 coins and press <kbd data-bound-key="interact"></kbd> at the cave door. Swim back to land before your stamina and health run out.</p>
+<p>Press <kbd data-bound-key="interact"></kbd> at any rod counter to buy rods or sell your fish. Larger, rarer fish earn more coins. Sail farther from Mossy Cove for better gear. The sea chart shows the Safe Harbor, Outer Shoals, Open Sea, Pirate Waters, and Blackwater zones. Huge pirate warships spawn beyond Safe Harbor, with more farther out. Their cannons fire at your boat, so keep moving to dodge cannonballs. Press <kbd data-bound-key="interact"></kbd> at a boat shop to launch a free skiff or buy a faster boat. Hold <kbd data-bound-key="moveForward"></kbd> to go forward and <kbd data-bound-key="moveLeft"></kbd> or <kbd data-bound-key="moveRight"></kbd> to turn. Press <kbd data-bound-key="interact"></kbd> near a pier to land and return the boat. Talk to Milo at Mossy Cove for a fishing quest. Buy the cave key for 500 coins and press <kbd data-bound-key="interact"></kbd> at the cave door. Swim back to land before your stamina and health run out.</p>
 <form method="dialog"><button class="close-log">Got it</button></form></dialog>
 <main id="game" class="page game"><div class="game-shell"><header class="topbar"><div class="top-left"><button class="back-btn" onclick="showPage('landing')">← Leave lake</button><div class="brand" style="font-size:14px">stillwater</div><div class="location mono">Mossy Cove · 8:42 AM</div></div><button class="nav-link" onclick="showPage('credits')">About</button></header><div class="game-content" id="gameContent">    <div class="survival-hud" aria-label="Player condition"><div id="healthCard" class="survival-card"><div class="survival-head"><span>Health</span><strong><b id="healthValue">100</b> / 100</strong></div><div class="meter-track"><div id="healthFill" class="condition-fill health-fill"></div></div><div id="healthNote" class="status-note">Feeling good</div></div><div id="staminaCard" class="survival-card"><div class="survival-head"><span>Stamina</span><strong><b id="staminaValue">100</b> / 100</strong></div><div class="meter-track"><div id="staminaFill" class="condition-fill stamina-fill"></div></div><div id="staminaNote" class="status-note">Ready to wander</div></div></div>
 <div class="utility-rail"><button id="chartOpen" class="utility-button" aria-label="Open sea chart"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 35 10v20l-15 6L5 30V10zM5 10l15 6 15-6M20 16v20"/><path d="m20 8 2 5-2 2-2-2z"/></svg><span>Sea chart</span><kbd data-bound-key="chart">N</kbd></button><button class="utility-button" id="settingsOpen" aria-label="Open settings"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M16 5h8l1.2 4.1 3.4 2 4-.9 4 7-2.9 3v4l2.9 3-4 7-4-.9-3.4 2L24 40h-8l-1.2-4.1-3.4-2-4 .9-4-7 2.9-3v-4l-2.9-3 4-7 4 .9 3.4-2z" transform="translate(2 -2) scale(.9)"/><circle cx="20" cy="20" r="5"/></svg><span>Settings</span></button>
@@ -631,7 +631,7 @@ html:has(#catchReveal[open]){overflow:hidden}
 <dialog id="chart" aria-labelledby="chartTitle">
   <header><div><h2 id="chartTitle">Sea chart</h2><p class="dialog-subtitle">Level up to reach farther islands and sea zones</p></div><form method="dialog"><button class="close-log">Close ×</button></form></header>
   <div id="chartGrid"><div id="seaMap"><div id="seaZones" aria-hidden="true"></div></div><div id="portsList"><div></div></div></div>
-  <footer><span>Locked islands and zones show their required level. Pirates spawn beyond Safe Harbor.</span><button id="clearCourse" class="close-log">Clear route</button></footer>
+  <footer><span>Locked islands and zones show their required level. Pirate cannons threaten the waters beyond Safe Harbor.</span><button id="clearCourse" class="close-log">Clear route</button></footer>
 </dialog>
 <dialog id="settings" class="settings-dialog" aria-labelledby="settingsTitle"><div class="settings-head"><h2 id="settingsTitle">Trail notes</h2><form method="dialog"><button class="close-log">Close ×</button></form></div><p class="settings-copy">Your keys for the shore, the water, and the trail.</p>
 <div class="sound-controls">
@@ -2764,7 +2764,7 @@ function returnBoat(){
   inBoat=false;
   setSailingControls(false);
 }
-const pirateFleet=[];
+const pirateFleet=[],pirateShots=[];
 const seaZoneLabel=document.getElementById('seaZone');
 let activeSeaZone=null,pirateSpawnClock=0;
 function createPirateBoat(){
@@ -2777,7 +2777,10 @@ function createPirateBoat(){
   }
   if(coast(x,z)>=-8)return null;
   const boat=createBoat(x,z,'#493532','runner');
+  boat.scale.setScalar(2.55);
   boat.userData.piratePhase=Math.random()*Math.PI*2;
+  boat.userData.attackTimer=2.5+Math.random()*2.5;
+  boat.userData.pirateCannons=[];
   const mast=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,2.8,7),mat('#302b28'));
   mast.position.set(0,1.85,-.35);
   mast.castShadow=true;
@@ -2801,12 +2804,69 @@ function createPirateBoat(){
   for(const side of [-1,1]){
     const bone=box(boat,.23+side*.12,1.42,-.3,.42,.045,.055,mat('#e8dfc5'));
     bone.rotation.z=side*.5;
+    const mount=new THREE.Group();
+    mount.position.set(side*.72,.87,-.35);
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(.25,.31,.18,10),mat('#59463a'));
+    base.position.y=.12;
+    mount.add(base);
+    const cannon=new THREE.Group();
+    cannon.position.y=.23;
+    mount.add(cannon);
+    const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.15,.21,1.08,12),mat('#282c2a'));
+    barrel.rotation.x=Math.PI/2;
+    barrel.position.z=.49;
+    barrel.castShadow=true;
+    cannon.add(barrel);
+    const muzzle=new THREE.Mesh(new THREE.TorusGeometry(.17,.035,8,14),mat('#b5a27d'));
+    muzzle.position.z=1.03;
+    cannon.add(muzzle);
+    cannon.userData.muzzle=muzzle;
+    boat.add(mount);
+    boat.userData.pirateCannons.push(cannon);
   }
   pirateFleet.push(boat);
   return boat;
 }
+function firePirateCannon(boat,zoneIndex){
+  const cannons=boat.userData.pirateCannons;
+  if(!inBoat||!activeBoat||!cannons?.length)return;
+  const cannonIndex=boat.userData.cannonIndex||0,cannon=cannons[cannonIndex];
+  boat.userData.cannonIndex=(cannonIndex+1)%cannons.length;
+  boat.updateMatrixWorld(true);
+  const muzzle=cannon.userData.muzzle;
+  const origin=muzzle.getWorldPosition(new THREE.Vector3());
+  const target=activeBoat.position.clone();
+  let flightTime=Math.hypot(target.x-origin.x,target.z-origin.z)/42;
+  target.addScaledVector(activeBoat.userData.velocity,Math.min(flightTime,2.8));
+  target.y=activeBoat.position.y+(activeBoat.userData.deck||.5)*.55;
+  const dx=target.x-origin.x,dz=target.z-origin.z,distance=Math.max(.01,Math.hypot(dx,dz)),gravity=14;
+  flightTime=distance/42;
+  const verticalSpeed=(target.y-origin.y+.5*gravity*flightTime*flightTime)/flightTime;
+  cannon.rotation.y=Math.atan2(dx,dz)-boat.rotation.y;
+  cannon.rotation.x=-Math.atan2(verticalSpeed,42);
+  boat.updateMatrixWorld(true);
+  const shotOrigin=muzzle.getWorldPosition(new THREE.Vector3());
+  const shotDx=target.x-shotOrigin.x,shotDz=target.z-shotOrigin.z,shotDistance=Math.max(.01,Math.hypot(shotDx,shotDz));
+  flightTime=shotDistance/42;
+  const shotVerticalSpeed=(target.y-shotOrigin.y+.5*gravity*flightTime*flightTime)/flightTime;
+  const velocity=new THREE.Vector3(shotDx/shotDistance*42,shotVerticalSpeed,shotDz/shotDistance*42);
+  const mesh=new THREE.Group();
+  const ball=new THREE.Mesh(new THREE.SphereGeometry(.34,12,8),mat('#24282a',.35));
+  ball.castShadow=true;
+  mesh.add(ball);
+  const flash=new THREE.PointLight('#ff9b58',1.5,5);
+  mesh.add(flash);
+  mesh.position.copy(shotOrigin).addScaledVector(velocity.clone().normalize(),1.2);
+  scene.add(mesh);
+  pirateShots.push({mesh,source:boat,velocity,gravity,life:3.2,damage:12+zoneIndex*2});
+}
 function removePirateBoat(index){
   const boat=pirateFleet[index];
+  for(let i=pirateShots.length-1;i>=0;i--){
+    if(pirateShots[i].source!==boat)continue;
+    disposeObject(pirateShots[i].mesh);
+    pirateShots.splice(i,1);
+  }
   scene.remove(boat);
   boat.traverse(part=>{
     if(!part.isMesh)return;
@@ -2820,12 +2880,17 @@ function updatePirateFleet(dt,t){
   const desired=inBoat&&scenePage==='game'&&!dead?zone.pirates:0;
   const zoneChanged=zone!==activeSeaZone;
   if(zoneChanged&&inBoat&&activeSeaZone&&zone.pirates>activeSeaZone.pirates){
-    toast('Entered '+zone.name+' · '+zone.pirates+' pirate'+(zone.pirates===1?'':'s')+' on the horizon.');
+    toast('Entered '+zone.name+' · '+zone.pirates+' pirate warship'+(zone.pirates===1?'':'s')+' closing in. Keep moving!');
   }
   activeSeaZone=zone;
   const pirateCount=desired?pirateFleet.length:0;
   seaZoneLabel.textContent=zone.name+' · LVL '+zone.level+' · '+(pirateCount?pirateCount+' pirate'+(pirateCount===1?'':'s')+' nearby':'No pirates');
   seaZoneLabel.classList.toggle('danger',desired>0);
+  if(!desired){
+    while(pirateFleet.length)removePirateBoat(pirateFleet.length-1);
+    pirateSpawnClock=1.2;
+    return;
+  }
   pirateSpawnClock-=dt;
   if(pirateSpawnClock<=0){
     pirateSpawnClock=1.2;
@@ -2837,7 +2902,7 @@ function updatePirateFleet(dt,t){
   const zoneIndex=seaZones.indexOf(zone);
   for(let i=0;i<pirateFleet.length;i++){
     const boat=pirateFleet[i],phase=boat.userData.piratePhase+t*.12+i*Math.PI*2/Math.max(1,pirateFleet.length);
-    const radius=42+i*9,targetX=person.position.x+Math.cos(phase)*radius,targetZ=person.position.z+Math.sin(phase)*radius;
+    const radius=52+i*12,targetX=person.position.x+Math.cos(phase)*radius,targetZ=person.position.z+Math.sin(phase)*radius;
     const dx=targetX-boat.position.x,dz=targetZ-boat.position.z,distance=Math.hypot(dx,dz);
     if(distance>5){
       const yaw=Math.atan2(dx,-dz),speed=12+Math.max(0,zoneIndex-1)*2.3;
@@ -2849,6 +2914,40 @@ function updatePirateFleet(dt,t){
       boat.rotation.y=Math.PI-yaw;
     }
     boat.position.y=-.38+Math.sin(t*1.5+i)*.06;
+    if(Math.hypot(person.position.x-boat.position.x,person.position.z-boat.position.z)<155){
+      boat.userData.attackTimer-=dt;
+      if(boat.userData.attackTimer<=0){
+        boat.userData.attackTimer=4.5+Math.random()*2;
+        firePirateCannon(boat,zoneIndex);
+      }
+    }
+  }
+  for(let i=pirateShots.length-1;i>=0;i--){
+    const shot=pirateShots[i];
+    shot.mesh.position.addScaledVector(shot.velocity,dt);
+    shot.velocity.y-=shot.gravity*dt;
+    shot.life-=dt;
+    if(Math.hypot(shot.mesh.position.x-activeBoat.position.x,shot.mesh.position.z-activeBoat.position.z)<4.5){
+      disposeObject(shot.mesh);
+      pirateShots.splice(i,1);
+      health=Math.max(0,health-shot.damage);
+      updateGauge('health',health,'Hit by a pirate cannonball!');
+      toast('A pirate cannonball struck your boat!');
+      if(health===0){
+        keys.clear();
+        dead=true;
+        if(state!=='idle')resetLine();
+        returnBoat();
+        document.getElementById('deathTitle').textContent='Your boat was overwhelmed';
+        document.querySelector('#deathScreen p').textContent='Pirate cannonballs drove you back to shore. Catch your breath and try again.';
+        updateGauge('health',health,'Your boat was overwhelmed by cannon fire.');
+        document.getElementById('deathScreen').showModal();
+        return;
+      }
+    }else if(shot.life<=0){
+      disposeObject(shot.mesh);
+      pirateShots.splice(i,1);
+    }
   }
 }
 function lookAround(angle){
@@ -3341,6 +3440,8 @@ document.getElementById('respawnButton').addEventListener('click',()=>{
   const deathScreen=document.getElementById('deathScreen');
   dead=false;
   deathScreen.close();
+  document.getElementById('deathTitle').textContent='The current took you under';
+  deathScreen.querySelector('p').textContent='You ran out of strength. Catch your breath on shore and try again.';
   person.position.set(spawnPoint.x,.5,spawnPoint.z);
   playerYaw=cameraYaw=Math.PI;
   person.rotation.y=-Math.PI;
