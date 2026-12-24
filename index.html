@@ -597,7 +597,12 @@ html:has(#catchReveal[open]){overflow:hidden}
 .systems-hotbar .hotbar-slot.active{border:2px solid #e8cf82;background:linear-gradient(145deg,#28615a,#1b4848);box-shadow:0 0 0 2px #e8cf8230,inset 0 1px #ffffff20}
 .systems-hotbar .hotbar-key{color:#c3d8c2}
 .systems-hotbar .hotbar-name{color:#c3d8c2}
-</style></head><body>
+</style><style>
+#questList{max-height:19vh;overflow:auto;pointer-events:auto}
+#restButton{pointer-events:auto;border:1px solid #ffedbf80;border-radius:8px;background:#ffdfa1;color:#163d40;padding:6px 12px;margin-top:6px;font:inherit;font-weight:bold;cursor:pointer}
+#restButton[aria-pressed="true"]{background:#9ff0d8}
+</style>
+</head><body>
 <canvas id="world" aria-label="Three dimensional lake, dock and fishing scene"></canvas><div class="veil"></div><div class="webgl-note" id="webglNote">This lake needs WebGL. Try opening the game in a browser with 3D graphics enabled.</div>
   <main id="landing" class="page landing active">
   <div class="landing-brand"><span class="brand-mark">✳</span> stillwater</div><button class="home-guide" onclick="document.getElementById('guide').showModal()">How to play</button>
@@ -606,7 +611,7 @@ html:has(#catchReveal[open]){overflow:hidden}
   <div class="home-hint">A quiet shore. A line waiting.</div>
 </main>
 <dialog id="guide" class="survival-card">
-<h2>How to play</h2><p>Walk with <kbd data-bound-key="moveForward"></kbd>, <kbd data-bound-key="moveLeft"></kbd>, <kbd data-bound-key="moveBackward"></kbd>, and <kbd data-bound-key="moveRight"></kbd>. Hold <kbd data-bound-key="sprint"></kbd> to sprint and press <kbd data-bound-key="jump"></kbd> to jump. Press <kbd data-bound-key="rod"></kbd> to stow or equip your rod, or use hotbar slot <kbd data-bound-key="hotbar1"></kbd>. Use the look keys or drag to look around.</p>
+<h2>How to play</h2><p>Choose Rest here on dry land to sit and recover. Move to stand up. Look west of island centers for hidden travelers marked !. Interact to accept a fishing quest, then return to the same traveler marked &#9733; for your coins.</p><p>Walk with <kbd data-bound-key="moveForward"></kbd>, <kbd data-bound-key="moveLeft"></kbd>, <kbd data-bound-key="moveBackward"></kbd>, and <kbd data-bound-key="moveRight"></kbd>. Hold <kbd data-bound-key="sprint"></kbd> to sprint and press <kbd data-bound-key="jump"></kbd> to jump. Press <kbd data-bound-key="rod"></kbd> to stow or equip your rod, or use hotbar slot <kbd data-bound-key="hotbar1"></kbd>. Use the look keys or drag to look around.</p>
 <p>Press <kbd data-bound-key="chart"></kbd> to open the sea chart and select a pier. Follow the bearing and steer around land. Fish from the pier or visit the ponds northwest of the dock and east of the cabin. Press <kbd data-bound-key="cast"></kbd> to cast. When a fish bites, hold it to move the small bar right and release to move left. Keep the fish inside until the meter fills. Open your inventory with <kbd data-bound-key="inventory"></kbd>.</p>
 <p>To bring your pet Jerry home, catch every other species and land on <span id="jerryIsland">the last island on the sea chart</span>. Cast from its shore or pier and defeat the Tide Warden. Your fish guide tracks your progress.</p>
 <p>Press <kbd data-bound-key="interact"></kbd> at any rod counter to buy rods or sell your fish. Larger, rarer fish earn more coins. Sail farther from Mossy Cove for better gear. The sea chart shows the Safe Harbor, Outer Shoals, Open Sea, Pirate Waters, and Blackwater zones. Pirate ships begin spawning beyond Safe Harbor, with more ships in farther zones. Press <kbd data-bound-key="interact"></kbd> at a boat shop to launch a free skiff or buy a faster boat. Hold <kbd data-bound-key="moveForward"></kbd> to go forward and <kbd data-bound-key="moveLeft"></kbd> or <kbd data-bound-key="moveRight"></kbd> to turn. Press <kbd data-bound-key="interact"></kbd> near a pier to land and return the boat. Talk to Milo at Mossy Cove for a fishing quest. Buy the cave key for 500 coins and press <kbd data-bound-key="interact"></kbd> at the cave door. Swim back to land before your stamina and health run out.</p>
@@ -617,7 +622,7 @@ html:has(#catchReveal[open]){overflow:hidden}
 <button class="utility-button" onclick="openSystems('index')" aria-label="Open fish index"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 20c8-10 19-10 28 0-9 10-20 10-28 0zM31 20l5-5v10z"/><circle cx="15" cy="18" r="1.5"/></svg><span>Fish index</span><kbd data-bound-key="fishIndex">B</kbd></button>
 <button class="utility-button" onclick="openSystems('skills')" aria-label="Open skill tree"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="m20 4 4.7 10 10.8 1.4-8 7.7 2 11-9.5-5.3-9.5 5.3 2-11-8-7.7 10.8-1.4z"/></svg><span>Skills</span><kbd data-bound-key="skills">T</kbd></button></div>
 <div class="compass" aria-label="Compass"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="compass-ring" cx="40" cy="40" r="34"/><path class="compass-tick" d="M40 8v5M72 40h-5M40 72v-5M8 40h5"/><text class="compass-face" x="40" y="20">N</text><text class="compass-face" x="60" y="40">E</text><text class="compass-face" x="40" y="60">S</text><text class="compass-face" x="20" y="40">W</text><g id="compassNeedle" transform="rotate(0 40 40)"><path class="compass-needle-north" d="M40 23 46 42 40 39 34 42Z"/><path class="compass-needle-south" d="m40 57-6-19 6 3 6-3Z"/></g><circle cx="40" cy="40" r="2" fill="#fff4d8"/></svg><span class="compass-heading" id="compassHeading">N · 000°</span></div>
-<section class="quest-list" aria-label="Quest list"><strong>Quests</strong><ul id="questList"></ul></section>
+<section class="quest-list" aria-label="Quest list"><strong>Quests</strong><ul id="questList"></ul><button id="restButton" type="button" hidden>Rest here</button></section>
 <div id="seaZone" aria-live="polite">Safe Harbor · No pirates</div>
 <div id="course" hidden></div>
 <div id="miloLabel" class="npc-label"><strong>Milo</strong><span>Talk to start a quest</span></div>
@@ -814,7 +819,7 @@ const mat=(color,rough=.75)=>new THREE.MeshStandardMaterial({color,roughness:rou
 const groundMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96});wood.map=grainMap('#956746','wood');wood.needsUpdate=true;sand.map=grainMap('#c7b585','sand');sand.needsUpdate=true;function islandHeight(x,z){const hill=(cx,cz,rx,rz,h)=>h*Math.exp(-(((x-cx)/rx)**2+((z-cz)/rz)**2)*1.7);return hill(-67,28,37,30,5.5)+hill(64,44,42,28,7)+hill(82,-38,30,42,4.5)+hill(-86,-24,35,31,3.8)}
 function hill(x,z,sx,sy,sz,color){const m=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),mat(color));m.position.set(x,sy*.65,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;scene.add(m)}
 hill(-12, -17,12,5,4,'#87b790');hill(0,-21,13,7,4,'#75a985');hill(13,-18,11,6,4,'#88b590');hill(-21,-15,9,4,5,'#97c39c');
-const treeColliders=[];function tree(x,z,s=1){s*=3.4;treeColliders.push({x,z,r:.2*s+.42});const group=new THREE.Group();group.position.set(x,islandHeight(x,z),z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12*s,.2*s,1.5*s,7),wood);trunk.position.y=.75*s;trunk.castShadow=true;group.add(trunk);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry((1.05-i*.19)*s,(1.8-i*.12)*s,7),x>240?mat(['#623558','#a54372','#f38c89'][i]):i===0?pine:deepGreen);c.position.y=(1.65+i*.73)*s;c.castShadow=true;group.add(c)}scene.add(group)}for(const t of [[-82,10,1.1],[-48,53,1.2],[48,66,1.2],[87,20,1.1],[78,-31,1.1],[-79,-35,1.1]])tree(...t);
+const treeColliders=[];function tree(x,z,s=1,ground=islandHeight(x,z)){s*=3.4;treeColliders.push({x,z,r:.2*s+.42});const group=new THREE.Group();group.position.set(x,ground,z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12*s,.2*s,1.5*s,7),wood);trunk.position.y=.75*s;trunk.castShadow=true;group.add(trunk);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry((1.05-i*.19)*s,(1.8-i*.12)*s,7),x>240?mat(['#623558','#a54372','#f38c89'][i]):i===0?pine:deepGreen);c.position.y=(1.65+i*.73)*s;c.castShadow=true;group.add(c)}scene.add(group)}for(const t of [[-82,10,1.1],[-48,53,1.2],[48,66,1.2],[87,20,1.1],[78,-31,1.1],[-79,-35,1.1]])tree(...t);
 
 const lakeCenterZ=-82, seaLevel=-.48, freshLevel=-.21;
 const pools=[
@@ -912,6 +917,14 @@ function saltwindAt(x,z,margin=0){
   return saltwind.find(i=>Math.abs(x-i.x)<i.rx*1.1+margin*2 &&
     Math.abs(z-i.z)<i.rz*1.1+margin && saltwindDistance(i,x,z)>=-margin);
 }
+// Compact hills leave the coves, landing paths and cave entrances clear.
+function islandRidges(u,v,size,phase){
+  const peak=(x,z,r)=>Math.max(0,1-((u-x)**2+(v-z)**2)/(r*r))**2;
+  return Math.min(14,size*.14)*(
+    peak(.36,.32*Math.sin(phase),.41)+
+    .72*peak(-.32,.42,.36)+.58*peak(-.08,-.52,.29)+
+    .45*peak(.54,-.31,.26));
+}
 function saltwindHeight(island,x,z){
   const dx=x-island.x,dz=z-island.z;
   const a=Math.atan2(dz/island.rz,dx/island.rx);
@@ -920,7 +933,8 @@ function saltwindHeight(island,x,z){
   const dune=island===saltwind[0]
     ? .14+1.2*t*t-.13*Math.exp(-(((r-18.9)/1.4)**2))+.035*Math.sin(a*5+.8)*Math.sin(r*.47)
     : island.base+.14+.92*Math.pow(t,1.55);
-  return mix(seaLevel,dune,smooth((1-q)*island.rz,0,1.65));
+  const relief=islandRidges(dx/island.rx,dz/island.rz,Math.min(island.rx,island.rz),island.x*.13+island.z*.07);
+  return mix(seaLevel,dune+relief*smooth(1-q,.08,.28),smooth((1-q)*island.rz,0,1.65));
 }
 function coast(x,z){
   let distance=Math.max((1.04-shoreDistance(x,z))*125,mushroomRadius-isleDistance(x,z));
@@ -935,7 +949,9 @@ function landHeight(x,z,beach=coast(x,z),bank=nearestBank(x,z)){
   if(beach<0)return seaLevel+Math.max(-2,beach*.28);
   const cay=saltwindAt(x,z);
   if(cay)return saltwindHeight(cay,x,z);
-  const hills=islandHeight(x,z)+.09*Math.sin(x*.47)*Math.cos(z*.32);
+  const mushroomHills=Math.abs(x-mushroomCenter.x)<80&&Math.abs(z-mushroomCenter.y)<80
+    ? islandRidges((x-mushroomCenter.x)/70,(z-mushroomCenter.y)/70,70,1):0;
+  const hills=islandHeight(x,z)+mushroomHills+.09*Math.sin(x*.47)*Math.cos(z*.32);
   const land=seaLevel+.44*smooth(beach,0,6)+hills*smooth(beach,7,22);
   if(bank<0)return freshLevel+Math.max(-.22,bank*.22);
   return mix(freshLevel,land,smooth(bank,0,3.5));
@@ -1331,6 +1347,7 @@ function createBoat(x,z,color,style='skiff'){
       box(boat,side*1.49,deck+.405,-2.56,.19,.055,.63,steel);
     }
   }
+  boat.userData.hull={beam,length};
   boat.userData.deck=deck;
   boat.userData.style=style;
   boat.userData.velocity=new THREE.Vector3();
@@ -1543,13 +1560,52 @@ function addIslandCave(island){
   return cave;
 }
 const counters=[];
+// Deck footprints are shared by walking, fishing and boat collision.
+const dockRects=[
+  {x:0,z:116,w:12,d:8},{x:0,z:137,w:3.5,d:23},
+  {x:-9,z:131,w:2.5,d:13.5},{x:9,z:131,w:2.5,d:13.5}
+];
+for(const port of ports){
+  if(port.main)continue;
+  dockRects.push({port,x:port.x,z:port.z+port.dir,w:7.5,d:4.5},
+                 {port,x:port.x,z:port.z+9*port.dir,w:1.85,d:3.5});
+}
+function onDeck(rect,x,z){
+  return Math.abs(x-rect.x)<=rect.w&&Math.abs(z-rect.z)<=rect.d;
+}
 function onWharf(p,x,z){
-  if(p.main)return false;
-  const u=Math.abs(x-p.x),v=(z-p.z)*p.dir;
-  return (u<=7.5&&v>=-3.5&&v<=5.5)||(u<=1.85&&v>=5.5&&v<=12.5);
+  return dockRects.some(r=>r.port===p&&onDeck(r,x,z));
 }
 function harborDeck(x,z){
-  return ports.some(p=>onWharf(p,x,z));
+  return dockRects.some(r=>r.port&&onDeck(r,x,z));
+}
+function dockAt(x,z){
+  return dockRects.some(r=>onDeck(r,x,z));
+}
+function hullHitsDock({beam,length},x,z,yaw){
+  // Separating axes of the dock and the rotated hull. Both use half extents.
+  const c=Math.cos(yaw),s=Math.sin(yaw),ac=Math.abs(c),as=Math.abs(s);
+  for(const r of dockRects){
+    const dx=x-r.x,dz=z-r.z;
+    if(Math.abs(dx)>=r.w+ac*beam+as*length || Math.abs(dz)>=r.d+as*beam+ac*length)continue;
+    if(Math.abs(dx*c+dz*s)<beam+r.w*ac+r.d*as &&
+       Math.abs(dx*s-dz*c)<length+r.w*as+r.d*ac)return true;
+  }
+  return false;
+}
+function constrainBoatMove(hull,pos,yaw,velocity,move){
+  // Keep the component parallel to a pier when sliding along it.
+  let x=pos.x,z=pos.z;
+  const steps=Math.ceil(Math.hypot(move.x,move.z)/.25);
+  for(let i=0;i<steps;i++){
+    const dx=move.x/steps,dz=move.z/steps;
+    if(hullHitsDock(hull,x+dx,z,yaw))velocity.x=move.x=0;
+    else x+=dx;
+    if(hullHitsDock(hull,x,z+dz,yaw))velocity.z=move.z=0;
+    else z+=dz;
+  }
+  move.x=x-pos.x;
+  move.z=z-pos.z;
 }
 const deckBoards=[mat('#ad7851'),mat('#b57f57'),mat('#b98156'),mat('#b47c51')];
 function addWharf(group,width,start,end){
@@ -1723,7 +1779,8 @@ for(let x=60-seaExtent;x<seaExtent;x+=120){
   for(let z=60-seaExtent;z<seaExtent;z+=120)buildWater(null,x,z);
 }
 pools.forEach(pool=>buildWater(pool));
-function giantMushroom(x,z,scale=1,capColor='#bd5a70'){const stem=new THREE.Mesh(new THREE.CylinderGeometry(1.35*scale,1.9*scale,6*scale,12),mat('#f0dfb9'));stem.position.set(x,3*scale-.2,z);stem.castShadow=true;mushroomIsland.add(stem);const cap=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),mat(capColor,.7));cap.scale.set(5.2*scale,2.6*scale,5.2*scale);cap.position.set(x,6.25*scale,z);cap.castShadow=true;mushroomIsland.add(cap);for(const [dx,dz,r] of [[-2.1,-1.2,.52],[1.8,-2,.42],[2.4,1.1,.5],[-1.1,2,.38],[.2,.1,.34]]){const dot=new THREE.Mesh(new THREE.SphereGeometry(r*scale,10,8),mat('#f4e6c9'));dot.position.set(x+dx*scale,6.25*scale+2.1*scale*Math.sqrt(Math.max(.1,1-(dx*dx+dz*dz)/32)),z+dz*scale);mushroomIsland.add(dot)}}for(const m of [[-25,-23,.9,'#c65b6e'],[25,-25,.78,'#d17a4f'],[-27,22,.72,'#a85787'],[26,23,.9,'#c85e72'],[0,-2,1.12,'#d16c54'],[-3,39,.65,'#a65a83']])giantMushroom(...m);for(let i=0;i<14;i++){const a=i*Math.PI*2/14+.21*seeded(i),r=38+seeded(i+14)*14;tree(mushroomCenter.x+Math.cos(a)*r,mushroomCenter.y+Math.sin(a)*r,.78+(i%3)*.05)}for(let i=0;i<7;i++){const a=i*Math.PI*2/7+.32,r=12+seeded(i+6)*12;tree(mushroomCenter.x+Math.cos(a)*r,mushroomCenter.y+Math.sin(a)*r,.74)}scene.add(mushroomIsland);
+function mushroomTree(x,z,scale){tree(x,z,scale,landHeight(x,z))}
+function giantMushroom(x,z,scale=1,capColor='#bd5a70'){const ground=landHeight(mushroomCenter.x+x,mushroomCenter.y+z);const stem=new THREE.Mesh(new THREE.CylinderGeometry(1.35*scale,1.9*scale,6*scale,12),mat('#f0dfb9'));stem.position.set(x,ground+3*scale-.2,z);stem.castShadow=true;mushroomIsland.add(stem);const cap=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),mat(capColor,.7));cap.scale.set(5.2*scale,2.6*scale,5.2*scale);cap.position.set(x,ground+6.25*scale,z);cap.castShadow=true;mushroomIsland.add(cap);for(const [dx,dz,r] of [[-2.1,-1.2,.52],[1.8,-2,.42],[2.4,1.1,.5],[-1.1,2,.38],[.2,.1,.34]]){const dot=new THREE.Mesh(new THREE.SphereGeometry(r*scale,10,8),mat('#f4e6c9'));dot.position.set(x+dx*scale,ground+6.25*scale+2.1*scale*Math.sqrt(Math.max(.1,1-(dx*dx+dz*dz)/32)),z+dz*scale);mushroomIsland.add(dot)}}for(const m of [[-25,-23,.9,'#c65b6e'],[25,-25,.78,'#d17a4f'],[-27,22,.72,'#a85787'],[26,23,.9,'#c85e72'],[0,-2,1.12,'#d16c54'],[-3,39,.65,'#a65a83']])giantMushroom(...m);for(let i=0;i<14;i++){const a=i*Math.PI*2/14+.21*seeded(i),r=38+seeded(i+14)*14;mushroomTree(mushroomCenter.x+Math.cos(a)*r,mushroomCenter.y+Math.sin(a)*r,.78+(i%3)*.05)}for(let i=0;i<7;i++){const a=i*Math.PI*2/7+.32,r=12+seeded(i+6)*12;mushroomTree(mushroomCenter.x+Math.cos(a)*r,mushroomCenter.y+Math.sin(a)*r,.74)}scene.add(mushroomIsland);
 // Small cabin, boulders and a loop of woodland make the lakeshore a walkable place to explore.
 const cabin=new THREE.Group();cabin.position.set(17,0,3);box(cabin,0,1.15,0,4.4,2.3,3.5,mat('#a77a51'));const roof=new THREE.Mesh(new THREE.ConeGeometry(3.35,2.45,4),mat('#684c3b'));roof.position.set(0,3.42,0);roof.rotation.y=Math.PI/4;roof.castShadow=true;cabin.add(roof);box(cabin,0,.72,1.78,.85,1.45,.08,mat('#5c4435'));for(const x of [-1.35,1.35]){box(cabin,x,1.48,1.79,.72,.62,.08,mat('#b8d2be'));box(cabin,x,1.48,1.83,.08,.67,.04,wood)}scene.add(cabin);const keyItem=new THREE.Group();keyItem.position.set(shopPosition.x+.57,1.9,shopPosition.z+1.98);keyItem.scale.setScalar(.68);const keyRing=new THREE.Mesh(new THREE.TorusGeometry(.34,.075,8,18),gold);keyRing.rotation.x=Math.PI/2;keyItem.add(keyRing);const keyStem=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.75,8),gold);keyStem.rotation.z=Math.PI/2;keyStem.position.x=.48;keyItem.add(keyStem);const keyTooth=box(keyItem,.72,-.12,0,.16,.24,.12,gold);scene.add(keyItem);for(const [x,z,r] of [[8,9,.8],[-10,10,1.1],[13,-5,.7],[-20,0,1.2],[22,-8,.9]]){const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),mat('#818f78'));rock.position.set(x,r*.6,z);rock.scale.set(1.2,.8,1);rock.castShadow=true;rock.receiveShadow=true;scene.add(rock)}const caveCenterZ=-82,caveDoorZ=-34,caveWidth=43;const caveShell=new THREE.Mesh(new THREE.SphereGeometry(1,48,32,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:'#53635a',roughness:1,side:THREE.BackSide}));caveShell.position.set(0,0,caveCenterZ);caveShell.scale.set(caveWidth,25,45);caveShell.receiveShadow=true;scene.add(caveShell);const caveStone=mat('#6e756a');box(scene,-4,3.1,caveDoorZ,1.4,6.2,2,caveStone);box(scene,4,3.1,caveDoorZ,1.4,6.2,2,caveStone);box(scene,0,6.1,caveDoorZ,8.6,1.8,2.2,caveStone);const caveDoor=new THREE.Group();caveDoor.position.set(0,0,caveDoorZ+.1);box(caveDoor,0,2.6,0,6.2,5.2,.7,mat('#493f38'));const keyhole=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.05,12),gold);keyhole.rotation.x=Math.PI/2;keyhole.position.set(0,2.8,.38);caveDoor.add(keyhole);scene.add(caveDoor);const caveLamp=new THREE.PointLight('#91c8bd',18,85,2);caveLamp.position.set(0,11,caveCenterZ);scene.add(caveLamp);let hasKey=false,lakeUnlocked=false,activeWater='ocean';
 const fisherScale=.76;
@@ -1791,7 +1848,7 @@ window.buyTackle=(category,id,price)=>{
   let owned=[];try{owned=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
   if(owned.includes(id))return true;
   if(coins<price){toast('You need '+price+' coins for that '+category+'.');return false}
-  coins-=price;owned.push(id);try{localStorage.setItem(key,JSON.stringify(owned))}catch{}toast((category==='bobber'?'Bobber':'Bait')+' purchased.');renderShop();return true;
+  coins-=price;owned.push(id);saveSystems();try{localStorage.setItem(key,JSON.stringify(owned))}catch{}toast((category==='bobber'?'Bobber':'Bait')+' purchased.');renderShop();return true;
 };
 const studio=createBobberStudio(bobber,bobTop);
 const bea=merchant.clone();
@@ -1804,6 +1861,47 @@ for(const [i,color] of ['#ffa345','#6ed6cd','#ff839c'].entries()){
   ball(bea,.23+i*.26,1.44,.89,.115,.2,.115,mat(color));
   ball(bea,.23+i*.26,1.59,.89,.12,.06,.12,white);
 }
+// Small ground cover shares geometry and material across all islands.
+function plantIslandGardens(){
+  const leaves=[],stones=[],flowers=[];
+  const islands=[...saltwind,
+    {x:mushroomCenter.x,z:mushroomCenter.y,rx:70,rz:70,foliage:'#853f79',rock:'#684164'},
+    {x:0,z:0,rx:160,rz:116,foliage:'#468443',rock:'#817765'}];
+  for(const [i,island] of islands.entries()){
+    const count=Math.round(island.rx*island.rz/34);
+    for(let j=0;j<count;j++){
+      const seed=i*100000+j*37,a=seeded(seed)*Math.PI*2,r=.19+.73*Math.sqrt(seeded(seed+1));
+      const x=island.x+Math.cos(a)*r*island.rx,z=island.z+Math.sin(a)*r*island.rz;
+      if(Math.abs(x-island.x)<5||dockAt(x,z)||coast(x,z)<3||nearestBank(x,z)<3)continue;
+      const stone=j%5===0;
+      for(let k=0;k<4;k++){
+        const n=seed+k*6+2,px=x+seeded(n)*2.6-1.3,pz=z+seeded(n+1)*2.6-1.3;
+        const y=landHeight(px,pz),scale=.28+seeded(n+2)*.57;
+        if(stone){
+          stones.push([px,y,pz,scale*1.45,scale,scale*1.2,island.rock]);
+        }else{
+          leaves.push([px,y+.12,pz,scale,scale*.69,scale*.76,island.foliage]);
+          if(j%3===0)flowers.push([px,y+.12+scale*.62,pz,.18,.14,.18,['#ffb259','#fff2cb','#ff8192'][i%3]]);
+        }
+      }
+    }
+  }
+  const dummy=new THREE.Object3D();
+  for(const batch of [leaves,stones,flowers]){
+    const mesh=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1),new THREE.MeshStandardMaterial({roughness:1}),batch.length);
+    batch.forEach(([x,y,z,w,h,d,color],i)=>{
+      dummy.position.set(x,y,z);
+      dummy.rotation.set(.12,i*2.4,.15);
+      dummy.scale.set(w,h,d);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i,dummy.matrix);
+      mesh.setColorAt(i,new THREE.Color(color).multiplyScalar(.82+.42*seeded(i)));
+    });
+    mesh.receiveShadow=true;
+    scene.add(mesh);
+  }
+}
+plantIslandGardens();
 const islandNpcs={};
 const islandNpcLabels=[];
 const npcNames=['Tavi','Mara','Ivo','Sela','Orin','Pia','Dax','Lune','Kest','Neri','Soren','Yara','Bram','Cala','Rook','Moss','Aven','Tess'];
@@ -1815,6 +1913,14 @@ for(const [islandIndex,island] of saltwind.entries()){
     let dx=Math.cos(angle)*island.rx*radius,dz=Math.sin(angle)*island.rz*radius;
     const id=`islandNpc${islandIndex}_${slot}`;
     const npc={id,name:npcNames[(islandIndex*3+slot)%npcNames.length],island,dx,dz,secret,color:island.rock||'#69c7bc'};
+    if(secret){
+      const kind=(islandIndex+slot-1)%3;
+      npc.job={
+        kind,title:['High Tide','Reef Survey','Gilded Scales'][kind],
+        goal:[5,3,2][kind],target:['ocean fish','different ocean species','Rare or better ocean fish'][kind],
+        reward:750+island.level*125+kind*250
+      };
+    }
     if(secret){npc.dx=island.x-island.rx*.46+Math.cos(angle)*2.8;npc.dz=island.z-island.rz*.18+Math.sin(angle)*2.8}
     else{npc.dx=island.x+dx;npc.dz=island.z+dz}
     const model=merchant.clone();
@@ -1918,11 +2024,6 @@ function shoreDistance(x,z){
     +.013*Math.sin(angle*19)-.055*Math.exp(-((angle-Math.PI/2)**2)/.05);
   return Math.hypot(x/174,z/125)/(edge*(1+.11*(1-smooth(Math.sin(angle),.72,.98))));
 }
-function dockAt(x,z){
-  const a=Math.abs(x);
-  return harborDeck(x,z) || (a<=12 && z>=108 && z<=124) || (a<=3.5 && z>=114 && z<=160)
-    || (a>=6.5 && a<=11.5 && z>=117.5 && z<=144.5);
-}
 function makeChunk(cx,cz){const group=new THREE.Group();group.position.set(cx*chunkSize,0,cz*chunkSize);const positions=[],cell=20,minGX=Math.floor(group.position.x/cell),maxGX=Math.floor((group.position.x+chunkSize)/cell),minGZ=Math.floor(group.position.z/cell),maxGZ=Math.floor((group.position.z+chunkSize)/cell);for(let gx=minGX;gx<=maxGX;gx++)for(let gz=minGZ;gz<=maxGZ;gz++){const seed=gx*101+gz*211,x=gx*cell+cell/2+(seeded(seed+4)-.5)*6,z=gz*cell+cell/2+(seeded(seed+8)-.5)*6;if(x<group.position.x||x>=group.position.x+chunkSize||z<group.position.z||z>=group.position.z+chunkSize)continue;const lakeGap=nearestBank(x,z)<8,spawnGap=Math.hypot(x,z-121.2)<14,shopGap=Math.hypot(x-shopPosition.x,z-shopPosition.z)<15,cabinGap=Math.hypot(x-17,z-3)<9,landRadius=Math.sqrt((x/174)**2+(z/125)**2);if(!lakeGap&&!spawnGap&&!shopGap&&!cabinGap&&landRadius<.86)positions.push([x-group.position.x,z-group.position.z,3.2+seeded(seed+18)*2,seeded(seed+24)*Math.PI*2])}if(positions.length){group.userData.treeColliders=positions.map(([x,z,scale])=>({x:group.position.x+x,z:group.position.z+z,r:scale*.42}));const trunks=new THREE.InstancedMesh(forestTrunkGeometry,forestTrunkMaterial,positions.length),branches=new THREE.InstancedMesh(forestBranchGeometry,forestTrunkMaterial,positions.length*4),leaves=new THREE.InstancedMesh(forestLeafGeometry,forestLeafMaterial,positions.length*5),dummy=new THREE.Object3D(),up=new THREE.Vector3(0,1,0);positions.forEach(([x,z,scale,yaw],i)=>{const worldX=group.position.x+x,worldZ=group.position.z+z,groundY=landHeight(worldX,worldZ);dummy.position.set(x,groundY+scale,z);dummy.rotation.set(0,yaw,0);dummy.scale.set(scale,scale,scale);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);for(let j=0;j<4;j++){const a=yaw+j*Math.PI/2,dir=new THREE.Vector3(Math.cos(a)*.82,.58,Math.sin(a)*.82).normalize();dummy.position.set(x+dir.x*.52*scale,groundY+1.35*scale,z+dir.z*.52*scale);dummy.quaternion.setFromUnitVectors(up,dir);dummy.scale.setScalar(scale);dummy.updateMatrix();branches.setMatrixAt(i*4+j,dummy.matrix)}for(let j=0;j<5;j++){const a=yaw+j*Math.PI*2/5,radial=.48+((j%2)*.17);dummy.position.set(x+Math.cos(a)*radial*scale,groundY+(2.3+(j%2)*.24)*scale,z+Math.sin(a)*radial*scale);dummy.rotation.set(.08*Math.sin(a),a,.06*Math.cos(a));dummy.scale.set(scale*(.92+(j%2)*.13),scale*(.76+(j%3)*.1),scale*(.9+(j%2)*.12));dummy.updateMatrix();leaves.setMatrixAt(i*5+j,dummy.matrix)}});trunks.instanceMatrix.needsUpdate=true;branches.instanceMatrix.needsUpdate=true;leaves.instanceMatrix.needsUpdate=true;const near=Math.hypot(cx-Math.floor(person.position.x/chunkSize),cz-Math.floor(person.position.z/chunkSize))<1.5;trunks.castShadow=near;branches.castShadow=near;leaves.castShadow=near;group.add(trunks,branches,leaves)}const rocks=new THREE.InstancedMesh(forestRockGeometry,forestRockMaterial,5),rockDummy=new THREE.Object3D();for(let i=0;i<5;i++){rockDummy.position.set(seeded(i+cx*43+cz*17)*chunkSize,.25,seeded(i*9+cx*31-cz*11)*chunkSize);const rx=rockDummy.position.x+group.position.x,rz=rockDummy.position.z+group.position.z;
 rockDummy.position.y=coast(rx,rz)<0||nearestBank(rx,rz)<0?-4:landHeight(rx,rz)+.08;
 rockDummy.rotation.set(seeded(i+cx*9)*.5,seeded(i*3+cz*7)*Math.PI,0);rockDummy.scale.setScalar(.45+seeded(i*5+cx*13+cz*19)*.7);rockDummy.updateMatrix();rocks.setMatrixAt(i,rockDummy.matrix)}rocks.instanceMatrix.needsUpdate=true;rocks.castShadow=false;group.add(rocks);scene.add(group);loadedChunks.set(`${cx},${cz}`,group)}
@@ -1946,6 +2047,8 @@ let activeHotbar=0,skillPoints=3,inventoryPage=0,indexPage=0;
 const inventoryPageSize=27;
 const indexPageSize=18;
 const skills={bigger:{level:0,name:'Heavy Catches',description:'+5% fish size per rank',max:5},reel:{level:0,name:'Quick Reel',description:'+8% reel progress per rank',max:5},luck:{level:0,name:'Treasure Luck',description:'+3% rare-fish chance per rank',max:5},stamina:{level:0,name:'Endurance',description:'+10 stamina recovery per rank',max:5}};
+const ownedBoats=new Set(['skiff']);
+const travelerProgress={};
 try{
   const saved=JSON.parse(localStorage.getItem('stillwaterSystems')||'null');
   if(saved){
@@ -1960,6 +2063,17 @@ try{
     skillPoints=Number.isFinite(saved.skillPoints)?saved.skillPoints:skillPoints;
     activeHotbar=Number.isInteger(saved.activeHotbar)&&saved.activeHotbar>=0&&saved.activeHotbar<10?saved.activeHotbar:activeHotbar;
     xp=Number.isFinite(saved.xp)&&saved.xp>=0?saved.xp:xp;
+    if(Number.isFinite(saved.coins)&&saved.coins>=0)coins=saved.coins;
+    for(const id of saved.ownedBoats||[])ownedBoats.add(id);
+    for(const id of saved.ownedRods||[])ownedRods.add(id);
+    hasKey=Boolean(saved.hasKey);
+    lakeUnlocked=Boolean(saved.lakeUnlocked);
+    keyItem.visible=!hasKey&&!lakeUnlocked;
+    caveDoor.visible=!lakeUnlocked;
+    for(const {id,npc} of islandNpcLabels){
+      const p=saved.travelerProgress?.[id];
+      if(npc.secret&&p&&Array.isArray(p.species)&&Number.isInteger(p.count))travelerProgress[id]=p;
+    }
     questStarted=Boolean(saved.questStarted);
     questOceanCatches=Number.isInteger(saved.questOceanCatches)?Math.max(0,Math.min(3,saved.questOceanCatches)):questOceanCatches;
     questClaimed=Boolean(saved.questClaimed);
@@ -1967,7 +2081,7 @@ try{
   }
 }catch{}
 rodStashed=activeHotbar!==0;
-function saveSystems(){localStorage.setItem('stillwaterSystems',JSON.stringify({inventory:inventory.map((item,slot)=>item?{slot,item}:null).filter(Boolean),hotbar,skills,skillPoints,activeHotbar,xp,questStarted,questOceanCatches,questClaimed}));localStorage.setItem('stillwaterFishIndex',JSON.stringify([...discovered]))}
+function saveSystems(){localStorage.setItem('stillwaterSystems',JSON.stringify({travelerProgress,coins,ownedBoats:[...ownedBoats],ownedRods:[...ownedRods],hasKey,lakeUnlocked,inventory:inventory.map((item,slot)=>item?{slot,item}:null).filter(Boolean),hotbar,skills,skillPoints,activeHotbar,xp,questStarted,questOceanCatches,questClaimed}));localStorage.setItem('stillwaterFishIndex',JSON.stringify([...discovered]))}
 function addToInventory(item){const slot=inventory.findIndex(value=>value===null);if(slot<0){toast('Your inventory is full (100 slots).');return false}inventory[slot]=item;saveSystems();renderSystems();return true}
 function syncRodHotbar(){
   const spec=rodSpecs.find(r=>r.id===currentRod);
@@ -2116,10 +2230,61 @@ function makeReworkedRodModel(length,color){
   const tipTop=new THREE.Mesh(new THREE.SphereGeometry(.025,8,6),reelAccent);tipTop.position.copy(at(1));model.add(tipTop);
   return model;
 }
+function jobStatus({id,npc}){
+  const p=travelerProgress[id],job=npc.job;
+  return p.count>=job.goal?'Return to '+npc.name:
+    p.count+'/'+job.goal+' '+job.target;
+}
+function talkToIslandNpc(){
+  let closest=null,range=5;
+  for(const entry of islandNpcLabels){
+    const d=Math.hypot(person.position.x-entry.npc.dx,person.position.z-entry.npc.dz);
+    if(d<range){closest=entry;range=d}
+  }
+  if(!closest)return false;
+  const {npc,id}=closest,job=npc.job;
+  let line='Look west of the island center for hidden travelers.';
+  if(job){
+    const p=travelerProgress[id]??={count:0,species:[],claimed:false};
+    if(p.claimed)line='Thanks for helping with '+job.title+'!';
+    else if(p.count>=job.goal){
+      p.claimed=true;
+      coins+=job.reward;
+      line=job.title+' complete! +'+job.reward+' coins';
+      renderShop();
+    }else line=job.title+' · Catch '+job.goal+' '+job.target+' for '+job.reward+' coins. '+p.count+'/'+job.goal;
+    updateQuestList();
+    saveSystems();
+  }
+  showNpcDialogue(id+'Label',line);
+  toast(npc.name+' · '+line);
+  return true;
+}
+function recordTravelerCatch(fish){
+  if(activeWater!=='ocean')return;
+  for(const {id,npc} of islandNpcLabels){
+    const p=travelerProgress[id],job=npc.job;
+    if(!p||p.claimed||p.count>=job.goal)continue;
+    if(job.kind===1){
+      if(p.species.includes(fish[1]))continue;
+      p.species.push(fish[1]);
+    }
+    if(job.kind===2&&['Common','Uncommon'].includes(fish[3].name))continue;
+    p.count++;
+  }
+}
 function updateQuestList(){
   const milo=questClaimed?'Milo: Quest complete':questStarted?`Milo: ${Math.min(questOceanCatches,3)} / 3 ocean fish`:'Talk to Milo on the dock';
   const cave=lakeUnlocked?'Hidden lake unlocked':hasKey?'Use the cave key at the cave':'Buy the cave key at the rod shop';
   document.getElementById('questList').innerHTML='<li>• '+milo+'</li><li>• '+cave+'</li>';
+  const list=document.getElementById('questList');
+  for(const entry of islandNpcLabels){
+    const {npc,id}=entry,p=travelerProgress[id];
+    if(!p||p.claimed)continue;
+    const row=document.createElement('li');
+    row.textContent=npc.job.title+' · '+npc.name+' on '+npc.island.name+' · '+jobStatus(entry)+' · '+npc.job.reward+' coins';
+    list.appendChild(row);
+  }
 }
 function updateProgress(){level=1+Math.floor(xp/100);renderFishGuide();document.getElementById('levelHud').textContent=`LEVEL ${level} · ${xp%100} / 100 XP`;document.getElementById('levelTitle').textContent=`Level ${level}`;document.getElementById('xpFill').style.width=(xp%100)+'%';document.getElementById('questText').textContent=questClaimed?'Quest complete · reward collected':questStarted?`Milo’s catch quest · ${Math.min(questOceanCatches,3)} / 3 ocean fish`:'Talk to Milo on the dock';updateQuestList();if(document.getElementById('chart').open)refreshChartLocks()}
 function inventoryFish(){
@@ -2177,7 +2342,7 @@ const boatCatalog=[
   {id:'runner',name:'Reef Runner',price:90,speed:14,details:'Single motor and windscreen',color:'#167d85'},
   {id:'wind',name:'West Wind',price:240,speed:21,details:'Twin motors and teak deck',color:'#b43630'}
 ];
-const ownedBoats=new Set(['skiff']);
+
 let currentCounter=null;
 function displayBoats(){
   document.getElementById('rodOptions').innerHTML=boatCatalog.map(spec=>{
@@ -2199,7 +2364,7 @@ function launchBoat(id){
   if(!destination||destination===port)destination=destinations.slice(port.tier).find(next=>level>=requiredLevelForPort(next))||ports[0];
   const x=port.main?17:port.x+6*port.dir,z=port.main?145:port.z+10*port.dir;
   coins-=price;
-  ownedBoats.add(id);
+  ownedBoats.add(id);saveSystems();
   activeBoat=createBoat(x,z,spec.color,spec.id);
   activeBoat.userData.speed=spec.speed;
   person.position.set(x,.34,z);
@@ -2369,8 +2534,8 @@ function sellCatch(selection){
     }
     inventory[slot]=null;
   }
-  saveSystems();
   coins+=payment;
+  saveSystems();
   renderSystems();
   renderShop();
   const label=sold.length===1?sold[0][1]:sold.length+' fish';
@@ -2576,14 +2741,14 @@ document.addEventListener('keydown',event=>{
 function updateMovementHint(sailing){
   const key=action=>keyName(keybinds[action]);
   movementHint.textContent=sailing
-    ?`${key('moveForward')} Forward / ${key('moveLeft')} ${key('moveRight')} Turn / ${key('lookLeft')}/${key('lookRight')} or drag Look / ${key('jump')} Jump / ${key('cast')} Fish / ${key('interact')} Land`
+    ?`${key('moveForward')} Forward / ${key('moveBackward')} Reverse / ${key('moveLeft')} ${key('moveRight')} Turn / ${key('lookLeft')}/${key('lookRight')} or drag Look / ${key('jump')} Jump / ${key('cast')} Fish / ${key('interact')} Land`
     :`${key('moveForward')} ${key('moveLeft')} ${key('moveBackward')} ${key('moveRight')} Move · ${key('lookLeft')}/${key('lookRight')} or drag Look · ${key('sprint')} Sprint · ${key('jump')} Jump · ${key('interact')} Interact · ${key('cast')} Cast / Reel · ${key('rod')} Stow · ${key('home')} Home`;
 }
 updateKeybindLabels();
 function setSailingControls(sailing){
   keys.clear();
   updateMovementHint(sailing);
-  document.querySelector('[data-move="KeyS"]').style.display=sailing?'none':'';
+  document.querySelector('[data-move="KeyS"]').setAttribute('aria-label',sailing?'Reverse':'Move backward');
   document.querySelector('[data-move="KeyA"]').setAttribute('aria-label',sailing?'Turn left':'Move left');
   document.querySelector('[data-move="KeyD"]').setAttribute('aria-label',sailing?'Turn right':'Move right');
 }
@@ -2693,7 +2858,7 @@ function lookAround(angle){
     person.rotation.y=-playerYaw;
   }
 }
-function oceanDistance(x=person.position.x,z=person.position.z){return Math.max(0,coast(x,z))}updateRod();updateProgress();renderSystems();document.getElementById('rodOptions').addEventListener('click',e=>{if(e.target.dataset.boat){launchBoat(e.target.dataset.boat);return}if(e.target.dataset.buyKey){if(hasKey){toast('You already have the cave key.');return}if(coins<500){toast('The cave key costs 500 coins.');return}coins-=500;hasKey=true;keyItem.visible=false;renderShop();toast('Cave key purchased for 500 coins. Head to the cave door.');return}const id=e.target.dataset.rod;if(!id)return;const spec=currentCounter?.port.stock.find(r=>r.id===id);if(!spec||currentCounter.kind!=='rods')return;const owned=ownedRods.has(id);if(owned){currentRod=id;updateRod();toast(spec.name+' equipped.');renderShop();return}if(level<spec.level){toast('Reach level '+spec.level+' to use that rod.');return}if(coins<spec.price){toast('Sell fish at the rod shop to earn coins.');return}coins-=spec.price;ownedRods.add(id);currentRod=id;updateRod();renderShop();toast(spec.name+' purchased and equipped.')});function fishingDistance(){if(inBoat||dockAt(person.position.x,person.position.z))return 0;return Math.min(nearestBank(person.position.x,person.position.z,true),oceanDistance())}
+function oceanDistance(x=person.position.x,z=person.position.z){return Math.max(0,coast(x,z))}updateRod();updateProgress();renderSystems();document.getElementById('rodOptions').addEventListener('click',e=>{if(e.target.dataset.boat){launchBoat(e.target.dataset.boat);return}if(e.target.dataset.buyKey){if(hasKey){toast('You already have the cave key.');return}if(coins<500){toast('The cave key costs 500 coins.');return}coins-=500;hasKey=true;keyItem.visible=false;saveSystems();renderShop();toast('Cave key purchased for 500 coins. Head to the cave door.');return}const id=e.target.dataset.rod;if(!id)return;const spec=currentCounter?.port.stock.find(r=>r.id===id);if(!spec||currentCounter.kind!=='rods')return;const owned=ownedRods.has(id);if(owned){currentRod=id;updateRod();toast(spec.name+' equipped.');renderShop();return}if(level<spec.level){toast('Reach level '+spec.level+' to use that rod.');return}if(coins<spec.price){toast('Sell fish at the rod shop to earn coins.');return}coins-=spec.price;ownedRods.add(id);saveSystems();currentRod=id;updateRod();renderShop();toast(spec.name+' purchased and equipped.')});function fishingDistance(){if(inBoat||dockAt(person.position.x,person.position.z))return 0;return Math.min(nearestBank(person.position.x,person.position.z,true),oceanDistance())}
 function pierBobberPoint(range){
   playerForward.set(Math.sin(playerYaw),0,-Math.cos(playerYaw));
   for(let distance=1;distance<=range;distance+=.5){
@@ -2901,6 +3066,7 @@ function reel(){
   skillPoints+=Math.floor((xp+gainedXp)/100)-Math.floor(xp/100);
   xp+=gainedXp;
   if(activeWater==='ocean'&&questStarted&&!questClaimed)questOceanCatches++;
+  recordTravelerCatch(f);
   updateProgress();
   const stored=addToInventory({kind:'fish',icon:f[0],name:f[1],rarity:rarity.name,size:f[2]});
   total+=f[2];
@@ -3052,6 +3218,12 @@ function updateNpcLabels(){
     const model=islandNpcs[entry.id];
     const near=Math.hypot(person.position.x-entry.npc.dx,person.position.z-entry.npc.dz)<(entry.npc.secret?14:Infinity);
     model.visible=!entry.npc.secret||near;
+    if(near&&entry.npc.secret){
+      const p=travelerProgress[entry.id];
+      const text=entry.npc.name+(p?.claimed?' ✓':p?.count>=entry.npc.job.goal?' ★':' !');
+      const title=entry.label.querySelector('strong');
+      if(title.textContent!==text)title.textContent=text;
+    }
     entry.label.style.display=model.visible?'':'none';
     if(model.visible)placeNpcLabel(entry.label,()=>model.localToWorld(new THREE.Vector3(0,2.7,0)));
   }
@@ -3146,8 +3318,9 @@ if(counter?.kind==='bobbers'){
   if(state!=='idle'){toast('Finish fishing before changing bobbers.');return}
   keys.clear();dragging=false;studio.open();return;
 }
+if(talkToIslandNpc())return;
 if(counter){openShop(counter);return}
-const miloDistance=Math.hypot(person.position.x-questGuy.position.x,person.position.z-questGuy.position.z);if(miloDistance<6.5){if(!questStarted){questStarted=true;updateProgress();saveSystems();toast('Milo: Catch 3 fish in the ocean and I’ll pay you 100 coins.')}else if(questClaimed)toast('Milo: Good fishing out there!');else if(questOceanCatches>=3){questClaimed=true;coins+=100;xp+=100;updateProgress();saveSystems();renderShop();toast('Quest complete! Milo gave you 100 coins and 100 XP.')}else toast('Milo: '+questOceanCatches+' of 3 ocean fish so far.');return}const keyDistance=Math.hypot(person.position.x-shopPosition.x,person.position.z-shopPosition.z),doorDistance=Math.hypot(person.position.x,person.position.z-caveDoorZ);if(!hasKey&&keyDistance<3.5){toast('The cave key costs 500 coins. Buy it at the dock shop.')}else if(doorDistance<6){if(hasKey){hasKey=false;lakeUnlocked=true;caveDoor.visible=false;updateQuestList();toast('The cave door opens. The hidden lake is yours to fish.')}else toast('The cave door is locked. Buy the key at the dock shop.')}else toast('Buy the key at the dock shop, then unlock the cave door.');return}if(document.getElementById('shopOverlay').classList.contains('open'))return;if([...movementActions,...lookActions,'jump','cast'].some(action=>keyAction(e,action)))e.preventDefault();if(keyAction(e,'cast')){
+const miloDistance=Math.hypot(person.position.x-questGuy.position.x,person.position.z-questGuy.position.z);if(miloDistance<6.5){if(!questStarted){questStarted=true;updateProgress();saveSystems();toast('Milo: Catch 3 fish in the ocean and I’ll pay you 100 coins.')}else if(questClaimed)toast('Milo: Good fishing out there!');else if(questOceanCatches>=3){questClaimed=true;coins+=100;xp+=100;updateProgress();saveSystems();renderShop();toast('Quest complete! Milo gave you 100 coins and 100 XP.')}else toast('Milo: '+questOceanCatches+' of 3 ocean fish so far.');return}const keyDistance=Math.hypot(person.position.x-shopPosition.x,person.position.z-shopPosition.z),doorDistance=Math.hypot(person.position.x,person.position.z-caveDoorZ);if(!hasKey&&keyDistance<3.5){toast('The cave key costs 500 coins. Buy it at the dock shop.')}else if(doorDistance<6){if(hasKey){hasKey=false;lakeUnlocked=true;caveDoor.visible=false;saveSystems();updateQuestList();toast('The cave door opens. The hidden lake is yours to fish.')}else toast('The cave door is locked. Buy the key at the dock shop.')}else toast('Buy the key at the dock shop, then unlock the cave door.');return}if(document.getElementById('shopOverlay').classList.contains('open'))return;if([...movementActions,...lookActions,'jump','cast'].some(action=>keyAction(e,action)))e.preventDefault();if(keyAction(e,'cast')){
   if(state==='biting')keys.add(keybinds.cast);
   else if(!e.repeat)cast();
 }else if(keyAction(e,'home')&&!e.repeat){showPage(scenePage==='game'?'landing':'game')}else if([...movementActions,...lookActions].some(action=>keyAction(e,action)))keys.add(e.code)});document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();if(chase)chase.pointer=null;dragging=false;view.classList.remove('dragging')});
@@ -3187,22 +3360,45 @@ function isleDistance(x,z){
   const dx=x-mushroomCenter.x,dz=z-mushroomCenter.y;
   return Math.hypot(dx,dz)-isleRadius(Math.atan2(dz,dx))+mushroomRadius;
 }
+const restButton=document.getElementById('restButton');
+let resting=false;
+function canRest(){
+  const {x,z}=person.position;
+  return scenePage==='game'&&!dead&&!inBoat&&!swimming&&!jumpHeight&&!jumpSpeed&&state==='idle'&&
+    !dockAt(x,z)&&coast(x,z)>0&&nearestBank(x,z)>=0;
+}
+function setResting(value){
+  resting=value;
+  restButton.textContent=value?'Stand up':'Rest here';
+  restButton.setAttribute('aria-pressed',String(value));
+}
+restButton.addEventListener('click',()=>{
+  if(!canRest())return;
+  setResting(!resting);
+  restButton.blur();
+});
 function moveFisher(dt,t,forward,side){
+  const available=canRest()&&!forward&&!side;
+  if(resting&&!available)setResting(false);
+  if(restButton.hidden===available)restButton.hidden=!available;
   if(secretCast)forward=side=0;
   let boatMoving=false;
   if(inBoat){
     const boat=activeBoat,velocity=boat.userData.velocity,maxSpeed=boat.userData.speed||9;
     const speedRatio=Math.min(1,velocity.length()/maxSpeed);
-    playerYaw+=side*dt*(.48+speedRatio*1.35);
+    const yaw=playerYaw+side*dt*(.48+speedRatio*1.35);
+    const pos=person.position;
+    if(side&&!hullHitsDock(boat.userData.hull,pos.x,pos.z,yaw))playerYaw=yaw;
     const heading=new THREE.Vector3(Math.sin(playerYaw),0,-Math.cos(playerYaw));
     const forwardSpeed=velocity.dot(heading),lateral=new THREE.Vector3().copy(velocity).addScaledVector(heading,-forwardSpeed);
-    const nextForward=Math.max(0,Math.min(maxSpeed,forwardSpeed+forward*7.5*dt));
+    const nextForward=Math.max(-maxSpeed*.35,Math.min(maxSpeed,forwardSpeed+forward*7.5*dt));
     lateral.multiplyScalar(Math.exp(-1.65*dt));
     const nextForwardWithDrag=forward?nextForward:nextForward*Math.exp(-.22*dt);
     velocity.copy(heading).multiplyScalar(nextForwardWithDrag).add(lateral);
     boat.userData.forwardSpeed=nextForwardWithDrag;
     moveVector.copy(velocity).multiplyScalar(dt);
-    boatMoving=velocity.length()>.08;
+    constrainBoatMove(boat.userData.hull,pos,playerYaw,velocity,moveVector);
+    boatMoving=moveVector.lengthSq()>0;
     forward=0;side=0;
   }
   const walking=inBoat?boatMoving:Boolean(forward||side);
@@ -3222,7 +3418,7 @@ function moveFisher(dt,t,forward,side){
     const accessAllowed=zoneAllowed&&islandAllowed;
     if(accessAllowed)lastLevelBarrier='';
     const treeBlocked=treeColliders.some(tree=>Math.hypot(nx-tree.x,nz-tree.z)<tree.r+.42)||[...loadedChunks.values()].some(chunk=>(chunk.userData.treeColliders||[]).some(tree=>Math.hypot(nx-tree.x,nz-tree.z)<tree.r+.42));const shopBlocked=shopSolidRects.some(([minX,maxX,minZ,maxZ])=>nx>minX-.42&&nx<maxX+.42&&nz>minZ-.42&&nz<maxZ+.42);
-    const navigable=!harborDeck(x,z)&&coast(x,z)<0 && Math.abs(x)<sailingLimit && Math.abs(z)<sailingLimit;
+    const navigable=coast(x,z)<0 && Math.abs(x)<sailingLimit && Math.abs(z)<sailingLimit;
     const walkable=(shoreDistance(x,z)<1.42 || dockAt(x,z) || isleDistance(x,z)<mushroomRadius+16 || saltwindAt(x,z,30)) &&
       !locked && !treeBlocked && !shopBlocked;
     if(accessAllowed&&(inBoat?navigable:walkable)){
@@ -3257,10 +3453,10 @@ function moveFisher(dt,t,forward,side){
   jumpHeight=Math.max(0,jumpHeight+jumpSpeed*dt);
   if(!jumpHeight)jumpSpeed=0;
   swimming=!jumpHeight&&!pier&&(lake||coast(pos.x,pos.z)<0);
-  stamina=THREE.MathUtils.clamp(stamina+dt*(swimming?-12:sprint?-14:(11+skills.stamina.level*10)),0,100);
+  stamina=THREE.MathUtils.clamp(stamina+dt*(resting?80:swimming?-12:sprint?-14:(11+skills.stamina.level*10)),0,100);
   if(stamina===0)exhausted=true;
   if(stamina>20)exhausted=false;
-  health=THREE.MathUtils.clamp(health+dt*(swimming?(stamina===0?-12:0):6),0,100);
+  health=THREE.MathUtils.clamp(health+dt*(resting?25:swimming?(stamina===0?-12:0):6),0,100);
   if(!health){
     keys.clear();
     dead=true;
@@ -3272,14 +3468,15 @@ function moveFisher(dt,t,forward,side){
   const ground=pier ? .33 : landHeight(pos.x,pos.z);
   const stride=walking?Math.sin(t*(sprint?14:9)):0;
   pos.y=swimming?(lake?freshLevel-1:seaLevel-1)+.045*Math.sin(t*3):Math.max(-.48,ground)+.17+jumpHeight+Math.abs(stride)*.04;
-  walkLegs.forEach((leg,i)=>leg.rotation.x=(i?1:-1)*(swimming ? .38*Math.sin(t*5):jumpHeight ? .55:stride*.58));
+  if(resting)pos.y-=.44+.012*Math.sin(t*2);
+  walkLegs.forEach((leg,i)=>leg.rotation.x=resting?-1.48:(i?1:-1)*(swimming ? .38*Math.sin(t*5):jumpHeight ? .55:stride*.58));
   walkArms.forEach((arm,i)=>{
     const side=i===0?-1:1;
-    arm.rotation.x=swimming?.58*Math.sin(t*4+i*Math.PI):i===0&&!rodStashed?-.88:side*stride*.4;
+    arm.rotation.x=resting?-.55:swimming?.58*Math.sin(t*4+i*Math.PI):i===0&&!rodStashed?-.88:side*stride*.4;
     arm.rotation.z=swimming?side*.2:jumpHeight?side*-.18:0;
   });
-  updateGauge('health',health,swimming&&stamina===0?'Get back to shore!':health<100?'Recover on land':'Feeling good');
-  updateGauge('stamina',stamina,swimming?'Swimming':sprint?'Sprinting':exhausted?'Catching your breath':'Ready to wander');
+  updateGauge('health',health,resting?'Resting':swimming&&stamina===0?'Get back to shore!':health<100?'Recover on land':'Feeling good');
+  updateGauge('stamina',stamina,resting?'Move to stand':swimming?'Swimming':sprint?'Sprinting':exhausted?'Catching your breath':'Ready to wander');
   sun.target.position.copy(pos);
   sun.position.set(pos.x-14,pos.y+26,pos.z+12);
 }
@@ -3315,7 +3512,7 @@ function animate(){
   }
   if(turn)lookAround(turn*dt*2);
   cameraPitch = Math.max(1.45, Math.min(8.5, cameraPitch + tilt * dt * 5));
-  const forward=Number(keys.has(keybinds.moveForward))-Number(!inBoat&&keys.has(keybinds.moveBackward)),side=(keys.has(keybinds.moveRight)?1:0)-(keys.has(keybinds.moveLeft)?1:0);if(dead)keys.clear();else moveFisher(dt,t,forward,side);
+  const forward=Number(keys.has(keybinds.moveForward))-Number(keys.has(keybinds.moveBackward)),side=(keys.has(keybinds.moveRight)?1:0)-(keys.has(keybinds.moveLeft)?1:0);if(dead)keys.clear();else moveFisher(dt,t,forward,side);
   updatePirateFleet(dt,t);
 questSprite.quaternion.copy(camera.quaternion);
 const distance=inBoat?(activeBoat.userData.style==='wind'?13:10.8):7;
