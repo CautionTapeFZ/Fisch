@@ -2765,6 +2765,8 @@ function returnBoat(){
   setSailingControls(false);
 }
 const pirateFleet=[],pirateShots=[];
+const pirateCannonballGeometry=new THREE.SphereGeometry(.34,8,6);
+const pirateCannonballMaterial=mat('#24282a',.35);
 const seaZoneLabel=document.getElementById('seaZone');
 let activeSeaZone=null,pirateSpawnClock=0;
 function createPirateBoat(){
@@ -2850,22 +2852,20 @@ function firePirateCannon(boat,zoneIndex){
   flightTime=shotDistance/42;
   const shotVerticalSpeed=(target.y-shotOrigin.y+.5*gravity*flightTime*flightTime)/flightTime;
   const velocity=new THREE.Vector3(shotDx/shotDistance*42,shotVerticalSpeed,shotDz/shotDistance*42);
-  const mesh=new THREE.Group();
-  const ball=new THREE.Mesh(new THREE.SphereGeometry(.34,12,8),mat('#24282a',.35));
-  ball.castShadow=true;
-  mesh.add(ball);
-  const flash=new THREE.PointLight('#ff9b58',1.5,5);
-  mesh.add(flash);
+  const mesh=new THREE.Mesh(pirateCannonballGeometry,pirateCannonballMaterial);
   mesh.position.copy(shotOrigin).addScaledVector(velocity.clone().normalize(),1.2);
   scene.add(mesh);
   pirateShots.push({mesh,source:boat,velocity,gravity,life:3.2,damage:12+zoneIndex*2});
+}
+function removePirateShot(index){
+  scene.remove(pirateShots[index].mesh);
+  pirateShots.splice(index,1);
 }
 function removePirateBoat(index){
   const boat=pirateFleet[index];
   for(let i=pirateShots.length-1;i>=0;i--){
     if(pirateShots[i].source!==boat)continue;
-    disposeObject(pirateShots[i].mesh);
-    pirateShots.splice(i,1);
+    removePirateShot(i);
   }
   scene.remove(boat);
   boat.traverse(part=>{
@@ -2887,17 +2887,17 @@ function updatePirateFleet(dt,t){
   seaZoneLabel.textContent=zone.name+' · LVL '+zone.level+' · '+(pirateCount?pirateCount+' pirate'+(pirateCount===1?'':'s')+' nearby':'No pirates');
   seaZoneLabel.classList.toggle('danger',desired>0);
   if(!desired){
-    while(pirateFleet.length)removePirateBoat(pirateFleet.length-1);
+    while(pirateShots.length)removePirateShot(pirateShots.length-1);
+    if(pirateFleet.length)removePirateBoat(pirateFleet.length-1);
     pirateSpawnClock=1.2;
     return;
   }
   pirateSpawnClock-=dt;
-  if(pirateSpawnClock<=0){
+  if(pirateFleet.length>desired){
+    removePirateBoat(pirateFleet.length-1);
     pirateSpawnClock=1.2;
-    while(pirateFleet.length<desired){
-      if(!createPirateBoat())break;
-    }
-    while(pirateFleet.length>desired)removePirateBoat(pirateFleet.length-1);
+  }else if(pirateFleet.length<desired&&pirateSpawnClock<=0){
+    pirateSpawnClock=createPirateBoat()?1.2:2.4;
   }
   const zoneIndex=seaZones.indexOf(zone);
   for(let i=0;i<pirateFleet.length;i++){
@@ -2928,8 +2928,7 @@ function updatePirateFleet(dt,t){
     shot.velocity.y-=shot.gravity*dt;
     shot.life-=dt;
     if(Math.hypot(shot.mesh.position.x-activeBoat.position.x,shot.mesh.position.z-activeBoat.position.z)<4.5){
-      disposeObject(shot.mesh);
-      pirateShots.splice(i,1);
+      removePirateShot(i);
       health=Math.max(0,health-shot.damage);
       updateGauge('health',health,'Hit by a pirate cannonball!');
       toast('A pirate cannonball struck your boat!');
@@ -2945,8 +2944,7 @@ function updatePirateFleet(dt,t){
         return;
       }
     }else if(shot.life<=0){
-      disposeObject(shot.mesh);
-      pirateShots.splice(i,1);
+      removePirateShot(i);
     }
   }
 }
